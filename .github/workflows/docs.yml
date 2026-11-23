@@ -1,0 +1,62 @@
+# Builds the docs site in docs/built-on/ and deploys it to GitHub Pages.
+# A repo has one Pages site, so this is the only workflow that deploys to Pages.
+name: docs
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/built-on/**"
+      - ".github/workflows/docs.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: html_publisher
+    defaults:
+      run:
+        working-directory: docs/built-on
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # Full history, so each page's "Last updated" date comes from git.
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: docs/built-on/.nvmrc
+          cache: npm
+          cache-dependency-path: docs/built-on/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs/built-on/build
+
+  deploy:
+    needs: build
+    runs-on: html_publisher
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

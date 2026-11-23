@@ -11,6 +11,10 @@ __pycache__/
 # Node
 node_modules/
 
+# Docs site build output and cache (docs/built-on)
+docs/built-on/build/
+docs/built-on/.docusaurus/
+
 # Local environment and editor state
 .env
 .env.*
