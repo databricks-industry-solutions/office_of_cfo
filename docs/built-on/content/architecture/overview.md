@@ -1,7 +1,7 @@
 ---
-title: Architecture
+title: Architecture overview
 description: How data flows from subledgers and close-folder spreadsheets through Unity Catalog into the trial balance, the app and Genie.
-sidebar_position: 4
+sidebar_position: 1
 ---
 
 **The self-healing close.** One governed copy of data flows through a self-healing supply chain into a real-time trial balance, a reconciliation app, and natural-language query — all governed and audited by Unity Catalog.

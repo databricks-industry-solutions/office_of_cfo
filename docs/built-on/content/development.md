@@ -1,11 +1,11 @@
 ---
 title: Development
 description: The repo layout, running the app locally, the test suites, and the rules for changing the app.
-sidebar_position: 5
+sidebar_position: 6
 ---
 
-For what the demo does and how to install it, see the [Overview](./index.md) and
-[Install in your workspace](./install.md). The rules for changing the app — one
+For what the demo does and how to install it, see the [Introduction](./index.md) and
+the [Quick start](./get-started/quick-start.md). The rules for changing the app — one
 codebase for every industry, differences only through the overlay or the industry's
 data — are in [AGENTS.md](https://github.com/databricks-industry-solutions/office_of_cfo/blob/main/AGENTS.md).
 
@@ -92,6 +92,10 @@ cd app/frontend && npm test
 The competitor-search tests call SEC EDGAR live and are skipped unless
 `CFO_CONTACT_EMAIL` is set (SEC refuses requests without a contact address).
 
+To measure page latency against a running app, use the read-only harness in
+`app/frontend/perf/`; see its
+[README](https://github.com/databricks-industry-solutions/office_of_cfo/blob/main/app/frontend/perf/README.md).
+
 ## Definition of done
 
 - A **UI change is done only when it looks right in all five industries.**
@@ -116,3 +120,8 @@ which Genie Code and other coding agents read too. In short:
   each industry's `{industry}_*` schemas.
 - Catalogs, warehouses, Genie spaces, hosts and service principals come from the
   bundle, not from the code. See AGENTS.md → Deploying.
+
+Contributions go through pull requests with a second-party review; the terms are in
+[CONTRIBUTING.md](https://github.com/databricks-industry-solutions/office_of_cfo/blob/main/CONTRIBUTING.md).
+For how each part of the solution fits together, see the
+[components](./architecture/components/the-app.md).

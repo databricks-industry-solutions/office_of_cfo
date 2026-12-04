@@ -1,0 +1,9 @@
+{
+  "label": "Get started",
+  "position": 2,
+  "link": {
+    "type": "generated-index",
+    "slug": "/get-started",
+    "description": "Install the Office of the CFO into your own Databricks workspace."
+  }
+}

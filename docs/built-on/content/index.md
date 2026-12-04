@@ -1,5 +1,5 @@
 ---
-title: Overview
+title: Introduction
 description: What the Office of the CFO app is, what's in it, and the Databricks terms these docs use.
 sidebar_position: 1
 slug: /

@@ -34,8 +34,10 @@ company is built into the code. If you leave `--company` out, setup asks for it.
 Setup saves the name, so later runs reuse it. To change it, run setup again with
 `--company "<new name>" --only app`.
 
-What you need first, the guided install with Genie Code, configuration and removal
-are in [Install in your workspace](https://databricks-industry-solutions.github.io/office_of_cfo/install).
+What you need first and the guided install with Genie Code are in
+[Get started](https://databricks-industry-solutions.github.io/office_of_cfo/docs/get-started);
+configuration, removal and troubleshooting are in
+[Configure and operate](https://databricks-industry-solutions.github.io/office_of_cfo/docs/operate).
 
 ## Roadmap
 
