@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { api, setActivePersona, setActivePeriod, CloseStatus, CONSOLIDATED, OrgTree, Persona, PeriodInfo, Scope, TaskSummary } from "./api";
+import { api, setActivePersona, setActivePeriod, CloseStatus, CONSOLIDATED, OrgTree, Persona, PeriodInfo, Scope, Session, TaskSummary } from "./api";
 import { PAGES, PageDef, PageId, isHiddenFromNav, landingPageForPersonaSwitch, personaEntryDestination } from "./nav";
 import { useIndustry } from "./lib/industry";
 import { legacyPageRedirect } from "./lib/lineageGraph";
@@ -32,10 +32,14 @@ import PaymentBehavior from "./pages/PaymentBehavior";
 import DataSources from "./pages/DataSources";
 import Settings from "./pages/Settings";
 import GenieWindow from "./components/GenieWindow";
-import {
-  AiRoiEfficiencyPage, AiRoiExecutivePage, AiRoiOrgPage,
-  AiRoiRoiPage, AiRoiSpendPage,
-} from "./pages/AiRoi";
+import { Loading } from "./components/ui";
+import { AiRoiErrorBoundary } from "./components/aiRoi/ErrorBoundary";
+import { aiRoiTabQuery } from "./lib/aiRoiFormat";
+import type { AiRoiTabId } from "./pages/aiRoi/types";
+
+// The AI ROI module loads on first visit, behind its own error boundary.
+const AiRoiModule = lazy(() => import("./pages/aiRoi/Module"));
+const AI_ROI_TABS = new Set<PageId>(["ai-roi-overview", "ai-roi-spend", "ai-roi-benefits", "ai-roi-claims"]);
 const VALID_PAGES = new Set(PAGES.map((p) => p.id));
 const PERSONA_KEY = "cfo.persona";
 const SCOPE_KEY = "cfo.scope";
@@ -64,6 +68,9 @@ export default function App() {
   const [personaLoadError, setPersonaLoadError] = useState<string | null>(null);
   const [personaLoadAttempt, setPersonaLoadAttempt] = useState(0);
   const [persona, setPersona] = useState<Persona | null>(null);
+  // Who is signed in (Databricks Apps SSO). null until loaded or when /api/me is unavailable.
+  const [session, setSession] = useState<Session | null>(null);
+  const [sessionLoading, setSessionLoading] = useState(true);
   const [org, setOrg] = useState<OrgTree | null>(null);
   const [scope, setScope] = useState<Scope>(CONSOLIDATED);
   // Global reporting period. "" means the active close (endpoint default). The
@@ -92,7 +99,15 @@ export default function App() {
     () => visiblePages.map((id) => PAGES.find((p) => p.id === id)).filter((p): p is PageDef => !!p),
     [visiblePages]);
 
-  const navigate = useCallback((p: PageId, query = "") => {
+  // the AI ROI module's selection, kept when the CFO leaves the module and comes back
+  const lastAiRoiQuery = useRef("");
+  // ``requested`` undefined: a plain page change (tab bar, palette), which carries the AI ROI selection;
+  // a string, even empty, is the query the caller wants (the module resetting its selection, a deep link)
+  const navigate = useCallback((p: PageId, requested?: string) => {
+    const fromQuery = queryFromHash();
+    const fromAiRoi = AI_ROI_TABS.has(pageFromHash());
+    if (fromAiRoi) lastAiRoiQuery.current = fromQuery;
+    const query = aiRoiTabQuery(AI_ROI_TABS.has(p), fromQuery, fromAiRoi, lastAiRoiQuery.current, requested);
     setActivePage(p);
     setHashQuery(query);
     const target = query ? `/${p}?${query}` : `/${p}`;
@@ -138,6 +153,12 @@ export default function App() {
   useEffect(() => {
     (async () => {
       setPersonaLoadError(null);
+      // Sign-in first: in sso mode the server only lists the roles this user holds,
+      // and a user with no role can't load anything else.
+      const me = await api.me().catch(() => null);
+      setSession(me);
+      setSessionLoading(false);
+      if (me?.mode === "sso" && me.roles.length === 0) return;
       try {
         const [{ personas: ps }, tree] = await Promise.all([api.personas(), api.orgTree()]);
         setPersonas(ps);
@@ -284,6 +305,8 @@ export default function App() {
         personas={personas}
         savedId={savedPersonaId}
         loadError={personaLoadError}
+        session={session}
+        sessionLoading={sessionLoading}
         onEnter={enterAsPersona}
         onRetry={() => setPersonaLoadAttempt((attempt) => attempt + 1)}
       />
@@ -325,7 +348,7 @@ export default function App() {
           {page === "market-insights" && <MarketInsights refreshKey={refreshKey} onNavigate={navigate} />}
           {page === "scenario-planning" && <ScenarioPlanning refreshKey={refreshKey} persona={persona} query={hashQuery} onNavigate={navigate} />}
           {page === "cash-flow" && <CashFlow refreshKey={refreshKey} query={hashQuery} onNavigate={navigate} />}
-          {page === "thirteen-week-cash" && <ThirteenWeekCash refreshKey={refreshKey} />}
+          {page === "thirteen-week-cash" && <ThirteenWeekCash refreshKey={refreshKey} onNavigate={navigate} />}
           {page === "exposure" && <ExposureNetwork persona={persona} onNavigate={navigate} refreshKey={refreshKey} />}
           {page === "inventory-exposure" && <InventoryExposure scope={scope} refreshKey={refreshKey} />}
           {page === "close-support" && <CloseSupport />}
@@ -334,18 +357,23 @@ export default function App() {
           {page === "adhoc-analysis" && <AdhocAnalysis scope={scope} period={period || activeClose} refreshKey={refreshKey} />}
           {page === "payment-behavior" && <PaymentBehavior scope={scope} period={period || activeClose} refreshKey={refreshKey} />}
           {page === "data-sources" && <DataSources scope={scope} org={org} refreshKey={refreshKey} />}
-          {page === "ai-roi-executive" && <AiRoiExecutivePage scope={scope} onNavigate={navigate} />}
-          {page === "ai-roi-spend" && <AiRoiSpendPage scope={scope} onScope={changeScope} />}
-          {page === "ai-roi-roi" && <AiRoiRoiPage scope={scope} hashQuery={hashQuery} onNavigate={navigate} />}
-          {page === "ai-roi-org" && <AiRoiOrgPage scope={scope} onScope={changeScope} />}
-          {page === "ai-roi-efficiency" && <AiRoiEfficiencyPage scope={scope} />}
+          {AI_ROI_TABS.has(page) && (
+            <AiRoiErrorBoundary key={industry}>
+              <Suspense fallback={<Loading />}>
+                <AiRoiModule key={industry} page={page as AiRoiTabId} hashQuery={hashQuery} period={period}
+                             onNavigate={navigate}
+                             canApprove={!!persona?.can_approve || !!persona?.can_sign_off}
+                             actor={persona?.label} />
+              </Suspense>
+            </AiRoiErrorBoundary>
+          )}
           {page === "settings" && <Settings persona={persona} refreshKey={refreshKey} onDataChange={refreshAll} />}
           </PageViewport>
         </motion.main>
       </div>
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)}
                       pages={visiblePageDefs} onSelect={(p) => navigate(p)} />
-      <GenieWindow />
+      <GenieWindow topic={page === "cash-flow" || page === "thirteen-week-cash" ? "cash" : undefined} />
     </AppShell>
   );
 }

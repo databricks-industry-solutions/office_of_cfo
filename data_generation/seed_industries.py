@@ -11,13 +11,15 @@ For each industry in industry_profiles.INDUSTRIES this script:
      ZeroOps insights table, all repointed at the industry's own schemas
   7. Builds the additive Market-Insights tables {industry}_serving.{fact_market_drivers,
      driver_sensitivities} — synthetic driver series + a LassoCV-fitted driver ranking.
+  8. Seeds the AI ROI module (``ai_roi.seed_ai_roi``): its own ``ai_roi_*`` / ``sys_*`` tables.
 
 The baseline schemas are only ever read. Idempotent: safe to re-run.
 
 Run:  uv run --with databricks-sdk --with pyyaml --with numpy --with scikit-learn \
-          python data_generation/seed_industries.py
+          --with pandas --with pyarrow python data_generation/seed_industries.py
       (optionally: ... seed_industries.py energy   to seed a single industry)
-      (numpy + scikit-learn are needed only for step 7, the market-driver fit.)
+      (numpy + scikit-learn are needed only for step 7, the market-driver fit;
+       pandas + pyarrow only for step 8, AI ROI.)
 """
 from __future__ import annotations
 
@@ -34,7 +36,8 @@ from _common import (  # noqa: E402
     BASELINE, CATALOG, CLOSE_PERIOD, HISTORY_MONTHS, industry_schemas, render_sql,
     require_warehouse, workspace_client,
 )
-from ai_roi_semantic import AI_ROI_END_PERIOD, seed_ai_roi  # noqa: E402
+from ai_roi import seed_ai_roi  # noqa: E402
+from ai_roi.seed import apply_params  # noqa: E402
 from industry_profiles import INDUSTRIES, profile  # noqa: E402
 from kpi_history_shape import shape_days_series  # noqa: E402
 from opex_forecast_shape import forecast_sql_case, opex_account_list_sql  # noqa: E402
@@ -632,7 +635,10 @@ def seed(industry: str, with_ai_roi: bool = True):
         print("    SKIP market_drivers: numpy/scikit-learn not installed "
               "(re-run with `--with numpy --with scikit-learn`)")
     if with_ai_roi:
-        seed_ai_roi(industry, dst["serving"], AI_ROI_END_PERIOD, run)
+        if all(importlib.util.find_spec(m) for m in ("pandas", "pyarrow")):
+            seed_ai_roi(industry, dst, run, query, w.files)
+        else:
+            print("    SKIP ai_roi: pandas/pyarrow not installed (re-run with `--with pandas --with pyarrow`)")
     else:
         print("    SKIP ai_roi: omitted with --skip-ai-roi")
     # verify
@@ -657,6 +663,10 @@ def main():
         help="rebuild only the AI ROI serving contract (skip clone/relabel)",
     )
     parser.add_argument(
+        "--ai-roi-params-only", action="store_true",
+        help="apply config/ai_roi.yaml's parameters and targets only (settings, targets, metric view; no reseed)",
+    )
+    parser.add_argument(
         "--kpi-history-only", action="store_true",
         help="reshape only the kpi_history DSO/DPO/DIO/CCC trajectory (skip clone/relabel)",
     )
@@ -670,7 +680,15 @@ def main():
     for ind in targets:
         if args.ai_roi_only:
             print(f"\n=== {ind} AI ROI only ===")
-            seed_ai_roi(ind, schemas(ind)["serving"], AI_ROI_END_PERIOD, run)
+            import importlib.util
+            if all(importlib.util.find_spec(m) for m in ("pandas", "pyarrow")):
+                seed_ai_roi(ind, schemas(ind), run, query, w.files)
+            else:
+                print("    SKIP ai_roi: pandas/pyarrow not installed (re-run with `--with pandas --with pyarrow`)")
+        elif args.ai_roi_params_only:
+            print(f"\n=== {ind} AI ROI parameters only ===")
+            for name in apply_params(ind, schemas(ind), run, query, w.files):
+                print(f"    wrote {name}")
         elif args.kpi_history_only:
             print(f"\n=== {ind} kpi_history only ===")
             reshape_kpi_history(ind, schemas(ind))

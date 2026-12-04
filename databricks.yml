@@ -69,6 +69,28 @@ variables:
       the pin, any deploy that updates the app would try to recreate the
       database-owning Lakebase role, which Lakebase refuses.
     default: ${resources.apps.office_of_cfo.service_principal_client_id}
+  # Sign-in and roles (app/server/auth.py; "Sign-in and roles" in internal/DEPLOY.md).
+  auth_mode:
+    description: >-
+      sso: users sign in through the workspace and the role comes from role_groups,
+      then role_users. demo: the "enter as a role" picker, nothing enforced.
+    default: sso
+  data_identity:
+    description: >-
+      Who warehouse reads run as. app: the app's service principal for everyone
+      (roles are still enforced). user: the signed-in viewer, which also needs the
+      app's user authorization scopes (sql, dashboards.genie) and grants to the groups.
+    default: app
+  role_groups:
+    description: >-
+      JSON, role to workspace groups: {"cfo": [...], "controller": [...], "accountant": [...]}.
+      Pass it as BUNDLE_VAR_role_groups, not --var: the CLI splits --var values on commas.
+    default: '{"cfo": ["ocfo-cfo"], "controller": ["ocfo-controller"], "accountant": ["ocfo-accountant"]}'
+  role_users:
+    description: >-
+      JSON, role to emails, checked when no group matches. scripts/setup.py sets it to
+      the installing user for all three roles, so the installer can open every role.
+    default: '{}'
   # Written by scripts/setup.py once the Genie spaces and dashboards exist
   # (.databricks/bundle/<target>/variable-overrides.json). Empty until then, which
   # `bundle deploy` accepts but starting the app does not, so setup's app step
@@ -76,6 +98,7 @@ variables:
   #   genie_space_<industry>      id of the industry's self-service Genie space
   #   ai_roi_genie_url_<industry> link to the industry's AI ROI Genie space
   #   ai_roi_dashboard_url_<industry> link to the industry's AI ROI dashboard
+  #   genie_cash_space_<industry> id of the industry's Cash Flow Forecasting Genie space
   genie_space_consumer: {default: ""}
   genie_space_software: {default: ""}
   genie_space_fsi: {default: ""}
@@ -91,6 +114,11 @@ variables:
   ai_roi_dashboard_url_fsi: {default: ""}
   ai_roi_dashboard_url_energy: {default: ""}
   ai_roi_dashboard_url_capmarkets: {default: ""}
+  genie_cash_space_consumer: {default: ""}
+  genie_cash_space_software: {default: ""}
+  genie_cash_space_fsi: {default: ""}
+  genie_cash_space_energy: {default: ""}
+  genie_cash_space_capmarkets: {default: ""}
 
 targets:
   default:

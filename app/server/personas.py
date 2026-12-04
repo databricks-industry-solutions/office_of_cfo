@@ -1,6 +1,8 @@
 """Persona hierarchy + org tree + scope resolution for the Office of the CFO app.
 
-Personas are a demo "view as" control (no enforced RBAC): each persona has a set
+Personas are the three roles (CFO, Controller, Accountant). In sso mode the role a
+request acts as comes from workspace groups (server/auth.py); in demo mode they are
+a "view as" control. Each persona has a set
 of visible pages, a default landing page, and an org-scope model. The org tree
 mirrors the governed `dim_org` dimension (kept in sync with data_generation) so
 scope resolution needs no warehouse round-trip.
@@ -56,8 +58,7 @@ PERSONAS = [
                   "comparative-statements", "approvals", "market-insights", "scenario-planning",
                   "cash-flow", "thirteen-week-cash", "historical-insights", "adhoc-analysis", "payment-behavior",
                   "close-support-2", "data-sources",
-                  "ai-roi-executive", "ai-roi-spend", "ai-roi-roi",
-                  "ai-roi-org", "ai-roi-efficiency", "settings"],
+                  "ai-roi-overview", "ai-roi-spend", "ai-roi-benefits", "ai-roi-claims", "settings"],
         "scope_type": "consolidated",
         "scope_locked": True,
         "can_post": False,
@@ -75,8 +76,7 @@ PERSONAS = [
                   "reconciliation", "financial-statements", "comparative-statements",
                   "approvals", "stress-test", "market-insights", "scenario-planning", "cash-flow", "thirteen-week-cash", "exposure",
                   "inventory-exposure", "historical-insights", "adhoc-analysis", "payment-behavior",
-                  "data-sources", "ai-roi-executive", "ai-roi-spend", "ai-roi-roi",
-                  "ai-roi-org", "ai-roi-efficiency", "settings"],
+                  "data-sources", "ai-roi-claims", "settings"],          # finance sign-off on AI benefit claims
         "scope_type": "region",
         "scope_default": "EMEA",
         "scope_locked": False,

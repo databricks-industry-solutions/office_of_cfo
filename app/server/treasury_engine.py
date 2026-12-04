@@ -38,8 +38,8 @@ WEEKS = 13
 SHRINK_K = 5.0
 SD_FLOOR = 1.0
 DEFAULT_SD = 5.0
-# Confidence = chance the invoice lands in its predicted week (within ±3.5 days of the
-# expected date): High when more likely than not with margin (≥60%), Low under 35%.
+# Confidence = chance the invoice settles within ±3.5 days of the expected date (about
+# its predicted week; the backtest scores the same window): High when more likely than not with margin (≥60%), Low under 35%.
 # Provisional bands until the Phase-3 backtest calibrates them against actuals.
 _CONF_WINDOW = 3.5
 _HIGH, _MEDIUM = 0.60, 0.35
@@ -80,6 +80,8 @@ class Invoice:
     invoice_date: date
     due_date: date
     paid_date: date | None      # eventual settlement; only trusted when <= as_of
+    region: str | None = None   # booking entity's region (AMER/EMEA/APAC), for stress shocks
+    settle_shift: int = 0       # stress: days added to the expected settlement date
 
 
 @dataclass(frozen=True)
@@ -102,6 +104,8 @@ class TreasuryInputs:
     fpa_months: list[dict] = field(default_factory=list)  # month 1–3 FP&A lines
     min_cash: float | None = None
     revenue_source: str = "run_rate"
+    receipts_lag_shift: int = 0             # extra collection days on new sales (stress)
+    sales_cuts: list[tuple[date, float]] = field(default_factory=list)  # (from invoice date, share cut) on new sales (stress)
 
 
 @dataclass(frozen=True)
@@ -244,11 +248,16 @@ def _days_phrase(mean: float) -> str:
 
 def expected_settlement(inv: Invoice, p: Profile, as_of: date) -> tuple[date, str, bool]:
     """(expected date, confidence, past_habit). An invoice already later than the
-    counterparty usually pays is pushed just past the close at Low confidence."""
+    counterparty usually pays is pushed just past the close at Low confidence.
+    A stress `settle_shift` moves the date that comes out, never before the close."""
     raw = inv.due_date + timedelta(days=round(p.mean))
     if raw <= as_of:
-        return _roll_forward(as_of + timedelta(days=max(1, round(p.sd)))), "low", True
-    return _roll_forward(raw), confidence(p), False
+        when, conf, past = as_of + timedelta(days=max(1, round(p.sd))), "low", True
+    else:
+        when, conf, past = raw, confidence(p), False
+    if inv.settle_shift:
+        when = max(when + timedelta(days=inv.settle_shift), as_of + timedelta(days=1))
+    return _roll_forward(when), conf, past
 
 
 # --------------------------------------------------------------------------- #
@@ -271,12 +280,17 @@ def _trailing_monthly_invoicing(invoices: list[Invoice], ledger: str, as_of: dat
 
 
 def _new_invoice_flows(row_id: str, monthly: dict[str, float], fallback: float,
-                       lag: int, as_of: date, end: date) -> list[_Flow]:
-    """Invoice each future day at month/days, settle `lag` days later (in-horizon only)."""
+                       lag: int, as_of: date, end: date,
+                       cuts: list[tuple[date, float]] = ()) -> list[_Flow]:
+    """Invoice each future day at month/days, settle `lag` days later (in-horizon only).
+    `cuts` scale invoicing from their start date on, so a cut reaches cash `lag` later."""
     out: list[_Flow] = []
     d = as_of + timedelta(days=1)
     while d <= end:
         amount = monthly.get(_period(d), fallback) / calendar.monthrange(d.year, d.month)[1]
+        for start, cut in cuts:
+            if d >= start:
+                amount *= 1 - cut
         settle = _roll_forward(d + timedelta(days=lag))
         if settle <= end and amount:
             out.append(_Flow(settle, row_id, amount, "medium"))
@@ -371,9 +385,10 @@ def forecast(inp: TreasuryInputs) -> dict:
     ap_d = defaults.get("ap", Profile("ap", "", 0, 0.0, DEFAULT_SD, 0))
     ar_rate = _trailing_monthly_invoicing(inp.invoices, "ar", as_of)
     ap_rate = _trailing_monthly_invoicing(inp.invoices, "ap", as_of)
-    ar_lag = _weighted_lag(inp.invoices, "ar", ar_d)
+    ar_lag = _weighted_lag(inp.invoices, "ar", ar_d) + inp.receipts_lag_shift
     ap_lag = _weighted_lag(inp.invoices, "ap", ap_d)
-    flows += _new_invoice_flows("receipts_new", inp.revenue_forecast, ar_rate, ar_lag, as_of, end)
+    flows += _new_invoice_flows("receipts_new", inp.revenue_forecast, ar_rate, ar_lag, as_of, end,
+                                inp.sales_cuts)
     flows += _new_invoice_flows("suppliers_new", {}, ap_rate, ap_lag, as_of, end)
     flows += _fixed_flows(inp.fixed, as_of, end)
     other, other_weekly = _other_flows(inp.other_daily, as_of, end)

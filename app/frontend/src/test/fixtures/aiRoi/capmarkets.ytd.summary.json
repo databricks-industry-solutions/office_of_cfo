@@ -1,0 +1,168 @@
+{
+ "ai_capex": 12857.24,
+ "ai_opex": 183638.47,
+ "attention": [
+  {
+   "amount": 193604.75,
+   "key": null,
+   "kind": "benefits_short",
+   "next": "See which benefit types and {groups} are behind plan, and whether their claims are still waiting for finance.",
+   "target": "ai-roi-benefits",
+   "text": "Approved benefits are 70% of plan, $194K short",
+   "tone": "warn"
+  },
+  {
+   "amount": 24491.94,
+   "key": null,
+   "kind": "flagged",
+   "next": "Open the flagged claims: cut each to the measured change in its GL account, or approve it with a note.",
+   "target": "ai-roi-benefits",
+   "text": "$24K of flagged claims are left out until finance resolves them",
+   "tone": "warn"
+  }
+ ],
+ "available": true,
+ "benefits": {
+  "by_evidence": {
+   "attested": 113323.52,
+   "forecast": 0,
+   "metered": 242408.6,
+   "modelled": 104313.98
+  },
+  "change_tone": "good",
+  "compare": 94634.64,
+  "flagged": 24491.94,
+  "floor": 355732.12,
+  "forecast": 0,
+  "pending": 0.0,
+  "pending_latest": 0.0,
+  "planned": 653650.85,
+  "realised": 460046.1,
+  "target": 457651.93,
+  "tone": "warn"
+ },
+ "context": {
+  "pct_of_revenue": {
+   "value": 0.002096
+  },
+  "project_code_coverage": {
+   "value": 0.8134
+  },
+  "project_cost_coverage": {
+   "value": 0.8074
+  }
+ },
+ "full_year": {
+  "all_in": {
+   "actual": 333783.29,
+   "plan": 316936.1
+  },
+  "benefits": 710011.55,
+  "forecast_months": [
+   "2026-09",
+   "2026-10",
+   "2026-11",
+   "2026-12"
+  ],
+  "planned_benefits": 1008116.29,
+  "project_spend": {
+   "capex": 22564.04,
+   "capex_plan": 22404.48,
+   "opex": 53433.88,
+   "opex_plan": 53332.8
+  },
+  "rotu": {
+   "value": 1.7543
+  },
+  "rotu_budget": {
+   "value": 3.1796
+  },
+  "token_budget": 241198.82,
+  "token_spend": 257785.37,
+  "tones": {
+   "all_in": "warn",
+   "capex": "neutral",
+   "opex": "neutral",
+   "token_spend": "warn"
+  }
+ },
+ "missing_months": {
+  "actual": [],
+  "compare": []
+ },
+ "months": {
+  "actual": [
+   "2026-01",
+   "2026-02",
+   "2026-03",
+   "2026-04",
+   "2026-05",
+   "2026-06",
+   "2026-07",
+   "2026-08"
+  ],
+  "compare": [
+   "2025-01",
+   "2025-02",
+   "2025-03",
+   "2025-04",
+   "2025-05",
+   "2025-06",
+   "2025-07",
+   "2025-08"
+  ],
+  "forecast": []
+ },
+ "net_ai_return": {
+  "change_tone": "good",
+  "compare": {
+   "value": 42530.29
+  },
+  "floor": {
+   "value": 172093.65
+  },
+  "value": 276407.63
+ },
+ "rotu": {
+  "change_tone": "good",
+  "compare": {
+   "value": 1.4126
+  },
+  "floor": {
+   "value": 1.3881
+  },
+  "floor_to_date": false,
+  "target": {
+   "value": 2.0723
+  },
+  "tone": "good",
+  "value": 2.0884,
+  "with_pending": null
+ },
+ "selection": {
+  "close_period": "2026-09",
+  "compare": "prior",
+  "first_period": "2024-10",
+  "last_closed": "2026-08",
+  "period": "2026-08",
+  "project": "all",
+  "scope_id": "ALL",
+  "scope_type": "consolidated",
+  "start": null,
+  "window": "ytd"
+ },
+ "token_spend": {
+  "change_tone": "neutral",
+  "compare": 39225.62,
+  "pt": 53454.25,
+  "pt_share": {
+   "value": 0.3588
+  },
+  "value": 148960.39
+ },
+ "units": {
+  "money": "USD",
+  "months": "display calendar",
+  "ratios": "fraction (2.09 = +209%)"
+ }
+}

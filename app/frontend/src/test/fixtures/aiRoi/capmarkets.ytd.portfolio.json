@@ -1,0 +1,961 @@
+{
+ "attention": [
+  {
+   "amount": 181618.55000000002,
+   "key": "DSK-CM-01",
+   "kind": "project_review",
+   "next": "Ask the owner why the return is under target, and whether the spend should go on at this level.",
+   "target": "ai-roi-portfolio",
+   "text": "ETF desk: Review, 67% of target on $160K forecast AI spend",
+   "tone": "bad"
+  },
+  {
+   "amount": 16468.159999999996,
+   "key": "DSK-CM-04",
+   "kind": "project_review",
+   "next": "Ask the owner why the return is under target, and whether the spend should go on at this level.",
+   "target": "ai-roi-portfolio",
+   "text": "Finance & control: Review, 84% of target on $29K forecast AI spend",
+   "tone": "bad"
+  }
+ ],
+ "available": true,
+ "buckets": [
+  {
+   "ai_spend": 22494.69,
+   "benefits": 0.0,
+   "bucket": true,
+   "key": "NO_PROJECT",
+   "token_spend": 22494.69
+  },
+  {
+   "ai_spend": 5303.62,
+   "benefits": 0.0,
+   "bucket": true,
+   "key": "UNALLOCATED",
+   "token_spend": 5303.62
+  }
+ ],
+ "forward_months": [
+  "2026-10",
+  "2026-11",
+  "2026-12",
+  "2027-01",
+  "2027-02",
+  "2027-03",
+  "2027-04",
+  "2027-05",
+  "2027-06",
+  "2027-07",
+  "2027-08"
+ ],
+ "missing_months": {
+  "actual": [],
+  "compare": []
+ },
+ "months": {
+  "actual": [
+   "2026-01",
+   "2026-02",
+   "2026-03",
+   "2026-04",
+   "2026-05",
+   "2026-06",
+   "2026-07",
+   "2026-08"
+  ],
+  "compare": [
+   "2025-01",
+   "2025-02",
+   "2025-03",
+   "2025-04",
+   "2025-05",
+   "2025-06",
+   "2025-07",
+   "2025-08"
+  ],
+  "forecast": []
+ },
+ "programme": {
+  "ai_spend": 196495.71,
+  "benefits": 460046.1,
+  "forward": {
+   "ai_spend": 400120.4,
+   "benefits": 774548.2,
+   "benefits_tone": "bad",
+   "rotu": {
+    "value": 1.3533
+   },
+   "rotu_target": {
+    "value": 2.0776
+   },
+   "target_benefits": 1012928.47,
+   "token_spend": 329128.25
+  },
+  "rotu": {
+   "value": 2.0884
+  },
+  "rotu_target": {
+   "value": 2.0723
+  },
+  "token_spend": 148960.39
+ },
+ "projects": [
+  {
+   "ai_spend": 94909.47,
+   "attainment": {
+    "actual": {
+     "tone": "bad",
+     "value": 0.8594533638009317
+    },
+    "forward": {
+     "tone": "bad",
+     "value": 0.6713987978373155
+    },
+    "recent": {
+     "tone": "bad",
+     "value": 0.8386035240972867
+    }
+   },
+   "benefits": 217289.53,
+   "breakeven": {
+    "month": "2026-01",
+    "state": "actual"
+   },
+   "evidence_floor_share": {
+    "value": 1.0
+   },
+   "flags": [
+    {
+     "kind": "behind_plan",
+     "label": "Behind plan: 54% YTD",
+     "severity": "warn"
+    }
+   ],
+   "forward": {
+    "ai_spend": 159620.48,
+    "benefits": 295181.19,
+    "benefits_tone": "bad",
+    "rotu": {
+     "value": 1.2228
+    },
+    "rotu_target": {
+     "value": 2.3107
+    },
+    "target_benefits": 439649.65,
+    "token_spend": 132795.44
+   },
+   "has_project_cost": true,
+   "launch_period": "2025-01",
+   "months_live": 20,
+   "net_ai_return": {
+    "value": 122380.06
+   },
+   "owner": "Head of Customer Operations",
+   "phase": "run",
+   "phase_note": null,
+   "phase_source": "derived",
+   "position": {
+    "attainment": 0.6713987978373155,
+    "placement": "placed",
+    "quadrant": "review"
+   },
+   "project_code": "DSK-CM-01",
+   "project_name": "ETF desk",
+   "project_spend_to_date": {
+    "actual": 153820.52,
+    "plan": 149976.12
+   },
+   "ramp_up_months": 9,
+   "reason": "YTD benefits 54% of plan; 100% metered or attested",
+   "recent": {
+    "rotu": {
+     "value": 1.8032
+    },
+    "rotu_target": {
+     "value": 2.3427
+    }
+   },
+   "rotu": {
+    "value": 1.8961
+   },
+   "rotu_target": {
+    "value": 2.3697
+   },
+   "status": "watch",
+   "status_as_at": "2026-09",
+   "token_spend": 75028.68,
+   "ytd_benefits": 217289.53,
+   "ytd_plan": 398908.08,
+   "ytd_return": {
+    "rotu": {
+     "value": 1.8961
+    },
+    "rotu_target": {
+     "value": 2.3697
+    }
+   },
+   "ytd_to": "2026-08",
+   "ytd_vs_plan": {
+    "tone": "warn",
+    "value": 0.5447
+   }
+  },
+  {
+   "ai_spend": 3736.54,
+   "attainment": {
+    "actual": {
+     "tone": "good",
+     "value": 1.6868666666666667
+    },
+    "forward": {
+     "tone": "bad",
+     "value": 0.8572000000000001
+    },
+    "recent": {
+     "tone": "good",
+     "value": 1.3704999999999998
+    }
+   },
+   "benefits": 13867.45,
+   "breakeven": {
+    "month": "2026-01",
+    "state": "actual"
+   },
+   "evidence_floor_share": {
+    "value": 0.0
+   },
+   "flags": [
+    {
+     "kind": "modelled",
+     "label": "Mostly modelled: 0% metered or attested",
+     "severity": "warn"
+    },
+    {
+     "kind": "diverges",
+     "label": "Year to date 169% of target, forecast 86%",
+     "severity": "warn"
+    }
+   ],
+   "forward": {
+    "ai_spend": 8684.04,
+    "benefits": 18780.25,
+    "benefits_tone": "bad",
+    "rotu": {
+     "value": 1.5716
+    },
+    "rotu_target": {
+     "value": 2.0
+    },
+    "target_benefits": 21908.64,
+    "token_spend": 7302.88
+   },
+   "has_project_cost": true,
+   "launch_period": "2025-04",
+   "months_live": 17,
+   "net_ai_return": {
+    "value": 10130.91
+   },
+   "owner": "Chief Commercial Officer",
+   "phase": "run",
+   "phase_note": null,
+   "phase_source": "derived",
+   "position": {
+    "attainment": 0.8572000000000001,
+    "placement": "placed",
+    "quadrant": "watch"
+   },
+   "project_code": "DSK-CM-02",
+   "project_name": "Fixed income desk",
+   "project_spend_to_date": {
+    "actual": 6807.57,
+    "plan": 6780.3
+   },
+   "ramp_up_months": 9,
+   "reason": "Breakeven reached; YTD benefits 97% of plan; only 0% metered or attested (under 25%)",
+   "recent": {
+    "rotu": {
+     "value": 3.1115
+    },
+    "rotu_target": {
+     "value": 2.0
+    }
+   },
+   "rotu": {
+    "value": 4.0606
+   },
+   "rotu_target": {
+    "value": 2.0
+   },
+   "status": "watch",
+   "status_as_at": "2026-09",
+   "token_spend": 2740.27,
+   "ytd_benefits": 13867.45,
+   "ytd_plan": 14296.48,
+   "ytd_return": {
+    "rotu": {
+     "value": 4.0606
+    },
+    "rotu_target": {
+     "value": 2.0
+    }
+   },
+   "ytd_to": "2026-08",
+   "ytd_vs_plan": {
+    "tone": "good",
+    "value": 0.97
+   }
+  },
+  {
+   "ai_spend": 12111.94,
+   "attainment": {
+    "actual": {
+     "tone": "bad",
+     "value": 0.7351
+    },
+    "forward": {
+     "tone": "good",
+     "value": 2.48
+    },
+    "recent": {
+     "tone": "good",
+     "value": 2.8659
+    }
+   },
+   "benefits": 16743.27,
+   "breakeven": {
+    "month": "2026-12",
+    "state": "forecast"
+   },
+   "evidence_floor_share": {
+    "value": 0.9317
+   },
+   "flags": [
+    {
+     "kind": "behind_plan",
+     "label": "Behind plan: 77% YTD",
+     "severity": "warn"
+    },
+    {
+     "kind": "diverges",
+     "label": "Year to date 74% of target, forecast 248%",
+     "severity": "warn"
+    }
+   ],
+   "forward": {
+    "ai_spend": 5825.57,
+    "benefits": 23995.16,
+    "benefits_tone": "good",
+    "rotu": {
+     "value": 3.96
+    },
+    "rotu_target": {
+     "value": 1.0
+    },
+    "target_benefits": 9675.55,
+    "token_spend": 4837.77
+   },
+   "has_project_cost": true,
+   "launch_period": "2025-02",
+   "months_live": 19,
+   "net_ai_return": {
+    "value": 4631.33
+   },
+   "owner": "CTO",
+   "phase": "run",
+   "phase_note": null,
+   "phase_source": "derived",
+   "position": {
+    "attainment": 2.48,
+    "placement": "placed",
+    "quadrant": "grow"
+   },
+   "project_code": "DSK-CM-03",
+   "project_name": "Engineering & quant tooling",
+   "project_spend_to_date": {
+    "actual": 5273.7,
+    "plan": 5298.14
+   },
+   "ramp_up_months": 9,
+   "reason": "YTD benefits 77% of plan; 93% metered or attested",
+   "recent": {
+    "rotu": {
+     "value": 4.7318
+    },
+    "rotu_target": {
+     "value": 1.0
+    }
+   },
+   "rotu": {
+    "value": 0.4702
+   },
+   "rotu_target": {
+    "value": 1.0
+   },
+   "status": "watch",
+   "status_as_at": "2026-09",
+   "token_spend": 11388.75,
+   "ytd_benefits": 16743.27,
+   "ytd_plan": 21734.88,
+   "ytd_return": {
+    "rotu": {
+     "value": 0.4702
+    },
+    "rotu_target": {
+     "value": 1.0
+    }
+   },
+   "ytd_to": "2026-08",
+   "ytd_vs_plan": {
+    "tone": "warn",
+    "value": 0.7703
+   }
+  },
+  {
+   "ai_spend": 13371.88,
+   "attainment": {
+    "actual": {
+     "tone": "good",
+     "value": 1.0715182917255455
+    },
+    "forward": {
+     "tone": "bad",
+     "value": 0.8395713197693395
+    },
+    "recent": {
+     "tone": "good",
+     "value": 1.2883957707871037
+    }
+   },
+   "benefits": 37017.41,
+   "breakeven": {
+    "month": "2026-07",
+    "state": "actual"
+   },
+   "evidence_floor_share": {
+    "value": 0.4453
+   },
+   "flags": [
+    {
+     "kind": "behind_plan",
+     "label": "Behind plan: 69% YTD",
+     "severity": "warn"
+    },
+    {
+     "kind": "diverges",
+     "label": "Year to date 107% of target, forecast 84%",
+     "severity": "warn"
+    }
+   ],
+   "forward": {
+    "ai_spend": 29414.73,
+    "benefits": 71990.18,
+    "benefits_tone": "bad",
+    "rotu": {
+     "value": 2.0866
+    },
+    "rotu_target": {
+     "value": 2.6764
+    },
+    "target_benefits": 85747.28,
+    "token_spend": 23323.81
+   },
+   "has_project_cost": true,
+   "launch_period": "2025-10",
+   "months_live": 11,
+   "net_ai_return": {
+    "value": 23645.53
+   },
+   "owner": "CFO",
+   "phase": "run",
+   "phase_note": null,
+   "phase_source": "derived",
+   "position": {
+    "attainment": 0.8395713197693395,
+    "placement": "placed",
+    "quadrant": "review"
+   },
+   "project_code": "DSK-CM-04",
+   "project_name": "Finance & control",
+   "project_spend_to_date": {
+    "actual": 21543.13,
+    "plan": 21594.96
+   },
+   "ramp_up_months": 9,
+   "reason": "YTD benefits 69% of plan; 45% metered or attested",
+   "recent": {
+    "rotu": {
+     "value": 3.9352
+    },
+    "rotu_target": {
+     "value": 2.8305
+    }
+   },
+   "rotu": {
+    "value": 3.0947
+   },
+   "rotu_target": {
+    "value": 2.8214
+   },
+   "status": "watch",
+   "status_as_at": "2026-09",
+   "token_spend": 9040.26,
+   "ytd_benefits": 37017.41,
+   "ytd_plan": 53485.57,
+   "ytd_return": {
+    "rotu": {
+     "value": 3.0947
+    },
+    "rotu_target": {
+     "value": 2.8214
+    }
+   },
+   "ytd_to": "2026-08",
+   "ytd_vs_plan": {
+    "tone": "warn",
+    "value": 0.6921
+   }
+  },
+  {
+   "ai_spend": 25680.75,
+   "attainment": {
+    "actual": {
+     "tone": "good",
+     "value": 3.1090999999999998
+    },
+    "forward": {
+     "tone": "good",
+     "value": 1.7406
+    },
+    "recent": {
+     "tone": "good",
+     "value": 2.6266333333333334
+    }
+   },
+   "benefits": 167300.89,
+   "breakeven": {
+    "month": "2026-01",
+    "state": "actual"
+   },
+   "evidence_floor_share": {
+    "value": 0.6
+   },
+   "flags": [],
+   "forward": {
+    "ai_spend": 58875.02,
+    "benefits": 250444.16,
+    "benefits_tone": "good",
+    "rotu": {
+     "value": 4.2218
+    },
+    "rotu_target": {
+     "value": 2.0
+    },
+    "target_benefits": 143884.76,
+    "token_spend": 47961.59
+   },
+   "has_project_cost": true,
+   "launch_period": "2025-07",
+   "months_live": 14,
+   "net_ai_return": {
+    "value": 141620.14
+   },
+   "owner": "Head of Digital",
+   "phase": "run",
+   "phase_note": null,
+   "phase_source": "derived",
+   "position": {
+    "attainment": 1.7406,
+    "placement": "placed",
+    "quadrant": "scale"
+   },
+   "project_code": "DSK-CM-05",
+   "project_name": "Client RFQ desk",
+   "project_spend_to_date": {
+    "actual": 46202.93,
+    "plan": 46134.3
+   },
+   "ramp_up_months": 9,
+   "reason": "Breakeven reached; YTD benefits 110% of plan; 60% metered or attested",
+   "recent": {
+    "rotu": {
+     "value": 6.8799
+    },
+    "rotu_target": {
+     "value": 2.0
+    }
+   },
+   "rotu": {
+    "value": 8.3273
+   },
+   "rotu_target": {
+    "value": 2.0
+   },
+   "status": "on_track",
+   "status_as_at": "2026-09",
+   "token_spend": 17936.7,
+   "ytd_benefits": 167300.89,
+   "ytd_plan": 152672.9,
+   "ytd_return": {
+    "rotu": {
+     "value": 8.3273
+    },
+    "rotu_target": {
+     "value": 2.0
+    }
+   },
+   "ytd_to": "2026-08",
+   "ytd_vs_plan": {
+    "tone": "good",
+    "value": 1.0958
+   }
+  },
+  {
+   "ai_spend": 897.75,
+   "attainment": {
+    "actual": {
+     "tone": "neutral",
+     "value": null
+    },
+    "forward": {
+     "tone": "good",
+     "value": 1.50184
+    },
+    "recent": {
+     "tone": "neutral",
+     "value": null
+    }
+   },
+   "benefits": 5978.0,
+   "breakeven": {
+    "month": null,
+    "na": "no_project_cost",
+    "state": "na"
+   },
+   "evidence_floor_share": {
+    "value": 1.0
+   },
+   "flags": [
+    {
+     "kind": "no_cost",
+     "label": "No project cost: tokens only",
+     "severity": "info"
+    },
+    {
+     "kind": "behind_plan",
+     "label": "Behind plan: 66% YTD",
+     "severity": "warn"
+    }
+   ],
+   "forward": {
+    "ai_spend": 2207.9,
+    "benefits": 8289.74,
+    "benefits_tone": "good",
+    "rotu": {
+     "value": 2.7546
+    },
+    "rotu_target": {
+     "value": 1.5
+    },
+    "target_benefits": 5519.74,
+    "token_spend": 2207.9
+   },
+   "has_project_cost": false,
+   "launch_period": "2025-05",
+   "months_live": 16,
+   "net_ai_return": {
+    "na": "no_project_cost",
+    "value": null
+   },
+   "owner": "COO",
+   "phase": "run",
+   "phase_note": null,
+   "phase_source": "derived",
+   "position": {
+    "attainment": 1.50184,
+    "placement": "placed",
+    "quadrant": "grow"
+   },
+   "project_code": "DSK-CM-06",
+   "project_name": "Surveillance & compliance",
+   "project_spend_to_date": {
+    "actual": 0,
+    "plan": 0
+   },
+   "ramp_up_months": 9,
+   "reason": "No project cost recorded; 100% metered or attested",
+   "recent": {
+    "rotu": {
+     "na": "below_materiality",
+     "value": null
+    },
+    "rotu_target": {
+     "na": "below_materiality",
+     "value": null
+    }
+   },
+   "rotu": {
+    "na": "below_materiality",
+    "value": null
+   },
+   "rotu_target": {
+    "na": "below_materiality",
+    "value": null
+   },
+   "status": "insufficient_data",
+   "status_as_at": "2026-09",
+   "token_spend": 897.75,
+   "ytd_benefits": 5978.0,
+   "ytd_plan": 9082.3,
+   "ytd_return": {
+    "rotu": {
+     "na": "below_materiality",
+     "value": null
+    },
+    "rotu_target": {
+     "na": "below_materiality",
+     "value": null
+    }
+   },
+   "ytd_to": "2026-08",
+   "ytd_vs_plan": {
+    "tone": "warn",
+    "value": 0.6582
+   }
+  },
+  {
+   "ai_spend": 15343.57,
+   "attainment": {
+    "actual": {
+     "tone": "bad",
+     "value": 0.1493
+    },
+    "forward": {
+     "tone": "bad",
+     "value": 0.3860666666666666
+    },
+    "recent": {
+     "tone": "bad",
+     "value": 0.17930000000000001
+    }
+   },
+   "benefits": 1849.55,
+   "breakeven": {
+    "month": null,
+    "state": "not_within_forecast"
+   },
+   "evidence_floor_share": {
+    "value": 0.0
+   },
+   "flags": [
+    {
+     "kind": "ramp_up",
+     "label": "Ramping up, 5 of 9 months",
+     "severity": "info"
+    },
+    {
+     "kind": "modelled",
+     "label": "Mostly modelled: 0% metered or attested",
+     "severity": "warn"
+    },
+    {
+     "kind": "behind_plan",
+     "label": "Behind plan: 53% YTD",
+     "severity": "warn"
+    }
+   ],
+   "forward": {
+    "ai_spend": 20231.51,
+    "benefits": 17200.84,
+    "benefits_tone": "bad",
+    "rotu": {
+     "value": 0.1582
+    },
+    "rotu_target": {
+     "value": 2.0
+    },
+    "target_benefits": 44554.22,
+    "token_spend": 14851.41
+   },
+   "has_project_cost": true,
+   "launch_period": "2026-04",
+   "months_live": 5,
+   "net_ai_return": {
+    "value": -3282.28
+   },
+   "owner": "Head of Strategy",
+   "phase": "ramp_up",
+   "phase_note": null,
+   "phase_source": "derived",
+   "position": {
+    "attainment": 0.3860666666666666,
+    "placement": "placed",
+    "quadrant": "watch"
+   },
+   "project_code": "DSK-CM-07",
+   "project_name": "Options desk",
+   "project_spend_to_date": {
+    "actual": 11727.53,
+    "plan": 11738.28
+   },
+   "ramp_up_months": 9,
+   "reason": "Ramp-up, 5 of 9 months: YTD benefits 53% of plan; net return still negative, as expected while ramping up; 0% metered or attested",
+   "recent": {
+    "rotu": {
+     "value": -0.4621
+    },
+    "rotu_target": {
+     "value": 2.0
+    }
+   },
+   "rotu": {
+    "value": -0.5521
+   },
+   "rotu_target": {
+    "value": 2.0
+   },
+   "status": "watch",
+   "status_as_at": "2026-09",
+   "token_spend": 4129.67,
+   "ytd_benefits": 1849.55,
+   "ytd_plan": 3470.64,
+   "ytd_return": {
+    "rotu": {
+     "value": -0.5521
+    },
+    "rotu_target": {
+     "value": 2.0
+    }
+   },
+   "ytd_to": "2026-08",
+   "ytd_vs_plan": {
+    "tone": "warn",
+    "value": 0.5329
+   }
+  },
+  {
+   "ai_spend": 2645.5,
+   "attainment": {
+    "actual": {
+     "tone": "neutral",
+     "value": null
+    },
+    "forward": {
+     "tone": "good",
+     "value": 1.75382
+    },
+    "recent": {
+     "tone": "neutral",
+     "value": null
+    }
+   },
+   "benefits": 0.0,
+   "breakeven": {
+    "month": "2027-04",
+    "state": "forecast"
+   },
+   "evidence_floor_share": {
+    "na": "no_data",
+    "value": null
+   },
+   "flags": [],
+   "forward": {
+    "ai_spend": 29524.99,
+    "benefits": 88666.67,
+    "benefits_tone": "good",
+    "rotu": {
+     "value": 7.7691
+    },
+    "rotu_target": {
+     "value": 4.0
+    },
+    "target_benefits": 50556.45,
+    "token_spend": 10111.29
+   },
+   "has_project_cost": true,
+   "launch_period": "2026-11",
+   "months_live": null,
+   "net_ai_return": {
+    "na": "no_data",
+    "value": null
+   },
+   "owner": "Head of Data & AI",
+   "phase": "build",
+   "phase_note": null,
+   "phase_source": "register",
+   "position": {
+    "attainment": 1.75382,
+    "placement": "build",
+    "quadrant": null
+   },
+   "project_code": "DSK-CM-08",
+   "project_name": "Digital assets desk",
+   "project_spend_to_date": {
+    "actual": 4900.55,
+    "plan": 4853.4
+   },
+   "ramp_up_months": 9,
+   "reason": "In build: spend to date 101% of plan",
+   "recent": {
+    "rotu": {
+     "na": "no_data",
+     "value": null
+    },
+    "rotu_target": {
+     "na": "no_target",
+     "value": null
+    }
+   },
+   "rotu": {
+    "na": "no_data",
+    "value": null
+   },
+   "rotu_target": {
+    "na": "no_target",
+    "value": null
+   },
+   "status": "on_track",
+   "status_as_at": "2026-09",
+   "token_spend": 0.0,
+   "ytd_benefits": 0.0,
+   "ytd_plan": 0.0,
+   "ytd_return": {
+    "rotu": {
+     "na": "no_data",
+     "value": null
+    },
+    "rotu_target": {
+     "na": "no_target",
+     "value": null
+    }
+   },
+   "ytd_to": "2026-08",
+   "ytd_vs_plan": {
+    "na": "no_data",
+    "tone": "neutral",
+    "value": null
+   }
+  }
+ ],
+ "selection": {
+  "close_period": "2026-09",
+  "compare": "prior",
+  "first_period": "2024-10",
+  "last_closed": "2026-08",
+  "period": "2026-08",
+  "project": "all",
+  "scope_id": "ALL",
+  "scope_type": "consolidated",
+  "start": null,
+  "window": "ytd"
+ },
+ "spend_split": {
+  "rule": "median",
+  "value": 20231.51
+ },
+ "units": {
+  "money": "USD",
+  "months": "display calendar",
+  "ratios": "fraction (2.09 = +209%)"
+ }
+}

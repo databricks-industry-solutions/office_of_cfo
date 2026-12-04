@@ -181,8 +181,12 @@ CLOSE_DOCUMENTS_VOLUME = os.environ.get(
 GENIE_SPACE_ID = os.environ.get("GENIE_SPACE_ID", "")
 
 
-def genie_space_id(industry: str | None = None) -> str:
+def genie_space_id(industry: str | None = None, topic: str | None = None) -> str:
+    """The industry's Genie space; `topic="cash"` picks its Cash Flow Forecasting
+    space (env GENIE_CASH_SPACE_ID_<INDUSTRY>, see genie/cash_flow/) when one is set."""
     ind = (industry or current_industry()).upper()
+    if topic == "cash" and os.environ.get(f"GENIE_CASH_SPACE_ID_{ind}"):
+        return os.environ[f"GENIE_CASH_SPACE_ID_{ind}"]
     return os.environ.get(f"GENIE_SPACE_ID_{ind}", GENIE_SPACE_ID)
 
 
@@ -287,33 +291,60 @@ def get_user_workspace_client() -> WorkspaceClient:
     """
     token = _user_token_var.get()
     if token:
-        cached = _user_clients.get(token)
-        if cached is None:
-            # Force PAT-only auth: the app SP's ambient DATABRICKS_CLIENT_ID/SECRET
-            # env vars would otherwise collide with this token ("more than one
-            # authorization method configured: oauth and pat"). auth_type="pat"
-            # pins the SDK to the forwarded user token alone.
-            cached = WorkspaceClient(
-                host=_workspace_host(), token=token, auth_type="pat",
-                product=WATERMARK_PRODUCT, product_version=WATERMARK_VERSION)
-            _user_clients[token] = cached
-        return cached
+        return user_client_for_token(token)
     return _sp_client()
 
 
-def genie_embed_url() -> str:
+def user_client_for_token(token: str) -> WorkspaceClient:
+    """A client that acts as the user who owns this forwarded token."""
+    cached = _user_clients.get(token)
+    if cached is None:
+        # Force PAT-only auth: the app SP's ambient DATABRICKS_CLIENT_ID/SECRET
+        # env vars would otherwise collide with this token ("more than one
+        # authorization method configured: oauth and pat"). auth_type="pat"
+        # pins the SDK to the forwarded user token alone.
+        cached = WorkspaceClient(
+            host=_workspace_host(), token=token, auth_type="pat",
+            product=WATERMARK_PRODUCT, product_version=WATERMARK_VERSION)
+        if len(_user_clients) > 500:  # tokens rotate: don't grow without bound
+            _user_clients.clear()
+        _user_clients[token] = cached
+    return cached
+
+
+def get_read_client() -> WorkspaceClient:
+    """Client for governed warehouse reads (SELECT).
+
+    With ``CFO_DATA_IDENTITY=user`` (the default in sso mode) reads run on behalf
+    of the signed-in viewer, so their Unity Catalog grants apply and the query
+    history and audit logs show their name. Writes, Lakebase and background work
+    stay on the app service principal (``get_workspace_client``).
+    """
+    from .auth import data_identity
+    token = _user_token_var.get()
+    if token and data_identity() == "user":
+        return user_client_for_token(token)
+    return _sp_client()
+
+
+def genie_embed_url(topic: str | None = None) -> str:
     """URL for the embedded Genie space iframe. Uses GENIE_EMBED_URL if set,
     otherwise derives it from the workspace host and space id."""
-    if GENIE_EMBED_URL:
+    if GENIE_EMBED_URL and topic is None:
         return GENIE_EMBED_URL
     host = (get_workspace_client().config.host or "").rstrip("/")
     # The embeddable "Data Room" build lives at /embed/genie/rooms/{id} and serves
     # `frame-ancestors *` so it can be iframed. (/embed/genie/{id} is a 404, and
     # /genie/rooms/{id} is the full app with a restrictive frame-ancestors allowlist.)
-    return f"{host}/embed/genie/rooms/{genie_space_id()}"
+    return f"{host}/embed/genie/rooms/{genie_space_id(topic=topic)}"
 
 
 def current_user() -> str:
+    """Who to record in audit trails: the signed-in user, else the app."""
+    from .auth import actor
+    signed_in = actor()
+    if signed_in:
+        return signed_in
     if IS_DATABRICKS_APP:
         return os.environ.get("DATABRICKS_APP_NAME", "office-of-cfo") + " (app)"
     try:

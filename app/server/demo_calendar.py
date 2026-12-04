@@ -6,6 +6,8 @@ import contextvars
 import re
 from datetime import date
 
+from .ai_roi_engine.periods import months_between, shift_period  # noqa: F401  (month arithmetic lives in the engine)
+
 _PERIOD_RE = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
 _DATE_RE = re.compile(r"^(\d{4})-(0[1-9]|1[0-2])-(\d{2})$")
 
@@ -32,22 +34,6 @@ def browser_today() -> date | None:
 def _seed_close() -> str:
     from .config import CLOSE_PERIOD
     return CLOSE_PERIOD
-
-
-def months_between(a: str, b: str) -> int:
-    if not (_PERIOD_RE.match(a) and _PERIOD_RE.match(b)):
-        return 0
-    ay, am = int(a[:4]), int(a[5:7])
-    by, bm = int(b[:4]), int(b[5:7])
-    return (by * 12 + bm) - (ay * 12 + am)
-
-
-def shift_period(period: str, months: int) -> str:
-    if not _PERIOD_RE.match(period):
-        return period
-    y, m = int(period[:4]), int(period[5:7])
-    total = y * 12 + (m - 1) + months
-    return f"{total // 12:04d}-{total % 12 + 1:02d}"
 
 
 def shift_date(d: date, months: int) -> date:
