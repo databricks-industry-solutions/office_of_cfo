@@ -49,6 +49,7 @@ def main():
             f"COMMENT 'Close Support / IDP source documents (competitor filings + contracts)'",
             warehouse_id)
 
+    manifest = []
     if DOCS_OUT.exists():
         manifest = json.loads((DOCS_OUT / "manifest.json").read_text())
         print("Uploading documents:")

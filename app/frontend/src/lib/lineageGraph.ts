@@ -60,7 +60,10 @@ export function nodeCaption(counts: Record<string, number>): string {
 
 export function legacyPageRedirect(slug: string): string {
   if (slug === "audit-log" || slug === "supply-chain") return "data-sources";
-  if (slug === "ai-roi-revenue" || slug === "ai-roi-profitability") return "ai-roi-roi";
+  // AI ROI v1 page ids (bookmarks) land on the v2 tab that took over their content.
+  if (slug === "ai-roi-executive" || slug === "ai-roi-org") return "ai-roi-overview";
+  if (slug === "ai-roi-roi" || slug === "ai-roi-revenue" || slug === "ai-roi-profitability") return "ai-roi-benefits";
+  if (slug === "ai-roi-efficiency") return "ai-roi-spend";
   return slug;
 }
 

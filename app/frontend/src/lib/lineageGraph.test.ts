@@ -36,12 +36,20 @@ describe("nodeCaption", () => {
 });
 
 describe("legacyPageRedirect", () => {
+  it("maps AI ROI v1 bookmarks onto the v2 tabs", () => {
+    expect(legacyPageRedirect("ai-roi-executive")).toBe("ai-roi-overview");
+    expect(legacyPageRedirect("ai-roi-org")).toBe("ai-roi-overview");
+    expect(legacyPageRedirect("ai-roi-roi")).toBe("ai-roi-benefits");
+    expect(legacyPageRedirect("ai-roi-efficiency")).toBe("ai-roi-spend");
+    expect(legacyPageRedirect("ai-roi-spend")).toBe("ai-roi-spend");
+  });
+
   it("maps retired Data & Audit pages onto the unified lineage page", () => {
     expect(legacyPageRedirect("audit-log")).toBe("data-sources");
     expect(legacyPageRedirect("supply-chain")).toBe("data-sources");
     expect(legacyPageRedirect("data-sources")).toBe("data-sources");
-    expect(legacyPageRedirect("ai-roi-revenue")).toBe("ai-roi-roi");
-    expect(legacyPageRedirect("ai-roi-profitability")).toBe("ai-roi-roi");
+    expect(legacyPageRedirect("ai-roi-revenue")).toBe("ai-roi-benefits");
+    expect(legacyPageRedirect("ai-roi-profitability")).toBe("ai-roi-benefits");
     expect(legacyPageRedirect("tasks")).toBe("tasks");
   });
 });

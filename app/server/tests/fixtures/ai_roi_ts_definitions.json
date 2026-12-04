@@ -1,0 +1,551 @@
+{
+ "_about": "The browser's tips and n/a texts as aiRoiDefinitions.ts wrote them before the registry replaced it (2026-10-29): the registry rendered at the default parameters must read the same. Updated since where a text changed on purpose: pending, claims_open (2026-10-29).",
+ "copy": {
+  "capmarkets": {
+   "benefitTypeLabels": {
+    "cost_reduction": "Cost reduction",
+    "losses_avoided": "Losses avoided",
+    "productivity:headcount_reduction": "Productivity: headcount reduction",
+    "productivity:hiring_savings": "Productivity: hiring avoided",
+    "productivity:time_saved": "Hours saved",
+    "revenue_uplift": "Revenue uplift"
+   },
+   "bucketLabels": {
+    "NO_PROJECT": "No desk code",
+    "SHARED_PROJECT_COST": "Corporate shared project cost",
+    "UNALLOCATED": "Corporate unallocated"
+   },
+   "customerFacingLabel": "Customer-facing AI (Exchange, Clearing & Brokerage Fees)",
+   "groupingLabel": "Desk",
+   "groupingNoun": "desks"
+  },
+  "software": {
+   "benefitTypeLabels": {
+    "cost_reduction": "Cost reduction",
+    "losses_avoided": "Losses avoided",
+    "productivity:headcount_reduction": "Productivity: headcount reduction",
+    "productivity:hiring_savings": "Productivity: hiring avoided",
+    "productivity:time_saved": "Hours saved",
+    "revenue_uplift": "Revenue uplift"
+   },
+   "bucketLabels": {
+    "NO_PROJECT": "No project code",
+    "SHARED_PROJECT_COST": "Corporate shared project cost",
+    "UNALLOCATED": "Corporate unallocated"
+   },
+   "customerFacingLabel": "Customer-facing AI (Cost of Revenue)",
+   "groupingLabel": "Project",
+   "groupingNoun": "projects"
+  }
+ },
+ "na_reasons": {
+  "below_materiality": {
+   "label": "Below materiality",
+   "title": "Token spend is under the materiality threshold, so a return on it would mislead."
+  },
+  "low_project_cost_coverage": {
+   "label": "Low cost coverage",
+   "title": "Less than half of the token spend belongs to projects with their other cost recorded, so a full return would flatter them."
+  },
+  "negative_spend": {
+   "label": "Negative spend",
+   "title": "Credits and corrections exceed the spend in this window, so there is no return to show."
+  },
+  "no_budget": {
+   "label": "No budget",
+   "title": "No token budget is recorded for this selection and window."
+  },
+  "no_data": {
+   "label": "No data",
+   "title": "No AI spend or benefits recorded for this selection and window."
+  },
+  "no_project_cost": {
+   "label": "No project cost",
+   "title": "No project cost (CapEx or OpEx) is recorded for this selection, so the full return is unknown."
+  },
+  "no_revenue": {
+   "label": "No revenue",
+   "title": "No revenue is recorded for this selection and window."
+  },
+  "no_target": {
+   "label": "No target",
+   "title": "No return targets are set yet: the module needs reseeding with them."
+  },
+  "no_token_spend": {
+   "label": "No token spend",
+   "title": "Benefits are recorded here but the token spend behind them sits in another entity or line, so there is no return to compute for this selection."
+  },
+  "not_applicable": {
+   "label": "Not applicable",
+   "title": "This figure does not apply to a project selection."
+  },
+  "pending_validation": {
+   "label": "Not yet reviewed",
+   "title": "Finance has not reviewed any of these claims yet (they are pending), so there is no validated figure."
+  },
+  "untagged_spend": {
+   "label": "Untagged spend",
+   "title": "Most of this token spend carries no project code, so it cannot be matched to project cost. Tagging the usage is the fix."
+  }
+ },
+ "terms": {
+  "capmarkets": {
+   "ai_capex": {
+    "body": "Project spend classed as setup and development in the project cost register, counted as incurred.",
+    "title": "AI CapEx"
+   },
+   "ai_opex": {
+    "body": "Token spend plus other project spend classed as running cost (people, licences, platform).",
+    "title": "AI OpEx"
+   },
+   "ai_spend": {
+    "body": "Everything spent on AI: token spend, other project OpEx and AI CapEx.",
+    "formula": "token spend + other project OpEx + AI CapEx",
+    "title": "AI spend (all-in)"
+   },
+   "benefits_by_month": {
+    "body": "Approved benefits each month against the plan for that month (the latest month is still in close, so some of its claims may still be waiting for review). Dots mark months under 80% of plan (amber) or under 50% (red).",
+    "title": "Realised vs plan by month"
+   },
+   "benefits_by_project": {
+    "body": "Counted benefits per desk against its plan for the same months, the biggest shortfall first.",
+    "title": "Realised vs plan by desk"
+   },
+   "benefits_by_type": {
+    "body": "Counted benefits by type against the business cases' plan for the same months: revenue uplift (at margin), cost reduction, and productivity split into headcount reduction and hiring avoided. Sorted by the shortfall.",
+    "title": "Realised vs plan by benefit type"
+   },
+   "benefits_floor": {
+    "body": "The part of approved benefits that is metered (measured in the books or source systems) or attested (signed off by the business owner); the rest is model estimates.",
+    "title": "Measured or signed off"
+   },
+   "benefits_vs_plan": {
+    "body": "Approved benefits against the business cases' plan for the same months.",
+    "formula": "approved benefits ÷ planned benefits",
+    "title": "Benefits vs plan"
+   },
+   "breakeven": {
+    "body": "Cumulative benefits against cumulative AI spend (CapEx and OpEx, as incurred, undiscounted), from the first spend through the forecast. Breakeven is the month from which benefits stay ahead.",
+    "title": "Breakeven"
+   },
+   "buckets": {
+    "body": "Spend that is not a desk: no desk code (no valid desk code), corporate unallocated (no entity resolved) and corporate shared project cost (not attributed to one entity). Shown in totals, never ranked.",
+    "title": "Buckets"
+   },
+   "claim_checks": {
+    "body": "Run when a claim is opened. Measured change: the claim fits what the GL shows for the account (or revenue, at margin) after the other claims on it. Business case: the claim against its plan for the month. Evidence: metered or attested, or a model estimate. Duplicates: no second claim for the same owner, unit, month, type and evidence.",
+    "title": "Checks"
+   },
+   "claim_history": {
+    "body": "Every step on the claim, oldest first: reviews, changes (with the note), and the decision.",
+    "title": "History"
+   },
+   "claims": {
+    "body": "What desk owners claim each month, and finance's sign-off. Only approved claims count towards the return. The Controller or the CFO reviews each open claim against its checks, then approves, changes or declines it; decisions are final and every step is kept.",
+    "title": "Claims sign-off"
+   },
+   "claims_open": {
+    "body": "Claims not yet approved or declined, of every month, including the month in close. They do not count until approved.",
+    "title": "Waiting for review"
+   },
+   "code_coverage_other": {
+    "body": "Share of other project spend in the cost register booked to a desk code.",
+    "title": "Desk-code coverage of other spend"
+   },
+   "code_coverage_tokens": {
+    "body": "Share of token spend whose usage carries a valid desk code. The rest sits in \"No desk code\" per entity, or in corporate unallocated when no entity is known either.",
+    "title": "Desk-code coverage of token spend"
+   },
+   "comparison": {
+    "body": "The change against the comparison chosen above: the same months a year earlier, the previous period, or the budget and business-case plan. Against budget, the return is compared with the return the plan implied; that is not the target, which is set separately.",
+    "title": "Change"
+   },
+   "context_benefits": {
+    "body": "Hours saved and losses avoided in approved claims are reported for context. They do not reach the P&L directly, so they are never added to benefits or returns.",
+    "title": "Context, not counted"
+   },
+   "contribution": {
+    "body": "Where the return comes from, by entity, by desk or both. Rows add up to the total; the return is recomputed at each row.",
+    "title": "Contribution"
+   },
+   "cost_coverage": {
+    "body": "Share of token spend on desks that have their other cost recorded in the cost register. Below 50%, net AI return and breakeven show n/a rather than a token-only figure that would flatter them. Breakeven tests it over the lifetime, net AI return over the selected window.",
+    "title": "Project-cost coverage"
+   },
+   "evidence": {
+    "body": "Metered: measured in the books or source systems. Attested: signed off by the business owner. Modelled: an estimate from a model or assumption. Metered and attested together are the defensible floor.",
+    "title": "Evidence"
+   },
+   "evolution": {
+    "body": "All-in AI spend (token spend, other project OpEx, CapEx) against realised benefits each month, actuals then forecast. Spend comes first; benefits follow as projects go live and ramp up.",
+    "title": "AI spend and benefits by month"
+   },
+   "expected_unallocated": {
+    "body": "The leakage the budget allows for; the excess above it is the tagging gap to chase.",
+    "title": "Expected (budgeted)"
+   },
+   "export": {
+    "body": "Proposed journals for review (entity × business line × account, in the GL's layout; never posted by the app) and the token spend ledger behind them, for the selection and window.",
+    "title": "Export"
+   },
+   "flagged": {
+    "body": "Claims that failed a check (for example more than the measured change in the GL account). They are kept out of every total until finance changes and approves, or declines, them.",
+    "title": "Flagged (not counted)"
+   },
+   "flagged_claims": {
+    "body": "Claims above the measured change in their GL account (or above what the accounts show for revenue). They are left out of every total until finance resolves them.",
+    "title": "Flagged claims"
+   },
+   "forecast_benefits": {
+    "body": "Full-year windows only: the remaining plan scaled by each project's realisation over the last 12 months. Never part of the measured floor or the approved figure.",
+    "title": "Forecast"
+   },
+   "fy_forecast": {
+    "body": "All-in AI spend for the year: actuals to the latest month plus a forecast to December, against the full-year budget and plan. Token spend follows each entity, line and desk's last three closed months' trend for three months, then flat, floored at zero (fixed-capacity endpoints stay flat; a desk not live yet follows its budget); other project spend follows the remaining plan.",
+    "title": "Full-year forecast"
+   },
+   "measured_share": {
+    "body": "Share of realised benefits that is metered or attested rather than a model estimate.",
+    "title": "Measured share"
+   },
+   "net_ai_return": {
+    "body": "Realised benefits less all AI operating cost: token spend plus other project OpEx (people, licences, platform). CapEx is not deducted (it is counted as incurred in the breakeven chart, not amortised). n/a when less than half of the token spend belongs to projects with their other cost recorded, since tokens alone would flatter it.",
+    "formula": "approved benefits − (token spend + other project OpEx)",
+    "title": "Net AI return"
+   },
+   "net_ai_return_floor": {
+    "body": "Net AI return counting only metered or attested benefits; model estimates left out.",
+    "title": "Measured or signed off"
+   },
+   "net_token_return": {
+    "body": "Realised benefits less token spend, in dollars, so it adds up across rows.",
+    "title": "Net token return"
+   },
+   "no_project": {
+    "body": "Token spend an entity used without a valid desk code. It counts in the entity's figures but in no desk's; tagging it is the fix.",
+    "title": "No desk code by entity"
+   },
+   "not_covered": {
+    "body": "Benefits less AI OpEx of the rows whose net AI return is n/a, so the rows add up to the total.",
+    "title": "Rows with net AI return n/a"
+   },
+   "other_opex": {
+    "body": "Running cost of desks other than tokens (people, licences, platform), from the project cost register.",
+    "title": "Other desk OpEx"
+   },
+   "payback": {
+    "body": "Months from the first month of data to the breakeven month, undiscounted (no cost of capital, no NPV); earlier investment before the data starts is not included.",
+    "title": "Payback period"
+   },
+   "pct_of_revenue": {
+    "body": "Token spend as a share of revenue for the same entity and months. Not applicable to a desk selection, since desks have no revenue of their own.",
+    "title": "% of revenue"
+   },
+   "pending": {
+    "body": "Claims of the window's months waiting for finance's review. A window of closed months leaves out the month in close, so its claims are shown beside the figure and on the Claims tab. They do not count until approved.",
+    "title": "Pending review"
+   },
+   "phase": {
+    "body": "Build: before go-live, spending on setup; no return expected. Ramp-up: live, benefits building to full over the business case's ramp-up months; negative returns are expected. Run: benefits at full and judged on return. From the project register when the PMO sets it, otherwise from the dates.",
+    "title": "Phase"
+   },
+   "portfolio": {
+    "body": "Every desk with activity in the selected entity, looking ahead: what it is forecast to return and to cost over the coming months if it carries on (token spend on its trend for three months, then flat, other cost on plan, benefits at plan scaled by how much of plan it has delivered). Up or down: that return against its target. Left or right: its forecast AI spend against the median desk's. The names suggest a decision, under target with a lot at stake first; the CFO decides. Beside the position, each project carries caveats (ramping up, no project cost, benefits mostly modelled, behind plan, net return negative); a project too early to judge is listed apart, not placed. Phase and caveats are as at the latest month.",
+    "title": "Desk portfolio"
+   },
+   "project_spend": {
+    "body": "Spend on desks other than tokens (people, contractors, licences, platform) from the project cost register, split into running cost (OpEx) and setup and development (CapEx), against the business cases' plan for the same months.",
+    "title": "Other project spend vs plan"
+   },
+   "realised_benefits": {
+    "body": "Benefits realised in the window that finance has approved: revenue uplift (at margin), cost reduction, headcount reduction (in the ledger) and hiring avoided (an avoided cost: never in the ledger, so attested or modelled, never metered). Claims still pending review, flagged and declined claims are left out; hours saved and losses avoided are context only and never counted.",
+    "title": "Approved benefits"
+   },
+   "revenue_uplift": {
+    "body": "Extra revenue attributed to AI in approved claims, and the margin on it. Only the margin counts as a benefit, so a revenue gain is never compared with cost at its full value. Pending claims are left out.",
+    "formula": "counted benefit = uplift revenue × margin rate",
+    "title": "Revenue uplift"
+   },
+   "rotu": {
+    "body": "What each dollar spent on AI models returns, net of that spend. Token spend only: other project cost (people, licences, platform) and CapEx are not in it; net AI return and the breakeven chart cover those, so cost moved from tokens into the project register does not show here: read it with net AI return. n/a below the materiality threshold, where a ratio on a small spend would mislead.",
+    "formula": "(approved benefits − token spend) ÷ token spend",
+    "title": "Return on token spend"
+   },
+   "rotu_floor": {
+    "body": "The same figure counting only benefits measured in the books or source systems (metered) or signed off by the business owner (attested). Model estimates are left out: this is the defensible floor.",
+    "title": "Measured or signed off"
+   },
+   "rotu_target": {
+    "body": "The return on token spend the targets ask of this spend. Each entity sets one (+200% asks $3 of approved benefits for every $1 of token spend), and a desk can have its own, which replaces its units' for its spend. Any wider view, up to the consolidated one, is the roll-up: each unit's target weighted by its token spend. In run, a return under target is Watch.",
+    "formula": "Σ (token spend × its target) ÷ Σ token spend: a spend-weighted average of the units' targets",
+    "title": "Target"
+   },
+   "rotu_with_pending": {
+    "body": "The same return if every claim still waiting for finance's review were approved as submitted. It is upside, not the figure: only approved claims count.",
+    "title": "If pending claims are approved"
+   },
+   "spend_by_month": {
+    "body": "All-in AI spend each month (token spend, other project OpEx, CapEx) against the token budget plus the project cost plan for the month: actuals to the latest month, then the forecast. Shows whether the run rate is drifting away from plan.",
+    "title": "AI spend vs plan by month"
+   },
+   "spend_by_project": {
+    "body": "All-in AI spend for the window against plan, per desk: token spend vs its token budget plus other project spend vs its plan. The biggest overspend first; spend with no desk code is shown last.",
+    "title": "Variance by desk"
+   },
+   "status": {
+    "body": "A rule-based signal judged by phase, as at the latest month. Build: spend to date against plan. Ramp-up: benefits against the business case. Run: on track needs breakeven reached or forecast, benefits on plan and the return at or above its target; a negative net AI return run rate is at risk. On track also needs at least a quarter of benefits metered or attested. Insufficient data when no project cost is recorded or it is too early to judge. The CFO decides.",
+    "title": "Status"
+   },
+   "token_budget": {
+    "body": "Token spend against the AI token budget for the same months and entity. A positive variance is over budget.",
+    "formula": "token spend − token budget",
+    "title": "Token spend vs budget"
+   },
+   "token_spend": {
+    "body": "Spend on AI models: Databricks model serving at list price times your configured multiplier, and external model providers at their own cost estimate. A late charge counts in the month it arrives after the close day, so it does not change a closed month; a change to settings or tags does restate history (there is no period lock yet).",
+    "title": "Token spend"
+   },
+   "unallocated": {
+    "body": "Token spend with no entity resolved from its tags, held at Corporate, whatever project code it carries; the budget plans it as one level. Only shown where the selection contains Corporate. In the variance by project it is one row, so that row agrees with this card.",
+    "title": "Corporate unallocated"
+   },
+   "validated": {
+    "body": "Claims finance has reviewed and approved: the only ones that count. The data and Genie call this validated (and declined, rejected).",
+    "title": "Approved"
+   },
+   "validation": {
+    "body": "Approved: reviewed and accepted by finance; only these count. Pending: waiting for review, shown apart. Declined: never counted.",
+    "title": "Finance sign-off"
+   }
+  },
+  "software": {
+   "ai_capex": {
+    "body": "Project spend classed as setup and development in the project cost register, counted as incurred.",
+    "title": "AI CapEx"
+   },
+   "ai_opex": {
+    "body": "Token spend plus other project spend classed as running cost (people, licences, platform).",
+    "title": "AI OpEx"
+   },
+   "ai_spend": {
+    "body": "Everything spent on AI: token spend, other project OpEx and AI CapEx.",
+    "formula": "token spend + other project OpEx + AI CapEx",
+    "title": "AI spend (all-in)"
+   },
+   "benefits_by_month": {
+    "body": "Approved benefits each month against the plan for that month (the latest month is still in close, so some of its claims may still be waiting for review). Dots mark months under 80% of plan (amber) or under 50% (red).",
+    "title": "Realised vs plan by month"
+   },
+   "benefits_by_project": {
+    "body": "Counted benefits per project against its plan for the same months, the biggest shortfall first.",
+    "title": "Realised vs plan by project"
+   },
+   "benefits_by_type": {
+    "body": "Counted benefits by type against the business cases' plan for the same months: revenue uplift (at margin), cost reduction, and productivity split into headcount reduction and hiring avoided. Sorted by the shortfall.",
+    "title": "Realised vs plan by benefit type"
+   },
+   "benefits_floor": {
+    "body": "The part of approved benefits that is metered (measured in the books or source systems) or attested (signed off by the business owner); the rest is model estimates.",
+    "title": "Measured or signed off"
+   },
+   "benefits_vs_plan": {
+    "body": "Approved benefits against the business cases' plan for the same months.",
+    "formula": "approved benefits ÷ planned benefits",
+    "title": "Benefits vs plan"
+   },
+   "breakeven": {
+    "body": "Cumulative benefits against cumulative AI spend (CapEx and OpEx, as incurred, undiscounted), from the first spend through the forecast. Breakeven is the month from which benefits stay ahead.",
+    "title": "Breakeven"
+   },
+   "buckets": {
+    "body": "Spend that is not a project: no project code (no valid project code), corporate unallocated (no entity resolved) and corporate shared project cost (not attributed to one entity). Shown in totals, never ranked.",
+    "title": "Buckets"
+   },
+   "claim_checks": {
+    "body": "Run when a claim is opened. Measured change: the claim fits what the GL shows for the account (or revenue, at margin) after the other claims on it. Business case: the claim against its plan for the month. Evidence: metered or attested, or a model estimate. Duplicates: no second claim for the same owner, unit, month, type and evidence.",
+    "title": "Checks"
+   },
+   "claim_history": {
+    "body": "Every step on the claim, oldest first: reviews, changes (with the note), and the decision.",
+    "title": "History"
+   },
+   "claims": {
+    "body": "What project owners claim each month, and finance's sign-off. Only approved claims count towards the return. The Controller or the CFO reviews each open claim against its checks, then approves, changes or declines it; decisions are final and every step is kept.",
+    "title": "Claims sign-off"
+   },
+   "claims_open": {
+    "body": "Claims not yet approved or declined, of every month, including the month in close. They do not count until approved.",
+    "title": "Waiting for review"
+   },
+   "code_coverage_other": {
+    "body": "Share of other project spend in the cost register booked to a project code.",
+    "title": "Project-code coverage of other spend"
+   },
+   "code_coverage_tokens": {
+    "body": "Share of token spend whose usage carries a valid project code. The rest sits in \"No project code\" per entity, or in corporate unallocated when no entity is known either.",
+    "title": "Project-code coverage of token spend"
+   },
+   "comparison": {
+    "body": "The change against the comparison chosen above: the same months a year earlier, the previous period, or the budget and business-case plan. Against budget, the return is compared with the return the plan implied; that is not the target, which is set separately.",
+    "title": "Change"
+   },
+   "context_benefits": {
+    "body": "Hours saved and losses avoided in approved claims are reported for context. They do not reach the P&L directly, so they are never added to benefits or returns.",
+    "title": "Context, not counted"
+   },
+   "contribution": {
+    "body": "Where the return comes from, by entity, by project or both. Rows add up to the total; the return is recomputed at each row.",
+    "title": "Contribution"
+   },
+   "cost_coverage": {
+    "body": "Share of token spend on projects that have their other cost recorded in the cost register. Below 50%, net AI return and breakeven show n/a rather than a token-only figure that would flatter them. Breakeven tests it over the lifetime, net AI return over the selected window.",
+    "title": "Project-cost coverage"
+   },
+   "evidence": {
+    "body": "Metered: measured in the books or source systems. Attested: signed off by the business owner. Modelled: an estimate from a model or assumption. Metered and attested together are the defensible floor.",
+    "title": "Evidence"
+   },
+   "evolution": {
+    "body": "All-in AI spend (token spend, other project OpEx, CapEx) against realised benefits each month, actuals then forecast. Spend comes first; benefits follow as projects go live and ramp up.",
+    "title": "AI spend and benefits by month"
+   },
+   "expected_unallocated": {
+    "body": "The leakage the budget allows for; the excess above it is the tagging gap to chase.",
+    "title": "Expected (budgeted)"
+   },
+   "export": {
+    "body": "Proposed journals for review (entity × business line × account, in the GL's layout; never posted by the app) and the token spend ledger behind them, for the selection and window.",
+    "title": "Export"
+   },
+   "flagged": {
+    "body": "Claims that failed a check (for example more than the measured change in the GL account). They are kept out of every total until finance changes and approves, or declines, them.",
+    "title": "Flagged (not counted)"
+   },
+   "flagged_claims": {
+    "body": "Claims above the measured change in their GL account (or above what the accounts show for revenue). They are left out of every total until finance resolves them.",
+    "title": "Flagged claims"
+   },
+   "forecast_benefits": {
+    "body": "Full-year windows only: the remaining plan scaled by each project's realisation over the last 12 months. Never part of the measured floor or the approved figure.",
+    "title": "Forecast"
+   },
+   "fy_forecast": {
+    "body": "All-in AI spend for the year: actuals to the latest month plus a forecast to December, against the full-year budget and plan. Token spend follows each entity, line and project's last three closed months' trend for three months, then flat, floored at zero (fixed-capacity endpoints stay flat; a project not live yet follows its budget); other project spend follows the remaining plan.",
+    "title": "Full-year forecast"
+   },
+   "measured_share": {
+    "body": "Share of realised benefits that is metered or attested rather than a model estimate.",
+    "title": "Measured share"
+   },
+   "net_ai_return": {
+    "body": "Realised benefits less all AI operating cost: token spend plus other project OpEx (people, licences, platform). CapEx is not deducted (it is counted as incurred in the breakeven chart, not amortised). n/a when less than half of the token spend belongs to projects with their other cost recorded, since tokens alone would flatter it.",
+    "formula": "approved benefits − (token spend + other project OpEx)",
+    "title": "Net AI return"
+   },
+   "net_ai_return_floor": {
+    "body": "Net AI return counting only metered or attested benefits; model estimates left out.",
+    "title": "Measured or signed off"
+   },
+   "net_token_return": {
+    "body": "Realised benefits less token spend, in dollars, so it adds up across rows.",
+    "title": "Net token return"
+   },
+   "no_project": {
+    "body": "Token spend an entity used without a valid project code. It counts in the entity's figures but in no project's; tagging it is the fix.",
+    "title": "No project code by entity"
+   },
+   "not_covered": {
+    "body": "Benefits less AI OpEx of the rows whose net AI return is n/a, so the rows add up to the total.",
+    "title": "Rows with net AI return n/a"
+   },
+   "other_opex": {
+    "body": "Running cost of projects other than tokens (people, licences, platform), from the project cost register.",
+    "title": "Other project OpEx"
+   },
+   "payback": {
+    "body": "Months from the first month of data to the breakeven month, undiscounted (no cost of capital, no NPV); earlier investment before the data starts is not included.",
+    "title": "Payback period"
+   },
+   "pct_of_revenue": {
+    "body": "Token spend as a share of revenue for the same entity and months. Not applicable to a project selection, since projects have no revenue of their own.",
+    "title": "% of revenue"
+   },
+   "pending": {
+    "body": "Claims of the window's months waiting for finance's review. A window of closed months leaves out the month in close, so its claims are shown beside the figure and on the Claims tab. They do not count until approved.",
+    "title": "Pending review"
+   },
+   "phase": {
+    "body": "Build: before go-live, spending on setup; no return expected. Ramp-up: live, benefits building to full over the business case's ramp-up months; negative returns are expected. Run: benefits at full and judged on return. From the project register when the PMO sets it, otherwise from the dates.",
+    "title": "Phase"
+   },
+   "portfolio": {
+    "body": "Every project with activity in the selected entity, looking ahead: what it is forecast to return and to cost over the coming months if it carries on (token spend on its trend for three months, then flat, other cost on plan, benefits at plan scaled by how much of plan it has delivered). Up or down: that return against its target. Left or right: its forecast AI spend against the median project's. The names suggest a decision, under target with a lot at stake first; the CFO decides. Beside the position, each project carries caveats (ramping up, no project cost, benefits mostly modelled, behind plan, net return negative); a project too early to judge is listed apart, not placed. Phase and caveats are as at the latest month.",
+    "title": "Project portfolio"
+   },
+   "project_spend": {
+    "body": "Spend on projects other than tokens (people, contractors, licences, platform) from the project cost register, split into running cost (OpEx) and setup and development (CapEx), against the business cases' plan for the same months.",
+    "title": "Other project spend vs plan"
+   },
+   "realised_benefits": {
+    "body": "Benefits realised in the window that finance has approved: revenue uplift (at margin), cost reduction, headcount reduction (in the ledger) and hiring avoided (an avoided cost: never in the ledger, so attested or modelled, never metered). Claims still pending review, flagged and declined claims are left out; hours saved and losses avoided are context only and never counted.",
+    "title": "Approved benefits"
+   },
+   "revenue_uplift": {
+    "body": "Extra revenue attributed to AI in approved claims, and the margin on it. Only the margin counts as a benefit, so a revenue gain is never compared with cost at its full value. Pending claims are left out.",
+    "formula": "counted benefit = uplift revenue × margin rate",
+    "title": "Revenue uplift"
+   },
+   "rotu": {
+    "body": "What each dollar spent on AI models returns, net of that spend. Token spend only: other project cost (people, licences, platform) and CapEx are not in it; net AI return and the breakeven chart cover those, so cost moved from tokens into the project register does not show here: read it with net AI return. n/a below the materiality threshold, where a ratio on a small spend would mislead.",
+    "formula": "(approved benefits − token spend) ÷ token spend",
+    "title": "Return on token spend"
+   },
+   "rotu_floor": {
+    "body": "The same figure counting only benefits measured in the books or source systems (metered) or signed off by the business owner (attested). Model estimates are left out: this is the defensible floor.",
+    "title": "Measured or signed off"
+   },
+   "rotu_target": {
+    "body": "The return on token spend the targets ask of this spend. Each entity sets one (+200% asks $3 of approved benefits for every $1 of token spend), and a project can have its own, which replaces its units' for its spend. Any wider view, up to the consolidated one, is the roll-up: each unit's target weighted by its token spend. In run, a return under target is Watch.",
+    "formula": "Σ (token spend × its target) ÷ Σ token spend: a spend-weighted average of the units' targets",
+    "title": "Target"
+   },
+   "rotu_with_pending": {
+    "body": "The same return if every claim still waiting for finance's review were approved as submitted. It is upside, not the figure: only approved claims count.",
+    "title": "If pending claims are approved"
+   },
+   "spend_by_month": {
+    "body": "All-in AI spend each month (token spend, other project OpEx, CapEx) against the token budget plus the project cost plan for the month: actuals to the latest month, then the forecast. Shows whether the run rate is drifting away from plan.",
+    "title": "AI spend vs plan by month"
+   },
+   "spend_by_project": {
+    "body": "All-in AI spend for the window against plan, per project: token spend vs its token budget plus other project spend vs its plan. The biggest overspend first; spend with no project code is shown last.",
+    "title": "Variance by project"
+   },
+   "status": {
+    "body": "A rule-based signal judged by phase, as at the latest month. Build: spend to date against plan. Ramp-up: benefits against the business case. Run: on track needs breakeven reached or forecast, benefits on plan and the return at or above its target; a negative net AI return run rate is at risk. On track also needs at least a quarter of benefits metered or attested. Insufficient data when no project cost is recorded or it is too early to judge. The CFO decides.",
+    "title": "Status"
+   },
+   "token_budget": {
+    "body": "Token spend against the AI token budget for the same months and entity. A positive variance is over budget.",
+    "formula": "token spend − token budget",
+    "title": "Token spend vs budget"
+   },
+   "token_spend": {
+    "body": "Spend on AI models: Databricks model serving at list price times your configured multiplier, and external model providers at their own cost estimate. A late charge counts in the month it arrives after the close day, so it does not change a closed month; a change to settings or tags does restate history (there is no period lock yet).",
+    "title": "Token spend"
+   },
+   "unallocated": {
+    "body": "Token spend with no entity resolved from its tags, held at Corporate, whatever project code it carries; the budget plans it as one level. Only shown where the selection contains Corporate. In the variance by project it is one row, so that row agrees with this card.",
+    "title": "Corporate unallocated"
+   },
+   "validated": {
+    "body": "Claims finance has reviewed and approved: the only ones that count. The data and Genie call this validated (and declined, rejected).",
+    "title": "Approved"
+   },
+   "validation": {
+    "body": "Approved: reviewed and accepted by finance; only these count. Pending: waiting for review, shown apart. Declined: never counted.",
+    "title": "Finance sign-off"
+   }
+  }
+ }
+}

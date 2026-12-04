@@ -68,3 +68,13 @@ def test_obo_client_carries_watermark():
         config.get_user_workspace_client()
         assert client.call_args.kwargs["product"] == config.WATERMARK_PRODUCT
         assert client.call_args.kwargs["product_version"] == config.WATERMARK_VERSION
+
+
+def test_user_client_for_token_carries_the_watermark():
+    with mock.patch.object(config, "WorkspaceClient", return_value=object()) as client, \
+         mock.patch.object(config, "_workspace_host", return_value="https://example.cloud.databricks.com"):
+        _reset_clients()
+        config.user_client_for_token("forwarded-token")
+
+        client.assert_called_once_with(
+            host="https://example.cloud.databricks.com", token="forwarded-token", auth_type="pat", **_WATERMARK)

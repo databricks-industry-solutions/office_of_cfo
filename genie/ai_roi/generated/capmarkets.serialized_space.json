@@ -3,57 +3,39 @@
   "config": {
     "sample_questions": [
       {
-        "id": "8b91667d372f5855923bbf2132a4e6e4",
+        "id": "fe8158e46e315966956101193e8919b5",
         "question": [
-          "Which business units return less than they cost?"
+          "What is our AI return year to date?"
         ]
       },
       {
-        "id": "d1e91f2feea85353a9d36ae826425ea7",
+        "id": "3b10d389d214538c84bf46269343ae3b",
         "question": [
-          "Compare all-confidence and proven-only profitability by business unit."
+          "Which desks have a negative net AI return this year?"
         ]
       },
       {
-        "id": "8f3f6bb81b105d8dbcee765f3ae9c1fc",
+        "id": "97fe420c7b7855b6b4e3fbcd4068d6c3",
         "question": [
-          "Show the monthly unit economics trend."
+          "Which business units are over their token budget this year?"
         ]
       },
       {
-        "id": "2606f38e04f457ea94996cc122f19d96",
+        "id": "467e128507f95a62b19a72b8d4ee3a9c",
         "question": [
-          "Which use cases are closest to break-even?"
+          "Show token spend against budget by month."
         ]
       },
       {
-        "id": "f714b09d07845f9786a0304e30446dd7",
+        "id": "c0e2f697a2355dafb24d1e511021b973",
         "question": [
-          "What is programme-to-date net value and profitability?"
+          "Which desks are behind their benefits plan?"
         ]
       },
       {
-        "id": "34c2ee4feaef5aa2b187aa733656fc61",
+        "id": "552fc7d199c2519b83436cfbd8b5e41a",
         "question": [
-          "What is net value by business unit?"
-        ]
-      },
-      {
-        "id": "76944d7850fd5d518d13c651caee7f78",
-        "question": [
-          "Which markets have the highest revenue per million tokens?"
-        ]
-      },
-      {
-        "id": "5d6501526bdf5875b54f3c09d7538c6f",
-        "question": [
-          "Filter fully loaded cost per million tokens by model."
-        ]
-      },
-      {
-        "id": "d9b968372b3858159d5ec94caf4925f0",
-        "question": [
-          "If cost is ambiguous, what should I clarify before analysing it?"
+          "How solid are this year's benefits: how much is measured, and how much is still waiting for finance?"
         ]
       }
     ]
@@ -63,111 +45,286 @@
       {
         "identifier": "office_of_cfo.capmarkets_serving.mv_ai_roi",
         "description": [
-          "Governed AI ROI semantic layer for capmarkets. Every measure must be read with MEASURE(). Profitability Index is a gross ratio with break-even at 1.0."
+          "Governed AI ROI measures for Capital Markets: AI spend, realised benefits and their return, by month, business unit and desk. Read every measure with MEASURE()."
         ],
         "column_configs": [
           {
+            "column_name": "AI CapEx",
+            "description": [
+              "Desk spend capitalised (setup and development), counted as incurred."
+            ],
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "AI OpEx",
+            "description": [
+              "All AI operating cost: token spend plus other desk OpEx (people, licences, platform)."
+            ],
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "Attribution Method",
+            "description": [
+              "How token spend reached a business unit: service_tag, request_share or unassigned."
+            ],
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "Benefit Subtype",
+            "description": [
+              "Productivity only: headcount_reduction, hiring_savings or time_saved."
+            ],
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "Benefit Type",
+            "description": [
+              "revenue_uplift, cost_reduction, productivity or losses_avoided."
+            ],
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "Business Line",
+            "description": [
+              "Business line, as in the GL."
+            ],
+            "enable_format_assistance": true
+          },
+          {
             "column_name": "Business Unit",
             "description": [
-              "Stable business-unit key. Resolve it to dim_org_unit.name after aggregating the metric view."
+              "Business unit name. 'Corporate' (Business Unit Id BU-900) holds token spend with no business unit and shared project cost."
             ],
             "enable_format_assistance": true
           },
           {
-            "column_name": "Fully Loaded Cost",
+            "column_name": "Business Unit Id",
             "description": [
-              "Run cost plus amortised investment and allocated build cost; the profitability denominator."
+              "Stable business-unit id (BU-100 .. BU-900); BU-900 is Corporate."
             ],
             "enable_format_assistance": true
           },
           {
-            "column_name": "Fully Loaded Cost per Mtok",
+            "column_name": "Cost Category",
             "description": [
-              "Fully loaded cost per million tokens."
+              "Desk cost category: people, contractors_vendors, licences or platform."
             ],
             "enable_format_assistance": true
           },
           {
-            "column_name": "Market",
+            "column_name": "Evidence Level",
             "description": [
-              "Operating market or region on the fact grain."
+              "metered (measured in the books or source systems), attested (signed off by the business owner), modelled (an estimate) or plan."
             ],
             "enable_format_assistance": true
           },
           {
-            "column_name": "Model",
+            "column_name": "Flagged Benefits",
             "description": [
-              "Model key. Resolve it to dim_model.name after aggregating the metric view."
+              "Claims that failed a check (e.g. more than the measured change in the GL account); kept out of every total until finance resolves them."
+            ],
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "Forecast Month",
+            "description": [
+              "True for months after the open period: only budget and plan rows."
+            ],
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "Legal Entity",
+            "description": [
+              "Legal entity of the business unit."
             ],
             "enable_format_assistance": true
           },
           {
             "column_name": "Month",
             "description": [
-              "First day of the reporting month."
+              "First day of the month, as a date (for date filters and trends)."
             ],
             "enable_format_assistance": true
           },
           {
-            "column_name": "Net Value",
+            "column_name": "Net AI Return",
             "description": [
-              "Realised value all minus fully loaded cost."
+              "Realised benefits less AI OpEx (CapEx is not deducted). NULL (n/a) when project cost coverage is below 50%."
             ],
             "enable_format_assistance": true
           },
           {
-            "column_name": "Profitability Index",
+            "column_name": "Net AI Return Floor",
             "description": [
-              "Gross ratio of all realised value to fully loaded cost. 1.0 is break-even; never a percentage."
+              "Net AI return on the metered and attested benefits only."
             ],
             "enable_format_assistance": true
           },
           {
-            "column_name": "Realised Value All",
+            "column_name": "No-project Spend",
             "description": [
-              "Metered plus attested plus modelled value."
+              "Token spend with no valid desk code. It counts for its business unit but no desk."
             ],
             "enable_format_assistance": true
           },
           {
-            "column_name": "Realised Value Proven",
+            "column_name": "PT Spend",
             "description": [
-              "Metered plus attested value only; excludes modelled value."
+              "The provisioned-throughput part of token spend."
             ],
             "enable_format_assistance": true
           },
           {
-            "column_name": "Requests",
+            "column_name": "Pay-per-token Spend",
             "description": [
-              "Request count."
+              "The pay-per-token part of token spend (hosted and external)."
             ],
             "enable_format_assistance": true
           },
           {
-            "column_name": "Revenue per Mtok",
+            "column_name": "Period",
             "description": [
-              "Realised value all per million tokens."
+              "Month as 'YYYY-MM'. The latest month with token spend is the open period (still in close); later months carry only budget and plan."
             ],
             "enable_format_assistance": true
           },
           {
-            "column_name": "Token Cost per Mtok",
+            "column_name": "Planned Benefits",
             "description": [
-              "Token run cost per million tokens."
+              "Benefits in the business cases for the months selected, including forecast months."
             ],
             "enable_format_assistance": true
           },
           {
-            "column_name": "Token Run Cost",
+            "column_name": "Planned Benefits To Date",
             "description": [
-              "Metered run cost only; excludes amortised and allocated build cost."
+              "Planned benefits up to the open period only: compare realised benefits with this."
+            ],
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "Project",
+            "description": [
+              "The desk name from the desk register; NULL is token spend with no desk code."
+            ],
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "Project Code",
+            "description": [
+              "The desk code from the gateway tags; NULL is token spend with no desk code."
+            ],
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "Project Cost Coverage",
+            "description": [
+              "Share of token spend whose desk has its other cost recorded. Net AI return is n/a below 50%."
+            ],
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "Realised Benefits",
+            "description": [
+              "Counted benefits: the claims finance has approved (revenue uplift at margin, cost reduction, headcount reduction and hiring avoided). Pending, flagged and rejected claims are left out; hours saved and losses avoided never count."
+            ],
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "Realised Benefits Floor",
+            "description": [
+              "The metered or attested part of realised benefits (the defensible floor)."
+            ],
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "Realised Benefits Pending",
+            "description": [
+              "Claims waiting for finance's review: not counted until approved."
+            ],
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "Region",
+            "description": [
+              "Region code of the business unit (AMER, EMEA, APAC, GLOBAL)."
+            ],
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "Return on Tokens Used",
+            "description": [
+              "Shown in the app as 'Return on token spend': (realised benefits - token spend) / token spend. NULL (n/a) below $1,000 of token spend or on negative spend."
+            ],
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "Return on Tokens Used Floor",
+            "description": [
+              "Return on token spend on the metered and attested benefits only."
+            ],
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "Source",
+            "description": [
+              "Token spend source: 'hosted' (Databricks model serving), 'external' (other model providers, their own estimate) or 'pt' (provisioned throughput). NULL on other facts."
+            ],
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "Target Benefits",
+            "description": [
+              "The approved benefits the return targets ask of the token spend: each dollar at its project's target, else its business unit's, else the default (ai_roi_targets)."
+            ],
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "Target Return on Tokens Used",
+            "description": [
+              "The target for Return on Tokens Used on the same spend; any scope above a business unit is its units' targets weighted by token spend. NULL (n/a) below $1,000 of token spend."
+            ],
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "Token Budget",
+            "description": [
+              "AI token budget for the months selected, including forecast months."
+            ],
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "Token Budget To Date",
+            "description": [
+              "Token budget up to the open period only: compare token spend with this."
+            ],
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "Token Spend",
+            "description": [
+              "Spend on AI models (Databricks list price x the configured multiplier, plus external providers' estimate). A late charge counts in the month it arrives."
             ],
             "enable_format_assistance": true
           },
           {
             "column_name": "Total Tokens",
             "description": [
-              "Billable tokens."
+              "Tokens behind the token spend."
+            ],
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "Unallocated Spend",
+            "description": [
+              "Token spend with no business unit resolved from its tags, held at Corporate."
+            ],
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "Validation Status",
+            "description": [
+              "Finance review of a realised claim: validated, pending or rejected (the app says approved, pending, declined)."
             ],
             "enable_format_assistance": true
           }
@@ -176,33 +333,33 @@
     ],
     "tables": [
       {
-        "identifier": "office_of_cfo.capmarkets_serving.ai_roi_metric_registry",
+        "identifier": "office_of_cfo.capmarkets_serving.ai_roi_benefits",
         "description": [
-          "Human-readable governed metric definitions and confidence scope."
+          "One row per benefit claim (benefit_id): amount, evidence, validation status, who validated it, flagged and flag_reason, affected GL account and its baseline. scenario = 'realised' for claims, 'plan' for the business case."
         ]
       },
       {
-        "identifier": "office_of_cfo.capmarkets_serving.dim_allocation_policy",
+        "identifier": "office_of_cfo.capmarkets_serving.ai_roi_project",
         "description": [
-          "Signed-off shared-build-cost allocation policy, owner, basis and review dates."
+          "The desk register: name, go-live month (launch_period), owner, customer_facing, phase (build, ramp_up, run; NULL = derived from the go-live month and ramp_up_months). Join to an aggregated metric-view CTE on project_code."
         ]
       },
       {
-        "identifier": "office_of_cfo.capmarkets_serving.dim_model",
+        "identifier": "office_of_cfo.capmarkets_serving.ai_roi_proposed_journals",
         "description": [
-          "Model names, tiers and reference cost per million tokens."
+          "Proposed accrual and reversal journals for token spend, in the GL's journal-entry layout (amount positive, sign in dr_cr)."
         ]
       },
       {
-        "identifier": "office_of_cfo.capmarkets_serving.dim_org_unit",
+        "identifier": "office_of_cfo.capmarkets_serving.ai_roi_settings",
         "description": [
-          "Business-unit hierarchy and display names. Join only to an aggregated metric-view CTE on org_unit_bk."
+          "Module settings as key/value; key 'open_period' is the month still in close."
         ]
       },
       {
-        "identifier": "office_of_cfo.capmarkets_serving.dim_use_case",
+        "identifier": "office_of_cfo.capmarkets_serving.ai_roi_token_ledger",
         "description": [
-          "Use-case names, market, confidence method and owner. Join only to an aggregated metric-view CTE on use_case_id."
+          "Token spend by month, business unit, project, source and model_service, with tokens; usage_period differs from period after the close cut-off."
         ]
       }
     ]
@@ -213,214 +370,310 @@
         "id": "64277fd9352850f481c43850a871be9a",
         "content": [
           "## PURPOSE\n",
-          "- Answer CFO and technology-finance questions about AI cost, realised value and profitability for the capmarkets business using office_of_cfo.capmarkets_serving.mv_ai_roi.\n",
+          "- Answer CFO questions about AI spend, realised benefits and their return for Capital Markets, using office_of_cfo.capmarkets_serving.mv_ai_roi.\n",
+          "\n## MONTHS\n",
+          "- `Period` is 'YYYY-MM'. The open period (ai_roi_settings, key 'open_period') is the latest month with token spend and is still in close; say so when it is in the answer.\n",
+          "- 'This year' and 'year to date' end at the last closed month (the month before the open period, which is still in close and left out of them, as in the app); 'this quarter' and 'last month' are relative to the open period too, never to current_date().\n",
+          "- Months after the open period (`Forecast Month`) hold only budget and plan.\n",
           "\n## REQUIRED SEMANTICS\n",
-          "- Read every metric-view measure with MEASURE(). Never SUM a measure and never put a measure in WHERE or GROUP BY.\n",
-          "- Never join the metric view directly. Aggregate it in a CTE with GROUP BY ALL, then join the CTE to a supporting dimension.\n",
-          "- Profitability Index is a GROSS RATIO: realised value divided by fully loaded cost. 1.0 is break-even. Never describe it as a percentage return, percentage, ROI percentage, or margin. If asked for a percentage return, correct the framing and report the index.\n",
-          "- All-confidence value includes metered, attested and modelled value. Proven value includes metered and attested value only. Always state which scope was used; never substitute one for the other.\n",
-          "- If the user says 'cost' without qualification, ask whether they mean Run Cost (metered operation only) or Fully Loaded Cost (run + amortised investment + allocated build). Do not silently choose.\n",
-          "- Revenue per million tokens divided by Fully Loaded Cost per million tokens equals Profitability Index.\n",
-          "- Cost is actual and is not confidence-graded. Confidence applies only to value. Label modelled value as an estimate.\n",
+          "- Read every measure with MEASURE(). Never SUM a measure, never put a measure in WHERE or GROUP BY, and never recompute a ratio from its parts.\n",
+          "- Never join the metric view directly: aggregate it in a CTE with GROUP BY ALL, then join or filter the CTE.\n",
+          "- AI spend (all-in) = AI OpEx + AI CapEx. AI OpEx already includes token spend; other OpEx = AI OpEx - Token Spend. Net AI return deducts AI OpEx, not CapEx.\n",
+          "- Return on Tokens Used is (realised benefits - token spend) / token spend; the app calls it 'Return on token spend'. Quote it as a percentage (1.5 = +150%).\n",
+          "- NULL means n/a, never zero: return on token spend is n/a below $1,000 of token spend; net AI return is n/a when under 50% of token spend belongs to desks with their other cost recorded.\n",
+          "- Realised benefits are the claims finance has approved. Pending and flagged claims wait for review and never count; rejected claims never count. Hours saved and losses avoided are context only. Revenue uplift counts at margin.\n",
+          "- Compare actuals with Token Budget To Date and Planned Benefits To Date, which stop at the open period. Token spend above budget is a positive variance.\n",
+          "- A NULL `Project` is token spend with no desk code; Business Unit Id BU-900 (Corporate) holds unallocated spend and shared cost. Show them, but never rank them with the desks.\n",
           "\n## ANSWER STYLE\n",
-          "- Quote Profitability Index to three decimals and explicitly name 1.0 as break-even.\n",
-          "- Round USD to two decimals, state the date range, and name the business scope.\n",
-          "- Lead with the number, then explain the fully loaded cost and confidence drivers.\n"
+          "- Lead with the number, then the window and the scope (business unit, region or desk).\n",
+          "- Round USD to whole dollars (thousands or millions for totals) and percentages to whole points.\n",
+          "- When quoting benefits, say how much is metered or attested (Realised Benefits Floor) and how much is still pending finance's review.\n"
         ]
       }
     ],
     "example_question_sqls": [
       {
-        "id": "43ebb58ea03c5309adf3d65fcbbec430",
+        "id": "029b2058520b50a1b4671eddbb08f9b6",
         "question": [
-          "Compare all-confidence and proven-only profitability by business unit."
+          "Show the monthly AI spend and benefits trend."
         ],
         "sql": [
-          "WITH roi AS (\n",
-          "  SELECT `Business Unit` AS business_unit,\n",
-          "         MEASURE(`Realised Value All`) AS realised_value_all,\n",
-          "         MEASURE(`Realised Value Proven`) AS realised_value_proven,\n",
-          "         MEASURE(`Fully Loaded Cost`) AS fully_loaded_cost\n",
-          "  FROM office_of_cfo.capmarkets_serving.mv_ai_roi\n",
-          "  GROUP BY ALL\n",
-          ")\n",
-          "SELECT roi.business_unit,\n",
-          "       ROUND(roi.realised_value_all / NULLIF(roi.fully_loaded_cost, 0), 3) AS profitability_index_all,\n",
-          "       ROUND(roi.realised_value_proven / NULLIF(roi.fully_loaded_cost, 0), 3) AS profitability_index_proven,\n",
-          "       ROUND((roi.realised_value_all - roi.realised_value_proven)\n",
-          "             / NULLIF(roi.fully_loaded_cost, 0), 3) AS modelled_index_gap\n",
-          "FROM roi\n",
-          "ORDER BY profitability_index_all ASC"
-        ],
-        "usage_guidance": [
-          "All value includes modelled value; proven includes metered and attested value only. State both scopes."
-        ]
-      },
-      {
-        "id": "56c8dffa6c2252738c28a1d83856b64e",
-        "question": [
-          "Which use cases are closest to break-even?"
-        ],
-        "sql": [
-          "WITH roi AS (\n",
-          "  SELECT `Use Case` AS use_case,\n",
-          "         MEASURE(`Realised Value All`) AS realised_value_all,\n",
-          "         MEASURE(`Fully Loaded Cost`) AS fully_loaded_cost,\n",
-          "         MEASURE(`Profitability Index`) AS profitability_index\n",
-          "  FROM office_of_cfo.capmarkets_serving.mv_ai_roi\n",
-          "  GROUP BY ALL\n",
-          ")\n",
-          "SELECT roi.use_case,\n",
-          "       ROUND(roi.realised_value_all, 2) AS realised_value_all_usd,\n",
-          "       ROUND(roi.fully_loaded_cost, 2) AS fully_loaded_cost_usd,\n",
-          "       ROUND(roi.profitability_index, 3) AS profitability_index,\n",
-          "       ROUND(ABS(roi.profitability_index - 1), 3) AS distance_from_break_even\n",
-          "FROM roi\n",
-          "ORDER BY distance_from_break_even ASC\n",
-          "LIMIT 10"
-        ],
-        "usage_guidance": [
-          "Rank by absolute distance from 1.0 after aggregating the metric view in a CTE."
-        ]
-      },
-      {
-        "id": "94dfb21a79e557fc8f750d89f4f49c05",
-        "question": [
-          "What is programme-to-date net value and profitability?"
-        ],
-        "sql": [
-          "SELECT ROUND(MEASURE(`Realised Value All`), 2) AS realised_value_all_usd,\n",
-          "       ROUND(MEASURE(`Realised Value Proven`), 2) AS realised_value_proven_usd,\n",
-          "       ROUND(MEASURE(`Fully Loaded Cost`), 2) AS fully_loaded_cost_usd,\n",
-          "       ROUND(MEASURE(`Realised Value All`) - MEASURE(`Fully Loaded Cost`), 2) AS net_value_usd,\n",
-          "       ROUND(MEASURE(`Profitability Index`), 3) AS profitability_index\n",
-          "FROM office_of_cfo.capmarkets_serving.mv_ai_roi"
-        ],
-        "usage_guidance": [
-          "Programme-to-date summary from governed measures; profitability is a ratio, not a percentage."
-        ]
-      },
-      {
-        "id": "9d7de04435715cfd8df606b143b500c8",
-        "question": [
-          "Show the monthly unit economics trend."
-        ],
-        "sql": [
-          "WITH monthly AS (\n",
-          "  SELECT `Month` AS month,\n",
-          "         MEASURE(`Total Tokens`) AS tokens,\n",
-          "         MEASURE(`Token Run Cost`) AS run_cost,\n",
-          "         MEASURE(`Fully Loaded Cost`) AS fully_loaded_cost,\n",
-          "         MEASURE(`Realised Value All`) AS realised_value_all\n",
-          "  FROM office_of_cfo.capmarkets_serving.mv_ai_roi\n",
-          "  GROUP BY ALL\n",
-          ")\n",
-          "SELECT month,\n",
-          "       ROUND(realised_value_all / NULLIF(tokens / 1000000.0, 0), 2) AS revenue_per_mtok_usd,\n",
-          "       ROUND(fully_loaded_cost / NULLIF(tokens / 1000000.0, 0), 2) AS fully_loaded_cost_per_mtok_usd,\n",
-          "       ROUND(run_cost / NULLIF(tokens / 1000000.0, 0), 2) AS run_cost_per_mtok_usd,\n",
-          "       ROUND(realised_value_all / NULLIF(fully_loaded_cost, 0), 3) AS profitability_index\n",
-          "FROM monthly\n",
+          "SELECT `Month` AS month,\n",
+          "       ROUND(MEASURE(`Token Spend`), 0) AS token_spend_usd,\n",
+          "       ROUND(MEASURE(`AI OpEx`) - MEASURE(`Token Spend`), 0) AS other_opex_usd,\n",
+          "       ROUND(MEASURE(`AI CapEx`), 0) AS ai_capex_usd,\n",
+          "       ROUND(MEASURE(`Realised Benefits`), 0) AS realised_benefits_usd\n",
+          "FROM office_of_cfo.capmarkets_serving.mv_ai_roi\n",
+          "WHERE NOT `Forecast Month`\n",
+          "GROUP BY ALL\n",
           "ORDER BY month"
         ],
         "usage_guidance": [
-          "All measures use MEASURE(). Revenue per Mtok divided by loaded cost per Mtok is the profitability index."
+          "All-in AI spend is token spend + other OpEx + CapEx. The open period is still in close."
         ]
       },
       {
-        "id": "a9e0853567b35e378e21b4eaedc59da1",
+        "id": "278532ac78505dfa9c80c64bd522062d",
         "question": [
-          "Which markets have the highest revenue per million tokens?"
+          "What is our AI return year to date?"
         ],
         "sql": [
-          "WITH roi AS (\n",
-          "  SELECT `Market` AS market,\n",
-          "         MEASURE(`Revenue per Mtok`) AS revenue_per_mtok,\n",
-          "         MEASURE(`Fully Loaded Cost per Mtok`) AS fully_loaded_cost_per_mtok\n",
-          "  FROM office_of_cfo.capmarkets_serving.mv_ai_roi\n",
-          "  GROUP BY ALL\n",
-          ")\n",
-          "SELECT roi.market,\n",
-          "       ROUND(roi.revenue_per_mtok, 2) AS revenue_per_mtok_usd,\n",
-          "       ROUND(roi.fully_loaded_cost_per_mtok, 2) AS fully_loaded_cost_per_mtok_usd\n",
-          "FROM roi\n",
-          "ORDER BY revenue_per_mtok DESC"
+          "SELECT ROUND(MEASURE(`AI OpEx`) + MEASURE(`AI CapEx`), 0) AS ai_spend_all_in_usd,\n",
+          "       ROUND(MEASURE(`Token Spend`), 0) AS token_spend_usd,\n",
+          "       ROUND(MEASURE(`Realised Benefits`), 0) AS realised_benefits_usd,\n",
+          "       ROUND(MEASURE(`Realised Benefits Floor`) / NULLIF(MEASURE(`Realised Benefits`), 0), 3)\n",
+          "         AS measured_or_signed_off_share,\n",
+          "       ROUND(MEASURE(`Net AI Return`), 0) AS net_ai_return_usd,\n",
+          "       ROUND(MEASURE(`Return on Tokens Used`), 3) AS return_on_token_spend\n",
+          "FROM office_of_cfo.capmarkets_serving.mv_ai_roi\n",
+          "WHERE `Period` BETWEEN (SELECT concat(left((SELECT CASE WHEN right(value, 2) = '01' THEN concat(CAST(CAST(left(value, 4) AS INT) - 1 AS STRING), '-12') ELSE concat(left(value, 4), '-', lpad(CAST(CAST(right(value, 2) AS INT) - 1 AS STRING), 2, '0')) END FROM office_of_cfo.capmarkets_serving.ai_roi_settings WHERE key = 'open_period'), 4), '-01'))\n",
+          "  AND (SELECT CASE WHEN right(value, 2) = '01' THEN concat(CAST(CAST(left(value, 4) AS INT) - 1 AS STRING), '-12') ELSE concat(left(value, 4), '-', lpad(CAST(CAST(right(value, 2) AS INT) - 1 AS STRING), 2, '0')) END FROM office_of_cfo.capmarkets_serving.ai_roi_settings WHERE key = 'open_period')"
         ],
         "usage_guidance": [
-          "Unit economics from governed per-Mtok measures."
+          "Year to date runs from January of the last closed month's year to the last closed month (the month before the open period in ai_roi_settings; the open period is still in close and is left out), never to current_date(). Quote return on token spend as a percentage."
         ]
       },
       {
-        "id": "b1bdfef0f0795930883ca61836702c23",
+        "id": "2c93be58330e5ad999283c351ea2a8ea",
         "question": [
-          "What is net value by business unit?"
+          "What is the return on token spend by business unit, on measured benefits only?"
         ],
         "sql": [
-          "WITH roi AS (\n",
-          "  SELECT `Business Unit` AS business_unit,\n",
-          "         MEASURE(`Net Value`) AS net_value,\n",
-          "         MEASURE(`Fully Loaded Cost`) AS fully_loaded_cost\n",
+          "WITH by_bu AS (\n",
+          "  SELECT `Business Unit` AS business_unit, MEASURE(`Token Spend`) AS token_spend,\n",
+          "         MEASURE(`Return on Tokens Used`) AS return_all,\n",
+          "         MEASURE(`Return on Tokens Used Floor`) AS return_floor\n",
           "  FROM office_of_cfo.capmarkets_serving.mv_ai_roi\n",
+          "  WHERE `Period` BETWEEN (SELECT concat(left((SELECT CASE WHEN right(value, 2) = '01' THEN concat(CAST(CAST(left(value, 4) AS INT) - 1 AS STRING), '-12') ELSE concat(left(value, 4), '-', lpad(CAST(CAST(right(value, 2) AS INT) - 1 AS STRING), 2, '0')) END FROM office_of_cfo.capmarkets_serving.ai_roi_settings WHERE key = 'open_period'), 4), '-01'))\n",
+          "    AND (SELECT CASE WHEN right(value, 2) = '01' THEN concat(CAST(CAST(left(value, 4) AS INT) - 1 AS STRING), '-12') ELSE concat(left(value, 4), '-', lpad(CAST(CAST(right(value, 2) AS INT) - 1 AS STRING), 2, '0')) END FROM office_of_cfo.capmarkets_serving.ai_roi_settings WHERE key = 'open_period')\n",
           "  GROUP BY ALL\n",
           ")\n",
-          "SELECT roi.business_unit,\n",
-          "       ROUND(roi.net_value, 2) AS net_value_usd,\n",
-          "       ROUND(roi.fully_loaded_cost, 2) AS fully_loaded_cost_usd\n",
-          "FROM roi\n",
-          "ORDER BY net_value ASC"
+          "SELECT business_unit, ROUND(token_spend, 0) AS token_spend_usd,\n",
+          "       ROUND(return_all, 3) AS return_on_token_spend, ROUND(return_floor, 3) AS return_measured_only\n",
+          "FROM by_bu\n",
+          "ORDER BY return_floor"
         ],
         "usage_guidance": [
-          "Net Value is realised value minus fully loaded cost."
+          "NULL means n/a (token spend below the materiality threshold); report it as n/a, never as zero."
         ]
       },
       {
-        "id": "b24d325caf5b5c138c842b18a16b3659",
+        "id": "3b72b0c4e03e5c9d8c091e45efff0d53",
         "question": [
-          "Which business units return less than they cost?"
+          "Which desks are behind their benefits plan?"
         ],
         "sql": [
-          "WITH roi AS (\n",
-          "  SELECT `Business Unit` AS business_unit,\n",
-          "         MEASURE(`Realised Value All`) AS realised_value_all,\n",
-          "         MEASURE(`Fully Loaded Cost`) AS fully_loaded_cost,\n",
-          "         MEASURE(`Profitability Index`) AS profitability_index\n",
+          "WITH by_project AS (\n",
+          "  SELECT `Project` AS desk, MEASURE(`Realised Benefits`) AS realised_benefits,\n",
+          "         MEASURE(`Planned Benefits To Date`) AS planned_benefits\n",
           "  FROM office_of_cfo.capmarkets_serving.mv_ai_roi\n",
+          "  WHERE `Period` BETWEEN (SELECT concat(left((SELECT CASE WHEN right(value, 2) = '01' THEN concat(CAST(CAST(left(value, 4) AS INT) - 1 AS STRING), '-12') ELSE concat(left(value, 4), '-', lpad(CAST(CAST(right(value, 2) AS INT) - 1 AS STRING), 2, '0')) END FROM office_of_cfo.capmarkets_serving.ai_roi_settings WHERE key = 'open_period'), 4), '-01'))\n",
+          "    AND (SELECT CASE WHEN right(value, 2) = '01' THEN concat(CAST(CAST(left(value, 4) AS INT) - 1 AS STRING), '-12') ELSE concat(left(value, 4), '-', lpad(CAST(CAST(right(value, 2) AS INT) - 1 AS STRING), 2, '0')) END FROM office_of_cfo.capmarkets_serving.ai_roi_settings WHERE key = 'open_period')\n",
           "  GROUP BY ALL\n",
           ")\n",
-          "SELECT roi.business_unit,\n",
-          "       ROUND(roi.realised_value_all, 2) AS realised_value_all_usd,\n",
-          "       ROUND(roi.fully_loaded_cost, 2) AS fully_loaded_cost_usd,\n",
-          "       ROUND(roi.profitability_index, 3) AS profitability_index,\n",
-          "       CASE WHEN roi.profitability_index < 1 THEN 'below break-even'\n",
-          "            ELSE 'at or above break-even' END AS break_even_status\n",
-          "FROM roi\n",
-          "ORDER BY profitability_index ASC"
+          "SELECT desk, ROUND(realised_benefits, 0) AS realised_benefits_usd,\n",
+          "       ROUND(planned_benefits, 0) AS planned_benefits_usd,\n",
+          "       ROUND(realised_benefits / NULLIF(planned_benefits, 0), 3) AS share_of_plan\n",
+          "FROM by_project\n",
+          "WHERE planned_benefits > 0\n",
+          "ORDER BY share_of_plan"
         ],
         "usage_guidance": [
-          "Profitability Index is a gross ratio. The CTE makes the break-even filter and ranking safe."
+          "Attainment is realised benefits over Planned Benefits To Date; under 50% is at risk, under 80% needs watching."
         ]
       },
       {
-        "id": "c974031da3c855d486a702736e57ab72",
+        "id": "5ff17ae6d1fa5e008b00f20d5d84cb8c",
         "question": [
-          "Filter fully loaded cost per million tokens by model."
+          "Which desks have a negative net AI return this year?"
         ],
         "sql": [
-          "WITH roi AS (\n",
-          "  SELECT `Model` AS model,\n",
-          "         MEASURE(`Fully Loaded Cost per Mtok`) AS fully_loaded_cost_per_mtok,\n",
-          "         MEASURE(`Token Cost per Mtok`) AS token_cost_per_mtok\n",
+          "WITH by_project AS (\n",
+          "  SELECT `Project` AS desk, MEASURE(`Realised Benefits`) AS realised_benefits,\n",
+          "         MEASURE(`AI OpEx`) AS ai_opex, MEASURE(`AI CapEx`) AS ai_capex,\n",
+          "         MEASURE(`Net AI Return`) AS net_ai_return\n",
           "  FROM office_of_cfo.capmarkets_serving.mv_ai_roi\n",
+          "  WHERE `Period` BETWEEN (SELECT concat(left((SELECT CASE WHEN right(value, 2) = '01' THEN concat(CAST(CAST(left(value, 4) AS INT) - 1 AS STRING), '-12') ELSE concat(left(value, 4), '-', lpad(CAST(CAST(right(value, 2) AS INT) - 1 AS STRING), 2, '0')) END FROM office_of_cfo.capmarkets_serving.ai_roi_settings WHERE key = 'open_period'), 4), '-01'))\n",
+          "    AND (SELECT CASE WHEN right(value, 2) = '01' THEN concat(CAST(CAST(left(value, 4) AS INT) - 1 AS STRING), '-12') ELSE concat(left(value, 4), '-', lpad(CAST(CAST(right(value, 2) AS INT) - 1 AS STRING), 2, '0')) END FROM office_of_cfo.capmarkets_serving.ai_roi_settings WHERE key = 'open_period')\n",
           "  GROUP BY ALL\n",
           ")\n",
-          "SELECT roi.model,\n",
-          "       ROUND(roi.fully_loaded_cost_per_mtok, 2) AS fully_loaded_cost_per_mtok_usd,\n",
-          "       ROUND(roi.token_cost_per_mtok, 2) AS token_cost_per_mtok_usd\n",
-          "FROM roi\n",
-          "ORDER BY fully_loaded_cost_per_mtok ASC"
+          "SELECT coalesce(desk, 'No desk code') AS desk, ROUND(realised_benefits, 0) AS realised_benefits_usd,\n",
+          "       ROUND(ai_opex, 0) AS ai_opex_usd, ROUND(ai_capex, 0) AS ai_capex_usd,\n",
+          "       ROUND(net_ai_return, 0) AS net_ai_return_usd\n",
+          "FROM by_project\n",
+          "WHERE net_ai_return < 0\n",
+          "ORDER BY net_ai_return"
         ],
         "usage_guidance": [
-          "Model-level unit cost uses MEASURE() on the metric view."
+          "Filter on a measure only after aggregating in a CTE. A desk in build is expected to be negative; check its phase in ai_roi_project before calling it a problem."
+        ]
+      },
+      {
+        "id": "75e719edc9be596b8968fe3a8065ce59",
+        "question": [
+          "Show token spend against budget by month."
+        ],
+        "sql": [
+          "SELECT `Period` AS period, `Forecast Month` AS forecast_month,\n",
+          "       ROUND(MEASURE(`Token Spend`), 0) AS token_spend_usd,\n",
+          "       ROUND(MEASURE(`Token Budget`), 0) AS token_budget_usd\n",
+          "FROM office_of_cfo.capmarkets_serving.mv_ai_roi\n",
+          "GROUP BY ALL\n",
+          "ORDER BY period"
+        ],
+        "usage_guidance": [
+          "Forecast months have budget but no spend; say so rather than reporting them as under budget."
+        ]
+      },
+      {
+        "id": "aefb4a3038e65bc5be55b8df48d34273",
+        "question": [
+          "How much token spend has no desk code or no business unit?"
+        ],
+        "sql": [
+          "WITH by_bu AS (\n",
+          "  SELECT `Business Unit` AS business_unit, MEASURE(`Token Spend`) AS token_spend,\n",
+          "         MEASURE(`No-project Spend`) AS no_project_spend, MEASURE(`Unallocated Spend`) AS unallocated_spend\n",
+          "  FROM office_of_cfo.capmarkets_serving.mv_ai_roi\n",
+          "  WHERE `Period` BETWEEN (SELECT concat(left((SELECT CASE WHEN right(value, 2) = '01' THEN concat(CAST(CAST(left(value, 4) AS INT) - 1 AS STRING), '-12') ELSE concat(left(value, 4), '-', lpad(CAST(CAST(right(value, 2) AS INT) - 1 AS STRING), 2, '0')) END FROM office_of_cfo.capmarkets_serving.ai_roi_settings WHERE key = 'open_period'), 4), '-01'))\n",
+          "    AND (SELECT CASE WHEN right(value, 2) = '01' THEN concat(CAST(CAST(left(value, 4) AS INT) - 1 AS STRING), '-12') ELSE concat(left(value, 4), '-', lpad(CAST(CAST(right(value, 2) AS INT) - 1 AS STRING), 2, '0')) END FROM office_of_cfo.capmarkets_serving.ai_roi_settings WHERE key = 'open_period')\n",
+          "  GROUP BY ALL\n",
+          ")\n",
+          "SELECT business_unit, ROUND(token_spend, 0) AS token_spend_usd,\n",
+          "       ROUND(no_project_spend, 0) AS no_desk_code_usd,\n",
+          "       ROUND(no_project_spend / NULLIF(token_spend, 0), 3) AS no_desk_code_share,\n",
+          "       ROUND(unallocated_spend, 0) AS unallocated_usd\n",
+          "FROM by_bu\n",
+          "WHERE no_project_spend > 0 OR unallocated_spend > 0\n",
+          "ORDER BY no_project_spend + unallocated_spend DESC"
+        ],
+        "usage_guidance": [
+          "Unallocated spend sits at Corporate (BU-900); spend with no desk code still counts for its business unit. Tagging is the fix for both."
+        ]
+      },
+      {
+        "id": "b6b336a84267532fa7dd646a4a05bd0b",
+        "question": [
+          "What will we accrue for AI token spend in the open period?"
+        ],
+        "sql": [
+          "SELECT vendor, account_code, business_unit_id,\n",
+          "       ROUND(SUM(CASE WHEN dr_cr = 'D' THEN amount ELSE -amount END), 0) AS net_debit_usd\n",
+          "FROM office_of_cfo.capmarkets_serving.ai_roi_proposed_journals\n",
+          "WHERE period = (SELECT value FROM office_of_cfo.capmarkets_serving.ai_roi_settings WHERE key = 'open_period') AND journal_kind = 'accrual'\n",
+          "GROUP BY ALL\n",
+          "ORDER BY net_debit_usd DESC"
+        ],
+        "usage_guidance": [
+          "Proposed journals are not yet posted; amounts are positive with the sign in dr_cr."
+        ]
+      },
+      {
+        "id": "d0e7b484a6a558ad9489ffe31c602d2f",
+        "question": [
+          "Which business units are over their token budget this year?"
+        ],
+        "sql": [
+          "WITH by_bu AS (\n",
+          "  SELECT `Business Unit` AS business_unit, MEASURE(`Token Spend`) AS token_spend,\n",
+          "         MEASURE(`Token Budget To Date`) AS token_budget\n",
+          "  FROM office_of_cfo.capmarkets_serving.mv_ai_roi\n",
+          "  WHERE `Period` BETWEEN (SELECT concat(left((SELECT CASE WHEN right(value, 2) = '01' THEN concat(CAST(CAST(left(value, 4) AS INT) - 1 AS STRING), '-12') ELSE concat(left(value, 4), '-', lpad(CAST(CAST(right(value, 2) AS INT) - 1 AS STRING), 2, '0')) END FROM office_of_cfo.capmarkets_serving.ai_roi_settings WHERE key = 'open_period'), 4), '-01'))\n",
+          "    AND (SELECT CASE WHEN right(value, 2) = '01' THEN concat(CAST(CAST(left(value, 4) AS INT) - 1 AS STRING), '-12') ELSE concat(left(value, 4), '-', lpad(CAST(CAST(right(value, 2) AS INT) - 1 AS STRING), 2, '0')) END FROM office_of_cfo.capmarkets_serving.ai_roi_settings WHERE key = 'open_period')\n",
+          "  GROUP BY ALL\n",
+          ")\n",
+          "SELECT business_unit, ROUND(token_spend, 0) AS token_spend_usd, ROUND(token_budget, 0) AS token_budget_usd,\n",
+          "       ROUND(token_spend - token_budget, 0) AS variance_usd,\n",
+          "       ROUND((token_spend - token_budget) / NULLIF(token_budget, 0), 3) AS variance_share\n",
+          "FROM by_bu\n",
+          "ORDER BY variance_usd DESC"
+        ],
+        "usage_guidance": [
+          "Compare token spend with Token Budget To Date, never with Token Budget (which includes forecast months). A positive variance is over budget."
+        ]
+      },
+      {
+        "id": "d6425091c9c159b6880cd189d32a4ce9",
+        "question": [
+          "Which models drive token spend this year?"
+        ],
+        "sql": [
+          "SELECT model_service, source, ROUND(SUM(amount_usd), 0) AS token_spend_usd, SUM(tokens) AS tokens\n",
+          "FROM office_of_cfo.capmarkets_serving.ai_roi_token_ledger\n",
+          "WHERE period BETWEEN (SELECT concat(left((SELECT CASE WHEN right(value, 2) = '01' THEN concat(CAST(CAST(left(value, 4) AS INT) - 1 AS STRING), '-12') ELSE concat(left(value, 4), '-', lpad(CAST(CAST(right(value, 2) AS INT) - 1 AS STRING), 2, '0')) END FROM office_of_cfo.capmarkets_serving.ai_roi_settings WHERE key = 'open_period'), 4), '-01'))\n",
+          "  AND (SELECT CASE WHEN right(value, 2) = '01' THEN concat(CAST(CAST(left(value, 4) AS INT) - 1 AS STRING), '-12') ELSE concat(left(value, 4), '-', lpad(CAST(CAST(right(value, 2) AS INT) - 1 AS STRING), 2, '0')) END FROM office_of_cfo.capmarkets_serving.ai_roi_settings WHERE key = 'open_period')\n",
+          "GROUP BY ALL\n",
+          "ORDER BY token_spend_usd DESC"
+        ],
+        "usage_guidance": [
+          "Model detail is only in ai_roi_token_ledger (the metric view has no model dimension)."
+        ]
+      },
+      {
+        "id": "f6e788669bd85e5585ed054d7a2bc6d3",
+        "question": [
+          "Which benefit claims are flagged, and why?"
+        ],
+        "sql": [
+          "SELECT b.benefit_id, b.period, p.project_name AS desk, b.business_unit_id, b.benefit_type,\n",
+          "       b.evidence_level, ROUND(b.benefit_amount, 0) AS benefit_usd, b.affected_account,\n",
+          "       ROUND(b.baseline_amount, 0) AS baseline_usd, b.flag_reason, b.validation_status\n",
+          "FROM office_of_cfo.capmarkets_serving.ai_roi_benefits b\n",
+          "LEFT JOIN office_of_cfo.capmarkets_serving.ai_roi_project p ON p.project_code = b.project_code\n",
+          "WHERE b.scenario = 'realised' AND b.flagged\n",
+          "ORDER BY b.benefit_amount DESC"
+        ],
+        "usage_guidance": [
+          "Claim-level detail comes from ai_roi_benefits; flagged claims never count until finance resolves them."
+        ]
+      },
+      {
+        "id": "facfa7a637795605a714f547ed68468b",
+        "question": [
+          "How solid are this year's benefits: how much is measured, and how much is still waiting for finance?"
+        ],
+        "sql": [
+          "SELECT ROUND(MEASURE(`Realised Benefits`), 0) AS approved_benefits_usd,\n",
+          "       ROUND(MEASURE(`Realised Benefits Floor`), 0) AS approved_metered_or_attested_usd,\n",
+          "       ROUND(MEASURE(`Realised Benefits Pending`), 0) AS pending_review_usd,\n",
+          "       ROUND(MEASURE(`Flagged Benefits`), 0) AS flagged_usd\n",
+          "FROM office_of_cfo.capmarkets_serving.mv_ai_roi\n",
+          "WHERE `Period` BETWEEN (SELECT concat(left((SELECT CASE WHEN right(value, 2) = '01' THEN concat(CAST(CAST(left(value, 4) AS INT) - 1 AS STRING), '-12') ELSE concat(left(value, 4), '-', lpad(CAST(CAST(right(value, 2) AS INT) - 1 AS STRING), 2, '0')) END FROM office_of_cfo.capmarkets_serving.ai_roi_settings WHERE key = 'open_period'), 4), '-01'))\n",
+          "  AND (SELECT CASE WHEN right(value, 2) = '01' THEN concat(CAST(CAST(left(value, 4) AS INT) - 1 AS STRING), '-12') ELSE concat(left(value, 4), '-', lpad(CAST(CAST(right(value, 2) AS INT) - 1 AS STRING), 2, '0')) END FROM office_of_cfo.capmarkets_serving.ai_roi_settings WHERE key = 'open_period')"
+        ],
+        "usage_guidance": [
+          "Only approved claims count. Pending and flagged claims wait for finance's review; never add them in."
+        ]
+      },
+      {
+        "id": "fe466c44b8375af1bcc5d1f9639800a4",
+        "question": [
+          "Which desks are still in build or ramp-up?"
+        ],
+        "sql": [
+          "WITH register AS (\n",
+          "  SELECT p.project_code, p.project_name, p.launch_period, p.owner, p.phase,\n",
+          "         coalesce(p.ramp_up_months, 9) AS ramp_up_months,\n",
+          "         (CAST(left(o.value, 4) AS INT) * 12 + CAST(right(o.value, 2) AS INT))\n",
+          "           - (CAST(left(p.launch_period, 4) AS INT) * 12 + CAST(right(p.launch_period, 2) AS INT)) AS months_live\n",
+          "  FROM office_of_cfo.capmarkets_serving.ai_roi_project p\n",
+          "  CROSS JOIN office_of_cfo.capmarkets_serving.ai_roi_settings o\n",
+          "  WHERE o.key = 'open_period'\n",
+          "), phased AS (\n",
+          "  SELECT project_code, project_name, launch_period, owner, phase, ramp_up_months, months_live,\n",
+          "         coalesce(phase, CASE WHEN months_live < 0 THEN 'build'\n",
+          "                              WHEN months_live < ramp_up_months THEN 'ramp_up' ELSE 'run' END) AS current_phase\n",
+          "  FROM register\n",
+          ")\n",
+          "SELECT project_code, project_name AS desk, launch_period AS go_live, owner, current_phase AS phase,\n",
+          "       CASE WHEN phase IS NULL THEN 'from the go-live month' ELSE 'from the register' END AS phase_source,\n",
+          "       greatest(months_live, 0) AS months_live, ramp_up_months\n",
+          "FROM phased\n",
+          "WHERE current_phase <> 'run'\n",
+          "ORDER BY launch_period"
+        ],
+        "usage_guidance": [
+          "The register's phase wins; without one, the phase follows from the go-live month and the ramp-up months (build before go-live, ramp-up until the ramp-up months have passed, then run)."
         ]
       }
     ]
@@ -428,419 +681,621 @@
   "benchmarks": {
     "questions": [
       {
-        "id": "039084dbdce95961aed0fb445b5948b4",
+        "id": "256bd3b770ee584ebf5f6b630874d0b5",
         "question": [
-          "What is net value by business unit?"
+          "For Capital Markets, which desks are still in build or ramp-up?"
         ],
         "answer": [
           {
             "format": "SQL",
             "content": [
-              "WITH roi AS (\n",
-              "  SELECT `Business Unit` AS business_unit,\n",
-              "         MEASURE(`Net Value`) AS net_value,\n",
-              "         MEASURE(`Fully Loaded Cost`) AS fully_loaded_cost\n",
+              "WITH register AS (\n",
+              "  SELECT p.project_code, p.project_name, p.launch_period, p.owner, p.phase,\n",
+              "         coalesce(p.ramp_up_months, 9) AS ramp_up_months,\n",
+              "         (CAST(left(o.value, 4) AS INT) * 12 + CAST(right(o.value, 2) AS INT))\n",
+              "           - (CAST(left(p.launch_period, 4) AS INT) * 12 + CAST(right(p.launch_period, 2) AS INT)) AS months_live\n",
+              "  FROM office_of_cfo.capmarkets_serving.ai_roi_project p\n",
+              "  CROSS JOIN office_of_cfo.capmarkets_serving.ai_roi_settings o\n",
+              "  WHERE o.key = 'open_period'\n",
+              "), phased AS (\n",
+              "  SELECT project_code, project_name, launch_period, owner, phase, ramp_up_months, months_live,\n",
+              "         coalesce(phase, CASE WHEN months_live < 0 THEN 'build'\n",
+              "                              WHEN months_live < ramp_up_months THEN 'ramp_up' ELSE 'run' END) AS current_phase\n",
+              "  FROM register\n",
+              ")\n",
+              "SELECT project_code, project_name AS desk, launch_period AS go_live, owner, current_phase AS phase,\n",
+              "       CASE WHEN phase IS NULL THEN 'from the go-live month' ELSE 'from the register' END AS phase_source,\n",
+              "       greatest(months_live, 0) AS months_live, ramp_up_months\n",
+              "FROM phased\n",
+              "WHERE current_phase <> 'run'\n",
+              "ORDER BY launch_period"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "2635bbcc084453c194cbb71089e7bcca",
+        "question": [
+          "For Capital Markets, what is our AI return year to date?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT ROUND(MEASURE(`AI OpEx`) + MEASURE(`AI CapEx`), 0) AS ai_spend_all_in_usd,\n",
+              "       ROUND(MEASURE(`Token Spend`), 0) AS token_spend_usd,\n",
+              "       ROUND(MEASURE(`Realised Benefits`), 0) AS realised_benefits_usd,\n",
+              "       ROUND(MEASURE(`Realised Benefits Floor`) / NULLIF(MEASURE(`Realised Benefits`), 0), 3)\n",
+              "         AS measured_or_signed_off_share,\n",
+              "       ROUND(MEASURE(`Net AI Return`), 0) AS net_ai_return_usd,\n",
+              "       ROUND(MEASURE(`Return on Tokens Used`), 3) AS return_on_token_spend\n",
+              "FROM office_of_cfo.capmarkets_serving.mv_ai_roi\n",
+              "WHERE `Period` BETWEEN (SELECT concat(left((SELECT CASE WHEN right(value, 2) = '01' THEN concat(CAST(CAST(left(value, 4) AS INT) - 1 AS STRING), '-12') ELSE concat(left(value, 4), '-', lpad(CAST(CAST(right(value, 2) AS INT) - 1 AS STRING), 2, '0')) END FROM office_of_cfo.capmarkets_serving.ai_roi_settings WHERE key = 'open_period'), 4), '-01'))\n",
+              "  AND (SELECT CASE WHEN right(value, 2) = '01' THEN concat(CAST(CAST(left(value, 4) AS INT) - 1 AS STRING), '-12') ELSE concat(left(value, 4), '-', lpad(CAST(CAST(right(value, 2) AS INT) - 1 AS STRING), 2, '0')) END FROM office_of_cfo.capmarkets_serving.ai_roi_settings WHERE key = 'open_period')"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "2c49b26984365c128e151b1efe36a4cf",
+        "question": [
+          "What is the return on token spend by business unit, on measured benefits only?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "WITH by_bu AS (\n",
+              "  SELECT `Business Unit` AS business_unit, MEASURE(`Token Spend`) AS token_spend,\n",
+              "         MEASURE(`Return on Tokens Used`) AS return_all,\n",
+              "         MEASURE(`Return on Tokens Used Floor`) AS return_floor\n",
               "  FROM office_of_cfo.capmarkets_serving.mv_ai_roi\n",
+              "  WHERE `Period` BETWEEN (SELECT concat(left((SELECT CASE WHEN right(value, 2) = '01' THEN concat(CAST(CAST(left(value, 4) AS INT) - 1 AS STRING), '-12') ELSE concat(left(value, 4), '-', lpad(CAST(CAST(right(value, 2) AS INT) - 1 AS STRING), 2, '0')) END FROM office_of_cfo.capmarkets_serving.ai_roi_settings WHERE key = 'open_period'), 4), '-01'))\n",
+              "    AND (SELECT CASE WHEN right(value, 2) = '01' THEN concat(CAST(CAST(left(value, 4) AS INT) - 1 AS STRING), '-12') ELSE concat(left(value, 4), '-', lpad(CAST(CAST(right(value, 2) AS INT) - 1 AS STRING), 2, '0')) END FROM office_of_cfo.capmarkets_serving.ai_roi_settings WHERE key = 'open_period')\n",
               "  GROUP BY ALL\n",
               ")\n",
-              "SELECT roi.business_unit,\n",
-              "       ROUND(roi.net_value, 2) AS net_value_usd,\n",
-              "       ROUND(roi.fully_loaded_cost, 2) AS fully_loaded_cost_usd\n",
-              "FROM roi\n",
-              "ORDER BY net_value ASC"
+              "SELECT business_unit, ROUND(token_spend, 0) AS token_spend_usd,\n",
+              "       ROUND(return_all, 3) AS return_on_token_spend, ROUND(return_floor, 3) AS return_measured_only\n",
+              "FROM by_bu\n",
+              "ORDER BY return_floor"
             ]
           }
         ]
       },
       {
-        "id": "0bc5468721cb57efb842e07aafa15f15",
+        "id": "36ff53f2727d5d24abbb7bc92c8871cc",
         "question": [
-          "For capmarkets, what is programme-to-date net value and profitability?"
+          "For Capital Markets, which benefit claims are flagged, and why?"
         ],
         "answer": [
           {
             "format": "SQL",
             "content": [
-              "SELECT ROUND(MEASURE(`Realised Value All`), 2) AS realised_value_all_usd,\n",
-              "       ROUND(MEASURE(`Realised Value Proven`), 2) AS realised_value_proven_usd,\n",
-              "       ROUND(MEASURE(`Fully Loaded Cost`), 2) AS fully_loaded_cost_usd,\n",
-              "       ROUND(MEASURE(`Realised Value All`) - MEASURE(`Fully Loaded Cost`), 2) AS net_value_usd,\n",
-              "       ROUND(MEASURE(`Profitability Index`), 3) AS profitability_index\n",
-              "FROM office_of_cfo.capmarkets_serving.mv_ai_roi"
+              "SELECT b.benefit_id, b.period, p.project_name AS desk, b.business_unit_id, b.benefit_type,\n",
+              "       b.evidence_level, ROUND(b.benefit_amount, 0) AS benefit_usd, b.affected_account,\n",
+              "       ROUND(b.baseline_amount, 0) AS baseline_usd, b.flag_reason, b.validation_status\n",
+              "FROM office_of_cfo.capmarkets_serving.ai_roi_benefits b\n",
+              "LEFT JOIN office_of_cfo.capmarkets_serving.ai_roi_project p ON p.project_code = b.project_code\n",
+              "WHERE b.scenario = 'realised' AND b.flagged\n",
+              "ORDER BY b.benefit_amount DESC"
             ]
           }
         ]
       },
       {
-        "id": "0ce79bf57098589ab0df82c2295d28db",
+        "id": "466548b53c71576991974c431271c135",
         "question": [
-          "Which markets have the highest revenue per million tokens?"
+          "What is our AI return year to date?"
         ],
         "answer": [
           {
             "format": "SQL",
             "content": [
-              "WITH roi AS (\n",
-              "  SELECT `Market` AS market,\n",
-              "         MEASURE(`Revenue per Mtok`) AS revenue_per_mtok,\n",
-              "         MEASURE(`Fully Loaded Cost per Mtok`) AS fully_loaded_cost_per_mtok\n",
+              "SELECT ROUND(MEASURE(`AI OpEx`) + MEASURE(`AI CapEx`), 0) AS ai_spend_all_in_usd,\n",
+              "       ROUND(MEASURE(`Token Spend`), 0) AS token_spend_usd,\n",
+              "       ROUND(MEASURE(`Realised Benefits`), 0) AS realised_benefits_usd,\n",
+              "       ROUND(MEASURE(`Realised Benefits Floor`) / NULLIF(MEASURE(`Realised Benefits`), 0), 3)\n",
+              "         AS measured_or_signed_off_share,\n",
+              "       ROUND(MEASURE(`Net AI Return`), 0) AS net_ai_return_usd,\n",
+              "       ROUND(MEASURE(`Return on Tokens Used`), 3) AS return_on_token_spend\n",
+              "FROM office_of_cfo.capmarkets_serving.mv_ai_roi\n",
+              "WHERE `Period` BETWEEN (SELECT concat(left((SELECT CASE WHEN right(value, 2) = '01' THEN concat(CAST(CAST(left(value, 4) AS INT) - 1 AS STRING), '-12') ELSE concat(left(value, 4), '-', lpad(CAST(CAST(right(value, 2) AS INT) - 1 AS STRING), 2, '0')) END FROM office_of_cfo.capmarkets_serving.ai_roi_settings WHERE key = 'open_period'), 4), '-01'))\n",
+              "  AND (SELECT CASE WHEN right(value, 2) = '01' THEN concat(CAST(CAST(left(value, 4) AS INT) - 1 AS STRING), '-12') ELSE concat(left(value, 4), '-', lpad(CAST(CAST(right(value, 2) AS INT) - 1 AS STRING), 2, '0')) END FROM office_of_cfo.capmarkets_serving.ai_roi_settings WHERE key = 'open_period')"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "4f5c98852dfe5aaaa4ac6548074bd33b",
+        "question": [
+          "For Capital Markets, which business units are over their token budget this year?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "WITH by_bu AS (\n",
+              "  SELECT `Business Unit` AS business_unit, MEASURE(`Token Spend`) AS token_spend,\n",
+              "         MEASURE(`Token Budget To Date`) AS token_budget\n",
               "  FROM office_of_cfo.capmarkets_serving.mv_ai_roi\n",
+              "  WHERE `Period` BETWEEN (SELECT concat(left((SELECT CASE WHEN right(value, 2) = '01' THEN concat(CAST(CAST(left(value, 4) AS INT) - 1 AS STRING), '-12') ELSE concat(left(value, 4), '-', lpad(CAST(CAST(right(value, 2) AS INT) - 1 AS STRING), 2, '0')) END FROM office_of_cfo.capmarkets_serving.ai_roi_settings WHERE key = 'open_period'), 4), '-01'))\n",
+              "    AND (SELECT CASE WHEN right(value, 2) = '01' THEN concat(CAST(CAST(left(value, 4) AS INT) - 1 AS STRING), '-12') ELSE concat(left(value, 4), '-', lpad(CAST(CAST(right(value, 2) AS INT) - 1 AS STRING), 2, '0')) END FROM office_of_cfo.capmarkets_serving.ai_roi_settings WHERE key = 'open_period')\n",
               "  GROUP BY ALL\n",
               ")\n",
-              "SELECT roi.market,\n",
-              "       ROUND(roi.revenue_per_mtok, 2) AS revenue_per_mtok_usd,\n",
-              "       ROUND(roi.fully_loaded_cost_per_mtok, 2) AS fully_loaded_cost_per_mtok_usd\n",
-              "FROM roi\n",
-              "ORDER BY revenue_per_mtok DESC"
+              "SELECT business_unit, ROUND(token_spend, 0) AS token_spend_usd, ROUND(token_budget, 0) AS token_budget_usd,\n",
+              "       ROUND(token_spend - token_budget, 0) AS variance_usd,\n",
+              "       ROUND((token_spend - token_budget) / NULLIF(token_budget, 0), 3) AS variance_share\n",
+              "FROM by_bu\n",
+              "ORDER BY variance_usd DESC"
             ]
           }
         ]
       },
       {
-        "id": "291b78cfca8d5f3a9a25db71b87415cd",
+        "id": "4f5e025d37c2596d84b85c3d30368de2",
         "question": [
-          "What is programme-to-date net value and profitability?"
+          "For Capital Markets, show the monthly AI spend and benefits trend."
         ],
         "answer": [
           {
             "format": "SQL",
             "content": [
-              "SELECT ROUND(MEASURE(`Realised Value All`), 2) AS realised_value_all_usd,\n",
-              "       ROUND(MEASURE(`Realised Value Proven`), 2) AS realised_value_proven_usd,\n",
-              "       ROUND(MEASURE(`Fully Loaded Cost`), 2) AS fully_loaded_cost_usd,\n",
-              "       ROUND(MEASURE(`Realised Value All`) - MEASURE(`Fully Loaded Cost`), 2) AS net_value_usd,\n",
-              "       ROUND(MEASURE(`Profitability Index`), 3) AS profitability_index\n",
-              "FROM office_of_cfo.capmarkets_serving.mv_ai_roi"
-            ]
-          }
-        ]
-      },
-      {
-        "id": "2b4b17ea8a7f573586a086c6d4783c22",
-        "question": [
-          "Filter fully loaded cost per million tokens by model."
-        ],
-        "answer": [
-          {
-            "format": "SQL",
-            "content": [
-              "WITH roi AS (\n",
-              "  SELECT `Model` AS model,\n",
-              "         MEASURE(`Fully Loaded Cost per Mtok`) AS fully_loaded_cost_per_mtok,\n",
-              "         MEASURE(`Token Cost per Mtok`) AS token_cost_per_mtok\n",
-              "  FROM office_of_cfo.capmarkets_serving.mv_ai_roi\n",
-              "  GROUP BY ALL\n",
-              ")\n",
-              "SELECT roi.model,\n",
-              "       ROUND(roi.fully_loaded_cost_per_mtok, 2) AS fully_loaded_cost_per_mtok_usd,\n",
-              "       ROUND(roi.token_cost_per_mtok, 2) AS token_cost_per_mtok_usd\n",
-              "FROM roi\n",
-              "ORDER BY fully_loaded_cost_per_mtok ASC"
-            ]
-          }
-        ]
-      },
-      {
-        "id": "5b4d91bfd0595d80969ddadf0cc101b5",
-        "question": [
-          "For capmarkets, filter fully loaded cost per million tokens by model."
-        ],
-        "answer": [
-          {
-            "format": "SQL",
-            "content": [
-              "WITH roi AS (\n",
-              "  SELECT `Model` AS model,\n",
-              "         MEASURE(`Fully Loaded Cost per Mtok`) AS fully_loaded_cost_per_mtok,\n",
-              "         MEASURE(`Token Cost per Mtok`) AS token_cost_per_mtok\n",
-              "  FROM office_of_cfo.capmarkets_serving.mv_ai_roi\n",
-              "  GROUP BY ALL\n",
-              ")\n",
-              "SELECT roi.model,\n",
-              "       ROUND(roi.fully_loaded_cost_per_mtok, 2) AS fully_loaded_cost_per_mtok_usd,\n",
-              "       ROUND(roi.token_cost_per_mtok, 2) AS token_cost_per_mtok_usd\n",
-              "FROM roi\n",
-              "ORDER BY fully_loaded_cost_per_mtok ASC"
-            ]
-          }
-        ]
-      },
-      {
-        "id": "6067ae62bedd5c459297eea607beb67c",
-        "question": [
-          "For capmarkets, what is net value by business unit?"
-        ],
-        "answer": [
-          {
-            "format": "SQL",
-            "content": [
-              "WITH roi AS (\n",
-              "  SELECT `Business Unit` AS business_unit,\n",
-              "         MEASURE(`Net Value`) AS net_value,\n",
-              "         MEASURE(`Fully Loaded Cost`) AS fully_loaded_cost\n",
-              "  FROM office_of_cfo.capmarkets_serving.mv_ai_roi\n",
-              "  GROUP BY ALL\n",
-              ")\n",
-              "SELECT roi.business_unit,\n",
-              "       ROUND(roi.net_value, 2) AS net_value_usd,\n",
-              "       ROUND(roi.fully_loaded_cost, 2) AS fully_loaded_cost_usd\n",
-              "FROM roi\n",
-              "ORDER BY net_value ASC"
-            ]
-          }
-        ]
-      },
-      {
-        "id": "62c9aa1f2114545bb98f60633fcb1dbe",
-        "question": [
-          "Compare all-confidence and proven-only profitability by business unit."
-        ],
-        "answer": [
-          {
-            "format": "SQL",
-            "content": [
-              "WITH roi AS (\n",
-              "  SELECT `Business Unit` AS business_unit,\n",
-              "         MEASURE(`Realised Value All`) AS realised_value_all,\n",
-              "         MEASURE(`Realised Value Proven`) AS realised_value_proven,\n",
-              "         MEASURE(`Fully Loaded Cost`) AS fully_loaded_cost\n",
-              "  FROM office_of_cfo.capmarkets_serving.mv_ai_roi\n",
-              "  GROUP BY ALL\n",
-              ")\n",
-              "SELECT roi.business_unit,\n",
-              "       ROUND(roi.realised_value_all / NULLIF(roi.fully_loaded_cost, 0), 3) AS profitability_index_all,\n",
-              "       ROUND(roi.realised_value_proven / NULLIF(roi.fully_loaded_cost, 0), 3) AS profitability_index_proven,\n",
-              "       ROUND((roi.realised_value_all - roi.realised_value_proven)\n",
-              "             / NULLIF(roi.fully_loaded_cost, 0), 3) AS modelled_index_gap\n",
-              "FROM roi\n",
-              "ORDER BY profitability_index_all ASC"
-            ]
-          }
-        ]
-      },
-      {
-        "id": "6c7805fb6cef57cb85579c41882f8eb6",
-        "question": [
-          "For capmarkets, which markets have the highest revenue per million tokens?"
-        ],
-        "answer": [
-          {
-            "format": "SQL",
-            "content": [
-              "WITH roi AS (\n",
-              "  SELECT `Market` AS market,\n",
-              "         MEASURE(`Revenue per Mtok`) AS revenue_per_mtok,\n",
-              "         MEASURE(`Fully Loaded Cost per Mtok`) AS fully_loaded_cost_per_mtok\n",
-              "  FROM office_of_cfo.capmarkets_serving.mv_ai_roi\n",
-              "  GROUP BY ALL\n",
-              ")\n",
-              "SELECT roi.market,\n",
-              "       ROUND(roi.revenue_per_mtok, 2) AS revenue_per_mtok_usd,\n",
-              "       ROUND(roi.fully_loaded_cost_per_mtok, 2) AS fully_loaded_cost_per_mtok_usd\n",
-              "FROM roi\n",
-              "ORDER BY revenue_per_mtok DESC"
-            ]
-          }
-        ]
-      },
-      {
-        "id": "82dbe6c65d845411a7adc8337aefc85f",
-        "question": [
-          "For capmarkets, which use cases are closest to break-even?"
-        ],
-        "answer": [
-          {
-            "format": "SQL",
-            "content": [
-              "WITH roi AS (\n",
-              "  SELECT `Use Case` AS use_case,\n",
-              "         MEASURE(`Realised Value All`) AS realised_value_all,\n",
-              "         MEASURE(`Fully Loaded Cost`) AS fully_loaded_cost,\n",
-              "         MEASURE(`Profitability Index`) AS profitability_index\n",
-              "  FROM office_of_cfo.capmarkets_serving.mv_ai_roi\n",
-              "  GROUP BY ALL\n",
-              ")\n",
-              "SELECT roi.use_case,\n",
-              "       ROUND(roi.realised_value_all, 2) AS realised_value_all_usd,\n",
-              "       ROUND(roi.fully_loaded_cost, 2) AS fully_loaded_cost_usd,\n",
-              "       ROUND(roi.profitability_index, 3) AS profitability_index,\n",
-              "       ROUND(ABS(roi.profitability_index - 1), 3) AS distance_from_break_even\n",
-              "FROM roi\n",
-              "ORDER BY distance_from_break_even ASC\n",
-              "LIMIT 10"
-            ]
-          }
-        ]
-      },
-      {
-        "id": "b1ceec74e9a85c34b5a0f9536ebd66b8",
-        "question": [
-          "For capmarkets, compare all-confidence and proven-only profitability by business unit."
-        ],
-        "answer": [
-          {
-            "format": "SQL",
-            "content": [
-              "WITH roi AS (\n",
-              "  SELECT `Business Unit` AS business_unit,\n",
-              "         MEASURE(`Realised Value All`) AS realised_value_all,\n",
-              "         MEASURE(`Realised Value Proven`) AS realised_value_proven,\n",
-              "         MEASURE(`Fully Loaded Cost`) AS fully_loaded_cost\n",
-              "  FROM office_of_cfo.capmarkets_serving.mv_ai_roi\n",
-              "  GROUP BY ALL\n",
-              ")\n",
-              "SELECT roi.business_unit,\n",
-              "       ROUND(roi.realised_value_all / NULLIF(roi.fully_loaded_cost, 0), 3) AS profitability_index_all,\n",
-              "       ROUND(roi.realised_value_proven / NULLIF(roi.fully_loaded_cost, 0), 3) AS profitability_index_proven,\n",
-              "       ROUND((roi.realised_value_all - roi.realised_value_proven)\n",
-              "             / NULLIF(roi.fully_loaded_cost, 0), 3) AS modelled_index_gap\n",
-              "FROM roi\n",
-              "ORDER BY profitability_index_all ASC"
-            ]
-          }
-        ]
-      },
-      {
-        "id": "c0d3fe82e3335f1aaacc7cd0d5ddb076",
-        "question": [
-          "Which use cases are closest to break-even?"
-        ],
-        "answer": [
-          {
-            "format": "SQL",
-            "content": [
-              "WITH roi AS (\n",
-              "  SELECT `Use Case` AS use_case,\n",
-              "         MEASURE(`Realised Value All`) AS realised_value_all,\n",
-              "         MEASURE(`Fully Loaded Cost`) AS fully_loaded_cost,\n",
-              "         MEASURE(`Profitability Index`) AS profitability_index\n",
-              "  FROM office_of_cfo.capmarkets_serving.mv_ai_roi\n",
-              "  GROUP BY ALL\n",
-              ")\n",
-              "SELECT roi.use_case,\n",
-              "       ROUND(roi.realised_value_all, 2) AS realised_value_all_usd,\n",
-              "       ROUND(roi.fully_loaded_cost, 2) AS fully_loaded_cost_usd,\n",
-              "       ROUND(roi.profitability_index, 3) AS profitability_index,\n",
-              "       ROUND(ABS(roi.profitability_index - 1), 3) AS distance_from_break_even\n",
-              "FROM roi\n",
-              "ORDER BY distance_from_break_even ASC\n",
-              "LIMIT 10"
-            ]
-          }
-        ]
-      },
-      {
-        "id": "c1c8a3552ce85b8cad29b0c2e2b2fa31",
-        "question": [
-          "For capmarkets, which business units return less than they cost?"
-        ],
-        "answer": [
-          {
-            "format": "SQL",
-            "content": [
-              "WITH roi AS (\n",
-              "  SELECT `Business Unit` AS business_unit,\n",
-              "         MEASURE(`Realised Value All`) AS realised_value_all,\n",
-              "         MEASURE(`Fully Loaded Cost`) AS fully_loaded_cost,\n",
-              "         MEASURE(`Profitability Index`) AS profitability_index\n",
-              "  FROM office_of_cfo.capmarkets_serving.mv_ai_roi\n",
-              "  GROUP BY ALL\n",
-              ")\n",
-              "SELECT roi.business_unit,\n",
-              "       ROUND(roi.realised_value_all, 2) AS realised_value_all_usd,\n",
-              "       ROUND(roi.fully_loaded_cost, 2) AS fully_loaded_cost_usd,\n",
-              "       ROUND(roi.profitability_index, 3) AS profitability_index,\n",
-              "       CASE WHEN roi.profitability_index < 1 THEN 'below break-even'\n",
-              "            ELSE 'at or above break-even' END AS break_even_status\n",
-              "FROM roi\n",
-              "ORDER BY profitability_index ASC"
-            ]
-          }
-        ]
-      },
-      {
-        "id": "c97e01a3eb255881842d22ab93ee52a3",
-        "question": [
-          "For capmarkets, show the monthly unit economics trend."
-        ],
-        "answer": [
-          {
-            "format": "SQL",
-            "content": [
-              "WITH monthly AS (\n",
-              "  SELECT `Month` AS month,\n",
-              "         MEASURE(`Total Tokens`) AS tokens,\n",
-              "         MEASURE(`Token Run Cost`) AS run_cost,\n",
-              "         MEASURE(`Fully Loaded Cost`) AS fully_loaded_cost,\n",
-              "         MEASURE(`Realised Value All`) AS realised_value_all\n",
-              "  FROM office_of_cfo.capmarkets_serving.mv_ai_roi\n",
-              "  GROUP BY ALL\n",
-              ")\n",
-              "SELECT month,\n",
-              "       ROUND(realised_value_all / NULLIF(tokens / 1000000.0, 0), 2) AS revenue_per_mtok_usd,\n",
-              "       ROUND(fully_loaded_cost / NULLIF(tokens / 1000000.0, 0), 2) AS fully_loaded_cost_per_mtok_usd,\n",
-              "       ROUND(run_cost / NULLIF(tokens / 1000000.0, 0), 2) AS run_cost_per_mtok_usd,\n",
-              "       ROUND(realised_value_all / NULLIF(fully_loaded_cost, 0), 3) AS profitability_index\n",
-              "FROM monthly\n",
+              "SELECT `Month` AS month,\n",
+              "       ROUND(MEASURE(`Token Spend`), 0) AS token_spend_usd,\n",
+              "       ROUND(MEASURE(`AI OpEx`) - MEASURE(`Token Spend`), 0) AS other_opex_usd,\n",
+              "       ROUND(MEASURE(`AI CapEx`), 0) AS ai_capex_usd,\n",
+              "       ROUND(MEASURE(`Realised Benefits`), 0) AS realised_benefits_usd\n",
+              "FROM office_of_cfo.capmarkets_serving.mv_ai_roi\n",
+              "WHERE NOT `Forecast Month`\n",
+              "GROUP BY ALL\n",
               "ORDER BY month"
             ]
           }
         ]
       },
       {
-        "id": "de72c6734b885669b4158056c09c240f",
+        "id": "521a9f39a57254c3ab0b5775bdfec881",
         "question": [
-          "Which business units return less than they cost?"
+          "For Capital Markets, which models drive token spend this year?"
         ],
         "answer": [
           {
             "format": "SQL",
             "content": [
-              "WITH roi AS (\n",
-              "  SELECT `Business Unit` AS business_unit,\n",
-              "         MEASURE(`Realised Value All`) AS realised_value_all,\n",
-              "         MEASURE(`Fully Loaded Cost`) AS fully_loaded_cost,\n",
-              "         MEASURE(`Profitability Index`) AS profitability_index\n",
-              "  FROM office_of_cfo.capmarkets_serving.mv_ai_roi\n",
-              "  GROUP BY ALL\n",
-              ")\n",
-              "SELECT roi.business_unit,\n",
-              "       ROUND(roi.realised_value_all, 2) AS realised_value_all_usd,\n",
-              "       ROUND(roi.fully_loaded_cost, 2) AS fully_loaded_cost_usd,\n",
-              "       ROUND(roi.profitability_index, 3) AS profitability_index,\n",
-              "       CASE WHEN roi.profitability_index < 1 THEN 'below break-even'\n",
-              "            ELSE 'at or above break-even' END AS break_even_status\n",
-              "FROM roi\n",
-              "ORDER BY profitability_index ASC"
+              "SELECT model_service, source, ROUND(SUM(amount_usd), 0) AS token_spend_usd, SUM(tokens) AS tokens\n",
+              "FROM office_of_cfo.capmarkets_serving.ai_roi_token_ledger\n",
+              "WHERE period BETWEEN (SELECT concat(left((SELECT CASE WHEN right(value, 2) = '01' THEN concat(CAST(CAST(left(value, 4) AS INT) - 1 AS STRING), '-12') ELSE concat(left(value, 4), '-', lpad(CAST(CAST(right(value, 2) AS INT) - 1 AS STRING), 2, '0')) END FROM office_of_cfo.capmarkets_serving.ai_roi_settings WHERE key = 'open_period'), 4), '-01'))\n",
+              "  AND (SELECT CASE WHEN right(value, 2) = '01' THEN concat(CAST(CAST(left(value, 4) AS INT) - 1 AS STRING), '-12') ELSE concat(left(value, 4), '-', lpad(CAST(CAST(right(value, 2) AS INT) - 1 AS STRING), 2, '0')) END FROM office_of_cfo.capmarkets_serving.ai_roi_settings WHERE key = 'open_period')\n",
+              "GROUP BY ALL\n",
+              "ORDER BY token_spend_usd DESC"
             ]
           }
         ]
       },
       {
-        "id": "f3f0cc578a8650e6b45b1226ece3c78d",
+        "id": "5c17da1347305b3e9e1b323d13d8c7c4",
         "question": [
-          "Show the monthly unit economics trend."
+          "How solid are this year's benefits: how much is measured, and how much is still waiting for finance?"
         ],
         "answer": [
           {
             "format": "SQL",
             "content": [
-              "WITH monthly AS (\n",
-              "  SELECT `Month` AS month,\n",
-              "         MEASURE(`Total Tokens`) AS tokens,\n",
-              "         MEASURE(`Token Run Cost`) AS run_cost,\n",
-              "         MEASURE(`Fully Loaded Cost`) AS fully_loaded_cost,\n",
-              "         MEASURE(`Realised Value All`) AS realised_value_all\n",
+              "SELECT ROUND(MEASURE(`Realised Benefits`), 0) AS approved_benefits_usd,\n",
+              "       ROUND(MEASURE(`Realised Benefits Floor`), 0) AS approved_metered_or_attested_usd,\n",
+              "       ROUND(MEASURE(`Realised Benefits Pending`), 0) AS pending_review_usd,\n",
+              "       ROUND(MEASURE(`Flagged Benefits`), 0) AS flagged_usd\n",
+              "FROM office_of_cfo.capmarkets_serving.mv_ai_roi\n",
+              "WHERE `Period` BETWEEN (SELECT concat(left((SELECT CASE WHEN right(value, 2) = '01' THEN concat(CAST(CAST(left(value, 4) AS INT) - 1 AS STRING), '-12') ELSE concat(left(value, 4), '-', lpad(CAST(CAST(right(value, 2) AS INT) - 1 AS STRING), 2, '0')) END FROM office_of_cfo.capmarkets_serving.ai_roi_settings WHERE key = 'open_period'), 4), '-01'))\n",
+              "  AND (SELECT CASE WHEN right(value, 2) = '01' THEN concat(CAST(CAST(left(value, 4) AS INT) - 1 AS STRING), '-12') ELSE concat(left(value, 4), '-', lpad(CAST(CAST(right(value, 2) AS INT) - 1 AS STRING), 2, '0')) END FROM office_of_cfo.capmarkets_serving.ai_roi_settings WHERE key = 'open_period')"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "60883091794750f39594a0a23b4e97ba",
+        "question": [
+          "For Capital Markets, which desks have a negative net AI return this year?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "WITH by_project AS (\n",
+              "  SELECT `Project` AS desk, MEASURE(`Realised Benefits`) AS realised_benefits,\n",
+              "         MEASURE(`AI OpEx`) AS ai_opex, MEASURE(`AI CapEx`) AS ai_capex,\n",
+              "         MEASURE(`Net AI Return`) AS net_ai_return\n",
               "  FROM office_of_cfo.capmarkets_serving.mv_ai_roi\n",
+              "  WHERE `Period` BETWEEN (SELECT concat(left((SELECT CASE WHEN right(value, 2) = '01' THEN concat(CAST(CAST(left(value, 4) AS INT) - 1 AS STRING), '-12') ELSE concat(left(value, 4), '-', lpad(CAST(CAST(right(value, 2) AS INT) - 1 AS STRING), 2, '0')) END FROM office_of_cfo.capmarkets_serving.ai_roi_settings WHERE key = 'open_period'), 4), '-01'))\n",
+              "    AND (SELECT CASE WHEN right(value, 2) = '01' THEN concat(CAST(CAST(left(value, 4) AS INT) - 1 AS STRING), '-12') ELSE concat(left(value, 4), '-', lpad(CAST(CAST(right(value, 2) AS INT) - 1 AS STRING), 2, '0')) END FROM office_of_cfo.capmarkets_serving.ai_roi_settings WHERE key = 'open_period')\n",
               "  GROUP BY ALL\n",
               ")\n",
-              "SELECT month,\n",
-              "       ROUND(realised_value_all / NULLIF(tokens / 1000000.0, 0), 2) AS revenue_per_mtok_usd,\n",
-              "       ROUND(fully_loaded_cost / NULLIF(tokens / 1000000.0, 0), 2) AS fully_loaded_cost_per_mtok_usd,\n",
-              "       ROUND(run_cost / NULLIF(tokens / 1000000.0, 0), 2) AS run_cost_per_mtok_usd,\n",
-              "       ROUND(realised_value_all / NULLIF(fully_loaded_cost, 0), 3) AS profitability_index\n",
-              "FROM monthly\n",
+              "SELECT coalesce(desk, 'No desk code') AS desk, ROUND(realised_benefits, 0) AS realised_benefits_usd,\n",
+              "       ROUND(ai_opex, 0) AS ai_opex_usd, ROUND(ai_capex, 0) AS ai_capex_usd,\n",
+              "       ROUND(net_ai_return, 0) AS net_ai_return_usd\n",
+              "FROM by_project\n",
+              "WHERE net_ai_return < 0\n",
+              "ORDER BY net_ai_return"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "7279ce1c282c59df95dbfecf1a4158eb",
+        "question": [
+          "Which desks have a negative net AI return this year?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "WITH by_project AS (\n",
+              "  SELECT `Project` AS desk, MEASURE(`Realised Benefits`) AS realised_benefits,\n",
+              "         MEASURE(`AI OpEx`) AS ai_opex, MEASURE(`AI CapEx`) AS ai_capex,\n",
+              "         MEASURE(`Net AI Return`) AS net_ai_return\n",
+              "  FROM office_of_cfo.capmarkets_serving.mv_ai_roi\n",
+              "  WHERE `Period` BETWEEN (SELECT concat(left((SELECT CASE WHEN right(value, 2) = '01' THEN concat(CAST(CAST(left(value, 4) AS INT) - 1 AS STRING), '-12') ELSE concat(left(value, 4), '-', lpad(CAST(CAST(right(value, 2) AS INT) - 1 AS STRING), 2, '0')) END FROM office_of_cfo.capmarkets_serving.ai_roi_settings WHERE key = 'open_period'), 4), '-01'))\n",
+              "    AND (SELECT CASE WHEN right(value, 2) = '01' THEN concat(CAST(CAST(left(value, 4) AS INT) - 1 AS STRING), '-12') ELSE concat(left(value, 4), '-', lpad(CAST(CAST(right(value, 2) AS INT) - 1 AS STRING), 2, '0')) END FROM office_of_cfo.capmarkets_serving.ai_roi_settings WHERE key = 'open_period')\n",
+              "  GROUP BY ALL\n",
+              ")\n",
+              "SELECT coalesce(desk, 'No desk code') AS desk, ROUND(realised_benefits, 0) AS realised_benefits_usd,\n",
+              "       ROUND(ai_opex, 0) AS ai_opex_usd, ROUND(ai_capex, 0) AS ai_capex_usd,\n",
+              "       ROUND(net_ai_return, 0) AS net_ai_return_usd\n",
+              "FROM by_project\n",
+              "WHERE net_ai_return < 0\n",
+              "ORDER BY net_ai_return"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "741a2da6c914597ebdae9acdeeebdb5e",
+        "question": [
+          "Show token spend against budget by month."
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT `Period` AS period, `Forecast Month` AS forecast_month,\n",
+              "       ROUND(MEASURE(`Token Spend`), 0) AS token_spend_usd,\n",
+              "       ROUND(MEASURE(`Token Budget`), 0) AS token_budget_usd\n",
+              "FROM office_of_cfo.capmarkets_serving.mv_ai_roi\n",
+              "GROUP BY ALL\n",
+              "ORDER BY period"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "8700588c321358d3afcd5450b651e582",
+        "question": [
+          "For Capital Markets, show token spend against budget by month."
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT `Period` AS period, `Forecast Month` AS forecast_month,\n",
+              "       ROUND(MEASURE(`Token Spend`), 0) AS token_spend_usd,\n",
+              "       ROUND(MEASURE(`Token Budget`), 0) AS token_budget_usd\n",
+              "FROM office_of_cfo.capmarkets_serving.mv_ai_roi\n",
+              "GROUP BY ALL\n",
+              "ORDER BY period"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "87606ccf134057068dafbea7c90bf851",
+        "question": [
+          "For Capital Markets, what is the return on token spend by business unit, on measured benefits only?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "WITH by_bu AS (\n",
+              "  SELECT `Business Unit` AS business_unit, MEASURE(`Token Spend`) AS token_spend,\n",
+              "         MEASURE(`Return on Tokens Used`) AS return_all,\n",
+              "         MEASURE(`Return on Tokens Used Floor`) AS return_floor\n",
+              "  FROM office_of_cfo.capmarkets_serving.mv_ai_roi\n",
+              "  WHERE `Period` BETWEEN (SELECT concat(left((SELECT CASE WHEN right(value, 2) = '01' THEN concat(CAST(CAST(left(value, 4) AS INT) - 1 AS STRING), '-12') ELSE concat(left(value, 4), '-', lpad(CAST(CAST(right(value, 2) AS INT) - 1 AS STRING), 2, '0')) END FROM office_of_cfo.capmarkets_serving.ai_roi_settings WHERE key = 'open_period'), 4), '-01'))\n",
+              "    AND (SELECT CASE WHEN right(value, 2) = '01' THEN concat(CAST(CAST(left(value, 4) AS INT) - 1 AS STRING), '-12') ELSE concat(left(value, 4), '-', lpad(CAST(CAST(right(value, 2) AS INT) - 1 AS STRING), 2, '0')) END FROM office_of_cfo.capmarkets_serving.ai_roi_settings WHERE key = 'open_period')\n",
+              "  GROUP BY ALL\n",
+              ")\n",
+              "SELECT business_unit, ROUND(token_spend, 0) AS token_spend_usd,\n",
+              "       ROUND(return_all, 3) AS return_on_token_spend, ROUND(return_floor, 3) AS return_measured_only\n",
+              "FROM by_bu\n",
+              "ORDER BY return_floor"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "8adee22eadbe5d7d88e0076ede8c15f7",
+        "question": [
+          "Which desks are still in build or ramp-up?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "WITH register AS (\n",
+              "  SELECT p.project_code, p.project_name, p.launch_period, p.owner, p.phase,\n",
+              "         coalesce(p.ramp_up_months, 9) AS ramp_up_months,\n",
+              "         (CAST(left(o.value, 4) AS INT) * 12 + CAST(right(o.value, 2) AS INT))\n",
+              "           - (CAST(left(p.launch_period, 4) AS INT) * 12 + CAST(right(p.launch_period, 2) AS INT)) AS months_live\n",
+              "  FROM office_of_cfo.capmarkets_serving.ai_roi_project p\n",
+              "  CROSS JOIN office_of_cfo.capmarkets_serving.ai_roi_settings o\n",
+              "  WHERE o.key = 'open_period'\n",
+              "), phased AS (\n",
+              "  SELECT project_code, project_name, launch_period, owner, phase, ramp_up_months, months_live,\n",
+              "         coalesce(phase, CASE WHEN months_live < 0 THEN 'build'\n",
+              "                              WHEN months_live < ramp_up_months THEN 'ramp_up' ELSE 'run' END) AS current_phase\n",
+              "  FROM register\n",
+              ")\n",
+              "SELECT project_code, project_name AS desk, launch_period AS go_live, owner, current_phase AS phase,\n",
+              "       CASE WHEN phase IS NULL THEN 'from the go-live month' ELSE 'from the register' END AS phase_source,\n",
+              "       greatest(months_live, 0) AS months_live, ramp_up_months\n",
+              "FROM phased\n",
+              "WHERE current_phase <> 'run'\n",
+              "ORDER BY launch_period"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "9258cf3c527d5ac7bc206d2779fb5a41",
+        "question": [
+          "For Capital Markets, how much token spend has no desk code or no business unit?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "WITH by_bu AS (\n",
+              "  SELECT `Business Unit` AS business_unit, MEASURE(`Token Spend`) AS token_spend,\n",
+              "         MEASURE(`No-project Spend`) AS no_project_spend, MEASURE(`Unallocated Spend`) AS unallocated_spend\n",
+              "  FROM office_of_cfo.capmarkets_serving.mv_ai_roi\n",
+              "  WHERE `Period` BETWEEN (SELECT concat(left((SELECT CASE WHEN right(value, 2) = '01' THEN concat(CAST(CAST(left(value, 4) AS INT) - 1 AS STRING), '-12') ELSE concat(left(value, 4), '-', lpad(CAST(CAST(right(value, 2) AS INT) - 1 AS STRING), 2, '0')) END FROM office_of_cfo.capmarkets_serving.ai_roi_settings WHERE key = 'open_period'), 4), '-01'))\n",
+              "    AND (SELECT CASE WHEN right(value, 2) = '01' THEN concat(CAST(CAST(left(value, 4) AS INT) - 1 AS STRING), '-12') ELSE concat(left(value, 4), '-', lpad(CAST(CAST(right(value, 2) AS INT) - 1 AS STRING), 2, '0')) END FROM office_of_cfo.capmarkets_serving.ai_roi_settings WHERE key = 'open_period')\n",
+              "  GROUP BY ALL\n",
+              ")\n",
+              "SELECT business_unit, ROUND(token_spend, 0) AS token_spend_usd,\n",
+              "       ROUND(no_project_spend, 0) AS no_desk_code_usd,\n",
+              "       ROUND(no_project_spend / NULLIF(token_spend, 0), 3) AS no_desk_code_share,\n",
+              "       ROUND(unallocated_spend, 0) AS unallocated_usd\n",
+              "FROM by_bu\n",
+              "WHERE no_project_spend > 0 OR unallocated_spend > 0\n",
+              "ORDER BY no_project_spend + unallocated_spend DESC"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "9dfb925027a95d8eb3a99d7382009896",
+        "question": [
+          "How much token spend has no desk code or no business unit?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "WITH by_bu AS (\n",
+              "  SELECT `Business Unit` AS business_unit, MEASURE(`Token Spend`) AS token_spend,\n",
+              "         MEASURE(`No-project Spend`) AS no_project_spend, MEASURE(`Unallocated Spend`) AS unallocated_spend\n",
+              "  FROM office_of_cfo.capmarkets_serving.mv_ai_roi\n",
+              "  WHERE `Period` BETWEEN (SELECT concat(left((SELECT CASE WHEN right(value, 2) = '01' THEN concat(CAST(CAST(left(value, 4) AS INT) - 1 AS STRING), '-12') ELSE concat(left(value, 4), '-', lpad(CAST(CAST(right(value, 2) AS INT) - 1 AS STRING), 2, '0')) END FROM office_of_cfo.capmarkets_serving.ai_roi_settings WHERE key = 'open_period'), 4), '-01'))\n",
+              "    AND (SELECT CASE WHEN right(value, 2) = '01' THEN concat(CAST(CAST(left(value, 4) AS INT) - 1 AS STRING), '-12') ELSE concat(left(value, 4), '-', lpad(CAST(CAST(right(value, 2) AS INT) - 1 AS STRING), 2, '0')) END FROM office_of_cfo.capmarkets_serving.ai_roi_settings WHERE key = 'open_period')\n",
+              "  GROUP BY ALL\n",
+              ")\n",
+              "SELECT business_unit, ROUND(token_spend, 0) AS token_spend_usd,\n",
+              "       ROUND(no_project_spend, 0) AS no_desk_code_usd,\n",
+              "       ROUND(no_project_spend / NULLIF(token_spend, 0), 3) AS no_desk_code_share,\n",
+              "       ROUND(unallocated_spend, 0) AS unallocated_usd\n",
+              "FROM by_bu\n",
+              "WHERE no_project_spend > 0 OR unallocated_spend > 0\n",
+              "ORDER BY no_project_spend + unallocated_spend DESC"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "9ed3b82223f05102a1ade68a1c7a1bab",
+        "question": [
+          "Which business units are over their token budget this year?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "WITH by_bu AS (\n",
+              "  SELECT `Business Unit` AS business_unit, MEASURE(`Token Spend`) AS token_spend,\n",
+              "         MEASURE(`Token Budget To Date`) AS token_budget\n",
+              "  FROM office_of_cfo.capmarkets_serving.mv_ai_roi\n",
+              "  WHERE `Period` BETWEEN (SELECT concat(left((SELECT CASE WHEN right(value, 2) = '01' THEN concat(CAST(CAST(left(value, 4) AS INT) - 1 AS STRING), '-12') ELSE concat(left(value, 4), '-', lpad(CAST(CAST(right(value, 2) AS INT) - 1 AS STRING), 2, '0')) END FROM office_of_cfo.capmarkets_serving.ai_roi_settings WHERE key = 'open_period'), 4), '-01'))\n",
+              "    AND (SELECT CASE WHEN right(value, 2) = '01' THEN concat(CAST(CAST(left(value, 4) AS INT) - 1 AS STRING), '-12') ELSE concat(left(value, 4), '-', lpad(CAST(CAST(right(value, 2) AS INT) - 1 AS STRING), 2, '0')) END FROM office_of_cfo.capmarkets_serving.ai_roi_settings WHERE key = 'open_period')\n",
+              "  GROUP BY ALL\n",
+              ")\n",
+              "SELECT business_unit, ROUND(token_spend, 0) AS token_spend_usd, ROUND(token_budget, 0) AS token_budget_usd,\n",
+              "       ROUND(token_spend - token_budget, 0) AS variance_usd,\n",
+              "       ROUND((token_spend - token_budget) / NULLIF(token_budget, 0), 3) AS variance_share\n",
+              "FROM by_bu\n",
+              "ORDER BY variance_usd DESC"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "a0516c03b59c58f4a12f83afcdfe0da5",
+        "question": [
+          "Which models drive token spend this year?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT model_service, source, ROUND(SUM(amount_usd), 0) AS token_spend_usd, SUM(tokens) AS tokens\n",
+              "FROM office_of_cfo.capmarkets_serving.ai_roi_token_ledger\n",
+              "WHERE period BETWEEN (SELECT concat(left((SELECT CASE WHEN right(value, 2) = '01' THEN concat(CAST(CAST(left(value, 4) AS INT) - 1 AS STRING), '-12') ELSE concat(left(value, 4), '-', lpad(CAST(CAST(right(value, 2) AS INT) - 1 AS STRING), 2, '0')) END FROM office_of_cfo.capmarkets_serving.ai_roi_settings WHERE key = 'open_period'), 4), '-01'))\n",
+              "  AND (SELECT CASE WHEN right(value, 2) = '01' THEN concat(CAST(CAST(left(value, 4) AS INT) - 1 AS STRING), '-12') ELSE concat(left(value, 4), '-', lpad(CAST(CAST(right(value, 2) AS INT) - 1 AS STRING), 2, '0')) END FROM office_of_cfo.capmarkets_serving.ai_roi_settings WHERE key = 'open_period')\n",
+              "GROUP BY ALL\n",
+              "ORDER BY token_spend_usd DESC"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "c981d1af3d6355d3851cb14654ab6a2c",
+        "question": [
+          "Which desks are behind their benefits plan?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "WITH by_project AS (\n",
+              "  SELECT `Project` AS desk, MEASURE(`Realised Benefits`) AS realised_benefits,\n",
+              "         MEASURE(`Planned Benefits To Date`) AS planned_benefits\n",
+              "  FROM office_of_cfo.capmarkets_serving.mv_ai_roi\n",
+              "  WHERE `Period` BETWEEN (SELECT concat(left((SELECT CASE WHEN right(value, 2) = '01' THEN concat(CAST(CAST(left(value, 4) AS INT) - 1 AS STRING), '-12') ELSE concat(left(value, 4), '-', lpad(CAST(CAST(right(value, 2) AS INT) - 1 AS STRING), 2, '0')) END FROM office_of_cfo.capmarkets_serving.ai_roi_settings WHERE key = 'open_period'), 4), '-01'))\n",
+              "    AND (SELECT CASE WHEN right(value, 2) = '01' THEN concat(CAST(CAST(left(value, 4) AS INT) - 1 AS STRING), '-12') ELSE concat(left(value, 4), '-', lpad(CAST(CAST(right(value, 2) AS INT) - 1 AS STRING), 2, '0')) END FROM office_of_cfo.capmarkets_serving.ai_roi_settings WHERE key = 'open_period')\n",
+              "  GROUP BY ALL\n",
+              ")\n",
+              "SELECT desk, ROUND(realised_benefits, 0) AS realised_benefits_usd,\n",
+              "       ROUND(planned_benefits, 0) AS planned_benefits_usd,\n",
+              "       ROUND(realised_benefits / NULLIF(planned_benefits, 0), 3) AS share_of_plan\n",
+              "FROM by_project\n",
+              "WHERE planned_benefits > 0\n",
+              "ORDER BY share_of_plan"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ca9577d2df4a569c8326cb59cc191b2b",
+        "question": [
+          "What will we accrue for AI token spend in the open period?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT vendor, account_code, business_unit_id,\n",
+              "       ROUND(SUM(CASE WHEN dr_cr = 'D' THEN amount ELSE -amount END), 0) AS net_debit_usd\n",
+              "FROM office_of_cfo.capmarkets_serving.ai_roi_proposed_journals\n",
+              "WHERE period = (SELECT value FROM office_of_cfo.capmarkets_serving.ai_roi_settings WHERE key = 'open_period') AND journal_kind = 'accrual'\n",
+              "GROUP BY ALL\n",
+              "ORDER BY net_debit_usd DESC"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "cd0aa87fe2d156f5a2c4a015482a490e",
+        "question": [
+          "For Capital Markets, how solid are this year's benefits: how much is measured, and how much is still waiting for finance?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT ROUND(MEASURE(`Realised Benefits`), 0) AS approved_benefits_usd,\n",
+              "       ROUND(MEASURE(`Realised Benefits Floor`), 0) AS approved_metered_or_attested_usd,\n",
+              "       ROUND(MEASURE(`Realised Benefits Pending`), 0) AS pending_review_usd,\n",
+              "       ROUND(MEASURE(`Flagged Benefits`), 0) AS flagged_usd\n",
+              "FROM office_of_cfo.capmarkets_serving.mv_ai_roi\n",
+              "WHERE `Period` BETWEEN (SELECT concat(left((SELECT CASE WHEN right(value, 2) = '01' THEN concat(CAST(CAST(left(value, 4) AS INT) - 1 AS STRING), '-12') ELSE concat(left(value, 4), '-', lpad(CAST(CAST(right(value, 2) AS INT) - 1 AS STRING), 2, '0')) END FROM office_of_cfo.capmarkets_serving.ai_roi_settings WHERE key = 'open_period'), 4), '-01'))\n",
+              "  AND (SELECT CASE WHEN right(value, 2) = '01' THEN concat(CAST(CAST(left(value, 4) AS INT) - 1 AS STRING), '-12') ELSE concat(left(value, 4), '-', lpad(CAST(CAST(right(value, 2) AS INT) - 1 AS STRING), 2, '0')) END FROM office_of_cfo.capmarkets_serving.ai_roi_settings WHERE key = 'open_period')"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "da2e66a96ba85e4b877589777ad3abf6",
+        "question": [
+          "For Capital Markets, which desks are behind their benefits plan?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "WITH by_project AS (\n",
+              "  SELECT `Project` AS desk, MEASURE(`Realised Benefits`) AS realised_benefits,\n",
+              "         MEASURE(`Planned Benefits To Date`) AS planned_benefits\n",
+              "  FROM office_of_cfo.capmarkets_serving.mv_ai_roi\n",
+              "  WHERE `Period` BETWEEN (SELECT concat(left((SELECT CASE WHEN right(value, 2) = '01' THEN concat(CAST(CAST(left(value, 4) AS INT) - 1 AS STRING), '-12') ELSE concat(left(value, 4), '-', lpad(CAST(CAST(right(value, 2) AS INT) - 1 AS STRING), 2, '0')) END FROM office_of_cfo.capmarkets_serving.ai_roi_settings WHERE key = 'open_period'), 4), '-01'))\n",
+              "    AND (SELECT CASE WHEN right(value, 2) = '01' THEN concat(CAST(CAST(left(value, 4) AS INT) - 1 AS STRING), '-12') ELSE concat(left(value, 4), '-', lpad(CAST(CAST(right(value, 2) AS INT) - 1 AS STRING), 2, '0')) END FROM office_of_cfo.capmarkets_serving.ai_roi_settings WHERE key = 'open_period')\n",
+              "  GROUP BY ALL\n",
+              ")\n",
+              "SELECT desk, ROUND(realised_benefits, 0) AS realised_benefits_usd,\n",
+              "       ROUND(planned_benefits, 0) AS planned_benefits_usd,\n",
+              "       ROUND(realised_benefits / NULLIF(planned_benefits, 0), 3) AS share_of_plan\n",
+              "FROM by_project\n",
+              "WHERE planned_benefits > 0\n",
+              "ORDER BY share_of_plan"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "f0fc6a3f1161503dbcfa85571556dff7",
+        "question": [
+          "Show the monthly AI spend and benefits trend."
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT `Month` AS month,\n",
+              "       ROUND(MEASURE(`Token Spend`), 0) AS token_spend_usd,\n",
+              "       ROUND(MEASURE(`AI OpEx`) - MEASURE(`Token Spend`), 0) AS other_opex_usd,\n",
+              "       ROUND(MEASURE(`AI CapEx`), 0) AS ai_capex_usd,\n",
+              "       ROUND(MEASURE(`Realised Benefits`), 0) AS realised_benefits_usd\n",
+              "FROM office_of_cfo.capmarkets_serving.mv_ai_roi\n",
+              "WHERE NOT `Forecast Month`\n",
+              "GROUP BY ALL\n",
               "ORDER BY month"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "f43d96eeb2ce571bacccebd85b16d852",
+        "question": [
+          "Which benefit claims are flagged, and why?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT b.benefit_id, b.period, p.project_name AS desk, b.business_unit_id, b.benefit_type,\n",
+              "       b.evidence_level, ROUND(b.benefit_amount, 0) AS benefit_usd, b.affected_account,\n",
+              "       ROUND(b.baseline_amount, 0) AS baseline_usd, b.flag_reason, b.validation_status\n",
+              "FROM office_of_cfo.capmarkets_serving.ai_roi_benefits b\n",
+              "LEFT JOIN office_of_cfo.capmarkets_serving.ai_roi_project p ON p.project_code = b.project_code\n",
+              "WHERE b.scenario = 'realised' AND b.flagged\n",
+              "ORDER BY b.benefit_amount DESC"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "fdda86eec3645331877ae6b05677c980",
+        "question": [
+          "For Capital Markets, what will we accrue for AI token spend in the open period?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT vendor, account_code, business_unit_id,\n",
+              "       ROUND(SUM(CASE WHEN dr_cr = 'D' THEN amount ELSE -amount END), 0) AS net_debit_usd\n",
+              "FROM office_of_cfo.capmarkets_serving.ai_roi_proposed_journals\n",
+              "WHERE period = (SELECT value FROM office_of_cfo.capmarkets_serving.ai_roi_settings WHERE key = 'open_period') AND journal_kind = 'accrual'\n",
+              "GROUP BY ALL\n",
+              "ORDER BY net_debit_usd DESC"
             ]
           }
         ]

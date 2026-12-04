@@ -6,7 +6,7 @@ import {
 import { Button, Card, ErrorNote, Section } from "../components/ui";
 import { BenchmarkTrendChart, PeerRankVisual, RuleOf40Visual } from "../components/benchmarkCharts";
 import { StageBar, StageState } from "../components/StageBar";
-import { useCompany } from "../lib/deployment";
+import { useActiveCompany } from "../lib/brand";
 import {
   DEFAULT_METRIC_CATALOG,
   MetricCatalog,
@@ -47,9 +47,10 @@ function fmtMetric(v: number | null, unit: string): string {
 }
 
 export default function CompetitorSearch() {
-  // The company we're benchmarking: the one the demo was installed for
-  // (scripts/setup.py --company). Empty only when the app runs without one.
-  const customer = useCompany();
+  // The company we're benchmarking: the one picked in the top-bar brand picker when
+  // branding is on, else the one the demo was installed for (scripts/setup.py
+  // --company). Empty only when the app runs without either.
+  const customer = useActiveCompany();
   // Suggested peers of that customer. null means "still deriving" (the request is
   // in flight); [] means nothing public survived validation — show the license
   // prompt instead of inventing industry substitutes.
@@ -125,7 +126,7 @@ export default function CompetitorSearch() {
     setPeerPicks(null);
     if (!customer) return;
     let cancelled = false;
-    api.competitorPeerSuggestions()
+    api.competitorPeerSuggestions(customer)
       .then((r) => { if (!cancelled) setPeerPicks(r.picks); })
       // The endpoint already degrades to an empty list, so a rejection here is a
       // transport failure: fall back rather than leaving the row spinning.

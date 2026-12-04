@@ -9,17 +9,20 @@ import threading
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
+from starlette.concurrency import run_in_threadpool
 from fastapi.staticfiles import StaticFiles
 
+from server.auth import PUBLIC_API_PATHS, identity_from_headers, set_identity
 from server.config import set_current_industry, set_user_token
 from server.demo_calendar import month_offset, set_browser_today
 from server.lakebase import pool
 from server.routes import ai_roi
 from server.routes import (
-    adhoc_analysis, audit, bridge_analysis, close, close_support, competitor_search, datasources, deployment,
+    adhoc_analysis, audit, branding, bridge_analysis, close, close_support, competitor_search, datasources,
+    deployment,
     exposure, fpa_commentary, genie, historical, insights, kpis, lineage_quality,
-    market_insights, personas, scenario, statements, tasks, treasury, variance_dashboard,
+    market_insights, me, personas, scenario, statements, tasks, treasury, variance_dashboard,
 )
 
 
@@ -66,11 +69,46 @@ async def _industry_context(request: Request, call_next):
     # OAuth token here when the app has user API scopes. Stash it so warehouse
     # reads run as the viewer (their UC grants), not the app service principal.
     set_user_token(request.headers.get("X-Forwarded-Access-Token"))
+    denied = await _resolve_identity(request)
+    if denied is not None:
+        return denied
     response = await call_next(request)
     response.headers["X-Demo-Month-Offset"] = str(month_offset())
     return response
 
 
+async def _resolve_identity(request: Request):
+    """Who is signed in, and the role this request acts as (server/auth.py).
+
+    In sso mode the role never comes from the browser: X-Persona is rewritten to
+    a role the user holds (or dropped), so every route's capability check runs on
+    the role from the workspace groups. A user with no role reaches only the
+    sign-in endpoints.
+    """
+    try:
+        # The group lookup is a network call (cached per user): keep it off the event loop.
+        ident = await run_in_threadpool(identity_from_headers, request.headers)
+    except ValueError as e:  # a malformed CFO_ROLE_* setting
+        return JSONResponse({"detail": f"Role configuration error: {e}"}, status_code=500)
+    set_identity(ident)
+    if ident.mode != "sso":
+        return None
+    persona = ident.persona(request.headers.get("X-Persona"))
+    headers = [(k, v) for k, v in request.scope["headers"] if k.lower() != b"x-persona"]
+    if persona:
+        headers.append((b"x-persona", persona.encode()))
+    request.scope["headers"] = headers
+    path = request.url.path
+    if path.startswith("/api/") and path not in PUBLIC_API_PATHS and not ident.roles:
+        if not ident.signed_in:
+            return JSONResponse({"detail": "Not signed in"}, status_code=401)
+        return JSONResponse(
+            {"detail": "No Office of the CFO role for this user. Ask your admin to add "
+                       "you to one of the role groups."}, status_code=403)
+    return None
+
+
+app.include_router(me.router, prefix="/api")
 app.include_router(close.router, prefix="/api")
 app.include_router(genie.router, prefix="/api")
 app.include_router(insights.router, prefix="/api")
@@ -88,6 +126,7 @@ app.include_router(variance_dashboard.router, prefix="/api")
 app.include_router(bridge_analysis.router, prefix="/api")
 app.include_router(fpa_commentary.router, prefix="/api")
 app.include_router(deployment.router, prefix="/api")
+app.include_router(branding.router, prefix="/api")
 app.include_router(historical.router, prefix="/api")
 app.include_router(scenario.router, prefix="/api")
 app.include_router(treasury.router, prefix="/api")

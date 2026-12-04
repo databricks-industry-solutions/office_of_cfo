@@ -4,7 +4,7 @@
 resources:
   pipelines:
     close_pipeline:
-      name: "[${bundle.target}] Office of the CFO — Self-Healing Close"
+      name: "[${bundle.target}] ${var.app_name} — Self-Healing Close"
       catalog: ${var.catalog}
       schema: baseline_close
       serverless: true

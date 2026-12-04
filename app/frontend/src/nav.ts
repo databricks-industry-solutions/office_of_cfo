@@ -20,11 +20,10 @@ export type PageId =
   | "adhoc-analysis"
   | "payment-behavior"
   | "data-sources"
-  | "ai-roi-executive"
+  | "ai-roi-overview"
   | "ai-roi-spend"
-  | "ai-roi-roi"
-  | "ai-roi-org"
-  | "ai-roi-efficiency"
+  | "ai-roi-benefits"
+  | "ai-roi-claims"
   | "settings";
 
 export interface PageDef {
@@ -56,11 +55,10 @@ export const PAGES: PageDef[] = [
   { id: "adhoc-analysis", label: "Ad-hoc Analysis" },
   { id: "payment-behavior", label: "Payment Behaviour" },
   { id: "data-sources", label: "Lineage & Data Quality" },
-  { id: "ai-roi-executive", label: "Executive" },
-  { id: "ai-roi-spend", label: "Spend" },
-  { id: "ai-roi-roi", label: "ROI" },
-  { id: "ai-roi-org", label: "Org Explorer" },
-  { id: "ai-roi-efficiency", label: "Efficiency" },
+  { id: "ai-roi-overview", label: "Overview" },
+  { id: "ai-roi-spend", label: "AI spend" },
+  { id: "ai-roi-benefits", label: "Benefits" },
+  { id: "ai-roi-claims", label: "Claims sign-off" },
   { id: "settings", label: "Settings" },
 ];
 
@@ -86,13 +84,13 @@ export interface ModuleDef {
   badge?: string;
 }
 
-// Level 1 of the top menu. Month-End Close and FP&A are live today; Treasury and
-// Tax are forward-looking placeholders for the Office of the CFO suite.
+// Level 1 of the top menu. Month-End Close, FP&A, AI ROI and Treasury are live
+// today; Tax is a forward-looking placeholder for the Office of the CFO suite.
 export const MODULES: ModuleDef[] = [
   { id: "crr3", label: "Month-End Close", enabled: true },
   { id: "fpa", label: "FP&A", enabled: true },
   { id: "ai-roi", label: "AI ROI", enabled: true },
-  { id: "treasury", label: "Treasury", enabled: false },
+  { id: "treasury", label: "Treasury", enabled: true },
   { id: "tax", label: "Tax", enabled: false },
 ];
 
@@ -104,9 +102,9 @@ export interface NavGroup {
   pages: PageId[];
 }
 
-// Module → topic groups. The live modules (crr3, fpa) have topics; Treasury and
-// Tax are placeholders with no pages yet. `settings` is intentionally excluded —
-// it is surfaced as a gear icon, not a topic.
+// Module → topic groups. The live modules have topics; Tax is a placeholder with
+// no pages yet. `settings` is intentionally excluded — it is surfaced as a gear
+// icon, not a topic.
 export const MODULE_GROUPS: Record<string, NavGroup[]> = {
   crr3: [
     { id: "overview", label: "Overview", pages: ["dashboard"] },
@@ -120,15 +118,17 @@ export const MODULE_GROUPS: Record<string, NavGroup[]> = {
   fpa: [
     { id: "fpa-overview", label: "Overview", pages: ["executive"] },
     { id: "fpa-planning", label: "Performance & Trends", pages: ["comparative-statements", "historical-insights", "adhoc-analysis", "payment-behavior"] },
-    { id: "fpa-risk", label: "Planning & Risk", pages: ["scenario-planning", "cash-flow", "thirteen-week-cash", "market-insights", "exposure", "inventory-exposure", "stress-test"] },
+    { id: "fpa-risk", label: "Planning & Risk", pages: ["scenario-planning", "cash-flow", "market-insights", "exposure", "inventory-exposure", "stress-test"] },
     { id: "fpa-benchmarking", label: "Competitors benchmarking", pages: ["close-support-2"] },
   ],
   "ai-roi": [
-    { id: "ai-roi-executive", label: "Executive", pages: ["ai-roi-executive"] },
-    { id: "ai-roi-spend", label: "Spend", pages: ["ai-roi-spend"] },
-    { id: "ai-roi-roi", label: "ROI", pages: ["ai-roi-roi"] },
-    { id: "ai-roi-org", label: "Org Explorer", pages: ["ai-roi-org"] },
-    { id: "ai-roi-efficiency", label: "Efficiency", pages: ["ai-roi-efficiency"] },
+    { id: "ai-roi-overview", label: "Overview", pages: ["ai-roi-overview"] },
+    { id: "ai-roi-spend", label: "AI spend", pages: ["ai-roi-spend"] },
+    { id: "ai-roi-benefits", label: "Benefits", pages: ["ai-roi-benefits"] },
+    { id: "ai-roi-claims", label: "Claims", pages: ["ai-roi-claims"] },
+  ],
+  treasury: [
+    { id: "treasury-13w", label: "13-Week Cash", pages: ["thirteen-week-cash"] },
   ],
 };
 

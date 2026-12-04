@@ -6,17 +6,17 @@ import { useTheme } from "../lib/theme";
 import {
   MODULES, MODULE_GROUPS, PAGES, PageId, groupForPage, moduleForGroup,
 } from "../nav";
-import { Persona, CloseStatus, TaskSummary, OrgTree, PeriodInfo, Scope } from "../api";
+import { api, BrandCandidate, Persona, CloseStatus, TaskSummary, OrgTree, PeriodInfo, Scope } from "../api";
 import { cn } from "../lib/cn";
 import { LayoutMode } from "../lib/pageLayout";
 import { useIndustry } from "../lib/industry";
 import { ShellContainer } from "./AppShell";
-import { useCompany } from "../lib/deployment";
+import { useBranding, useCompany } from "../lib/deployment";
+import { useBrand } from "../lib/brand";
 import { nextCollapsedTopic } from "../lib/navCollapse";
 import { Select } from "./ui";
 import ScopeSwitcher from "./PersonaSwitcher";
 import NotificationsBell from "./NotificationsBell";
-import { OrgExplorerTopic, clearAiRoiScope } from "./aiRoi/ScopeFilterBar";
 
 const HOTKEY = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘/" : "Ctrl+/";
 
@@ -67,10 +67,15 @@ function PeriodSwitcher({
   );
 }
 
-// Brand block: the top-left mark and name. Shows the company the demo was
-// installed for (scripts/setup.py --company), or "Office of the CFO" when none is
-// configured. Not editable in the app: re-run setup to change it.
-function BrandLogo() {
+// Brand block: the top-left mark and name. With branding on (the deployment has a
+// BRANDFETCH_CLIENT_ID) it is a company picker with logos; otherwise it shows the
+// company the demo was installed for (scripts/setup.py --company), or "Office of the
+// CFO" when none is configured.
+export function BrandLogo() {
+  return useBranding() ? <BrandPicker /> : <CompanyMark />;
+}
+
+function CompanyMark() {
   const company = useCompany();
   return (
     <div className="flex items-center gap-3 px-1 py-1">
@@ -83,6 +88,141 @@ function BrandLogo() {
           {company || "Office of the CFO"}
         </div>
       </div>
+    </div>
+  );
+}
+
+// The picker: type a company name, pick from Brandfetch results, and its logo and
+// name replace the installed company (benchmarking then uses it too). Falls back to
+// the installed company, and its initial, when nothing is picked or the logo fails.
+function BrandPicker() {
+  const { brand, setBrand, clearBrand } = useBrand();
+  const company = useCompany();
+  const fallback = company || "Office of the CFO";
+  const [open, setOpen] = useState(false);
+  const [q, setQ] = useState("");
+  const [candidates, setCandidates] = useState<BrandCandidate[]>([]);
+  const [searching, setSearching] = useState(false);
+  const [logoBroken, setLogoBroken] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const debRef = useRef<number | null>(null);
+
+  // Reset the wordmark-fallback flag whenever the selected brand changes.
+  useEffect(() => { setLogoBroken(false); }, [brand?.logo, brand?.icon]);
+
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", onClick);
+    return () => document.removeEventListener("mousedown", onClick);
+  }, []);
+
+  useEffect(() => {
+    if (open) inputRef.current?.focus();
+  }, [open]);
+
+  // Debounced Brandfetch search on the typed company name.
+  useEffect(() => {
+    if (debRef.current) window.clearTimeout(debRef.current);
+    const term = q.trim();
+    if (term.length < 2) { setCandidates([]); setSearching(false); return; }
+    setSearching(true);
+    debRef.current = window.setTimeout(async () => {
+      try {
+        setCandidates(await api.brandSearch(term));
+      } catch {
+        setCandidates([]);
+      } finally {
+        setSearching(false);
+      }
+    }, 300);
+    return () => { if (debRef.current) window.clearTimeout(debRef.current); };
+  }, [q]);
+
+  const pick = (c: BrandCandidate) => {
+    setBrand(c);
+    setOpen(false);
+    setQ("");
+    setCandidates([]);
+  };
+
+  const name = brand ? brand.name : fallback;
+  return (
+    <div ref={ref} className="relative">
+      <button
+        onClick={() => setOpen((o) => !o)}
+        aria-label="Set customer logo"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        className="flex items-center gap-3 rounded-lg px-1 py-1 hover:bg-black/[0.04] transition"
+      >
+        {brand && brand.logo && !logoBroken ? (
+          // Prominent wordmark logo (the recognizable horizontal brand mark).
+          <img src={brand.logo} alt={brand.name} onError={() => setLogoBroken(true)}
+               className="h-11 w-auto max-w-[240px] object-contain bg-white rounded-xl p-1.5 ring-1 ring-line shadow-tile" />
+        ) : (
+          // Fallback: square icon (or gradient initial) + the company name.
+          <>
+            {brand && brand.icon ? (
+              <img src={brand.icon} alt={brand.name}
+                   className="w-12 h-12 rounded-xl object-contain bg-white p-1.5 ring-1 ring-line shadow-tile" />
+            ) : (
+              <div className="w-12 h-12 rounded-xl bg-accent grid place-items-center">
+                <span className="text-white font-bold text-lg">{brand || company ? name.slice(0, 1).toUpperCase() : "C"}</span>
+              </div>
+            )}
+            <div className="leading-tight min-w-0 text-left">
+              <div className="text-base font-semibold tracking-tight text-fg whitespace-nowrap truncate max-w-[220px]">
+                {name}
+              </div>
+            </div>
+          </>
+        )}
+      </button>
+
+      {open && (
+        <div role="dialog" aria-label="Customer branding"
+             className="absolute left-0 mt-1 z-50 w-[300px] bg-ink-800 rounded-xl shadow-depth ring-1 ring-line p-3">
+          <div className="text-[10px] uppercase tracking-wider text-fg-subtle mb-1.5">Customer logo</div>
+          <input
+            ref={inputRef}
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Type a company name…"
+            className="w-full border border-line rounded-md px-3 py-1.5 text-sm bg-ink-900/40"
+          />
+          <div className="mt-2 max-h-[260px] overflow-y-auto">
+            {searching && <div className="px-1 py-2 text-xs text-fg-subtle">Searching…</div>}
+            {!searching && q.trim().length >= 2 && candidates.length === 0 && (
+              <div className="px-1 py-2 text-xs text-fg-subtle">No matches.</div>
+            )}
+            {candidates.map((c) => (
+              <button
+                key={`${c.domain}:${c.name}`}
+                onClick={() => pick(c)}
+                className="w-full flex items-center gap-2.5 px-2 py-1.5 rounded-lg text-left hover:bg-black/[0.04] transition"
+              >
+                <img src={c.icon} alt=""
+                     className="w-6 h-6 rounded object-contain bg-white ring-1 ring-line shrink-0" />
+                <div className="min-w-0 leading-tight">
+                  <div className="text-sm text-fg truncate">{c.name}</div>
+                  {c.domain && <div className="text-[10px] text-fg-subtle truncate">{c.domain}</div>}
+                </div>
+              </button>
+            ))}
+          </div>
+          {brand && (
+            <button
+              onClick={() => { clearBrand(); setOpen(false); }}
+              className="mt-2 w-full text-center px-2 py-1.5 rounded-lg text-xs text-fg-muted ring-1 ring-line hover:bg-black/[0.04] transition"
+            >
+              Reset to “{fallback}”
+            </button>
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -369,23 +509,6 @@ export default function TopNav({
             const active = g.id === activeGroup?.id;
             const canCollapsePages = active && g.visible.length > 1;
             const pagesCollapsed = canCollapsePages && collapsedTopic === g.id;
-            if (g.id === "ai-roi-org") {
-              return (
-                <OrgExplorerTopic
-                  key={g.id}
-                  pageLabel={g.label}
-                  active={active}
-                  scope={scope}
-                  onSelect={() => {
-                    setCollapsedTopic((current) =>
-                      nextCollapsedTopic(current, g.id, active, g.visible.length)
-                    );
-                    if (!active) goToTopic(g.visible);
-                  }}
-                  onClear={() => clearAiRoiScope(onScope)}
-                />
-              );
-            }
             return (
               <button
                 key={g.id}

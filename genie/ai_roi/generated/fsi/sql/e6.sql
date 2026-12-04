@@ -1,12 +1,7 @@
-WITH roi AS (
-  SELECT `Business Unit` AS business_unit,
-         MEASURE(`Net Value`) AS net_value,
-         MEASURE(`Fully Loaded Cost`) AS fully_loaded_cost
-  FROM office_of_cfo.fsi_serving.mv_ai_roi
-  GROUP BY ALL
-)
-SELECT roi.business_unit,
-       ROUND(roi.net_value, 2) AS net_value_usd,
-       ROUND(roi.fully_loaded_cost, 2) AS fully_loaded_cost_usd
-FROM roi
-ORDER BY net_value ASC
+SELECT ROUND(MEASURE(`Realised Benefits`), 0) AS approved_benefits_usd,
+       ROUND(MEASURE(`Realised Benefits Floor`), 0) AS approved_metered_or_attested_usd,
+       ROUND(MEASURE(`Realised Benefits Pending`), 0) AS pending_review_usd,
+       ROUND(MEASURE(`Flagged Benefits`), 0) AS flagged_usd
+FROM office_of_cfo.fsi_serving.mv_ai_roi
+WHERE `Period` BETWEEN (SELECT concat(left((SELECT CASE WHEN right(value, 2) = '01' THEN concat(CAST(CAST(left(value, 4) AS INT) - 1 AS STRING), '-12') ELSE concat(left(value, 4), '-', lpad(CAST(CAST(right(value, 2) AS INT) - 1 AS STRING), 2, '0')) END FROM office_of_cfo.fsi_serving.ai_roi_settings WHERE key = 'open_period'), 4), '-01'))
+  AND (SELECT CASE WHEN right(value, 2) = '01' THEN concat(CAST(CAST(left(value, 4) AS INT) - 1 AS STRING), '-12') ELSE concat(left(value, 4), '-', lpad(CAST(CAST(right(value, 2) AS INT) - 1 AS STRING), 2, '0')) END FROM office_of_cfo.fsi_serving.ai_roi_settings WHERE key = 'open_period')
