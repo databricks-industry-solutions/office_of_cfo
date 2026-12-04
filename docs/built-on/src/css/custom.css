@@ -44,7 +44,8 @@
   --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.08);
 }
 
-[data-theme='dark'] {
+/* `html[...]` matches the specificity of Docusaurus's own dark-mode rules. */
+html[data-theme='dark'] {
   --ifm-color-primary: var(--db-lava-light);
   --ifm-color-primary-dark: var(--db-lava);
   --ifm-color-primary-darker: var(--db-lava-dark);
@@ -66,6 +67,15 @@
   --ifm-hr-border-color: #2a3f4a;
   --ifm-table-border-color: #2a3f4a;
   --docusaurus-highlighted-code-line-bg: rgba(255, 255, 255, 0.1);
+}
+
+/* The dark footer style sets its own background colour. */
+.footer--dark {
+  --ifm-footer-background-color: var(--db-navy);
+}
+
+html[data-theme='dark'] .footer--dark {
+  --ifm-footer-background-color: #0b151a;
 }
 
 .navbar {
