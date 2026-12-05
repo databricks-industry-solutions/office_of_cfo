@@ -60,8 +60,9 @@ export default function Home() {
           <p className={styles.eyebrow}>Databricks industry solution</p>
           <h1 className={styles.title}>Office of the CFO</h1>
           <p className={styles.lead}>
-            A month-end close and FP&amp;A app for finance teams, built on Databricks. It runs as one Databricks
-            App, comes with sample data for five industries, and installs into your own workspace with one command.
+            An app for finance teams, built on Databricks. It puts the CFO&apos;s numbers on one governed platform,
+            where every figure traces back to its source. It runs as one Databricks App, comes with sample data for
+            five industries, and installs into your own workspace with one command.
           </p>
           <div className={styles.buttons}>
             <Link className="button button--primary button--lg" to="/docs/get-started/quick-start">
