@@ -52,8 +52,8 @@ export default function Home() {
   const screenshot = useBaseUrl('/img/screenshots/close-dashboard.png');
   return (
     <Layout
-      title="Month-end close and FP&A on Databricks"
-      description="A month-end close and FP&A app for finance teams, built on Databricks."
+      title="Finance on Databricks"
+      description="An app for finance teams, built on Databricks, that puts the CFO's numbers on one governed platform."
     >
       <header className={styles.hero}>
         <div className="container">
