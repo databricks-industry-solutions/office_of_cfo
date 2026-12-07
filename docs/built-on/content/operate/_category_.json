@@ -1,0 +1,9 @@
+{
+  "label": "Configure and operate",
+  "position": 3,
+  "link": {
+    "type": "generated-index",
+    "slug": "/operate",
+    "description": "Change the install's settings, remove it, and fix common problems."
+  }
+}

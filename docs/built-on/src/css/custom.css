@@ -1,0 +1,112 @@
+/*
+ * Databricks theme for the Office of the CFO docs.
+ * Colour tokens match the Databricks Partner Well-Architected Framework site.
+ * Surfaces are flat: borders instead of shadows, no gradients.
+ */
+
+:root {
+  --db-lava: #ff3621;
+  --db-lava-dark: #eb1600;
+  --db-lava-light: #ff5542;
+  --db-navy: #0b2026;
+  --db-navy-light: #1b3139;
+  --db-oat: #eeede9;
+  --db-oat-light: #f9f7f4;
+  --db-border: #dce0e2;
+
+  --ifm-color-primary: var(--db-lava);
+  --ifm-color-primary-dark: #f02a14;
+  --ifm-color-primary-darker: var(--db-lava-dark);
+  --ifm-color-primary-darkest: #c41300;
+  --ifm-color-primary-light: var(--db-lava-light);
+  --ifm-color-primary-lighter: #ff6b5b;
+  --ifm-color-primary-lightest: #ff9488;
+
+  --ifm-font-family-base: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --ifm-heading-font-family: var(--ifm-font-family-base);
+  --ifm-font-color-base: var(--db-navy);
+  --ifm-heading-color: var(--db-navy);
+  --ifm-link-color: #1565c0;
+  --ifm-link-hover-color: #0d47a1;
+
+  --ifm-background-color: var(--db-oat-light);
+  --ifm-background-surface-color: #ffffff;
+  --ifm-navbar-background-color: #ffffff;
+  --ifm-footer-background-color: var(--db-navy);
+  --ifm-toc-border-color: var(--db-border);
+  --ifm-hr-border-color: var(--db-border);
+  --ifm-table-border-color: var(--db-border);
+
+  --ifm-global-shadow-lw: none;
+  --ifm-global-shadow-md: none;
+  --ifm-global-shadow-tl: none;
+  --ifm-code-font-size: 92%;
+  --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.08);
+}
+
+/* `html[...]` matches the specificity of Docusaurus's own dark-mode rules. */
+html[data-theme='dark'] {
+  --ifm-color-primary: var(--db-lava-light);
+  --ifm-color-primary-dark: var(--db-lava);
+  --ifm-color-primary-darker: var(--db-lava-dark);
+  --ifm-color-primary-darkest: #c41300;
+  --ifm-color-primary-light: #ff6b5b;
+  --ifm-color-primary-lighter: #ff8070;
+  --ifm-color-primary-lightest: #ff9488;
+
+  --ifm-font-color-base: #f5f7f8;
+  --ifm-heading-color: #f5f7f8;
+  --ifm-link-color: #7dd3fc;
+  --ifm-link-hover-color: #bae6fd;
+
+  --ifm-background-color: #111b20;
+  --ifm-background-surface-color: #182a32;
+  --ifm-navbar-background-color: #111b20;
+  --ifm-footer-background-color: #0b151a;
+  --ifm-toc-border-color: #2a3f4a;
+  --ifm-hr-border-color: #2a3f4a;
+  --ifm-table-border-color: #2a3f4a;
+  --docusaurus-highlighted-code-line-bg: rgba(255, 255, 255, 0.1);
+}
+
+/* The dark footer style sets its own background colour. */
+.footer--dark {
+  --ifm-footer-background-color: var(--db-navy);
+}
+
+html[data-theme='dark'] .footer--dark {
+  --ifm-footer-background-color: #0b151a;
+}
+
+.navbar {
+  border-bottom: 1px solid var(--ifm-toc-border-color);
+}
+
+.navbar__logo {
+  height: 1.4rem;
+  margin-right: 0.75rem;
+}
+
+.navbar__title {
+  font-weight: 600;
+}
+
+/* Generated index cards and pagination: bordered, flat. */
+.card,
+.pagination-nav__link {
+  border: 1px solid var(--ifm-toc-border-color);
+  border-radius: 8px;
+}
+
+.card:hover {
+  border-color: var(--ifm-color-primary);
+}
+
+.menu__link--active:not(.menu__link--sublist) {
+  font-weight: 600;
+}
+
+.markdown img {
+  border: 1px solid var(--ifm-toc-border-color);
+  border-radius: 6px;
+}

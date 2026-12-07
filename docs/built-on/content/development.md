@@ -1,8 +1,13 @@
-# Developing the Office of the CFO
+---
+title: Development
+description: The repo layout, running the app locally, the test suites, and the rules for changing the app.
+sidebar_position: 6
+---
 
-For what the demo does and how to install it, see the [README](../README.md). The
-rules for changing the app — one codebase for every industry, differences only
-through the overlay or the industry's data — are in [AGENTS.md](../AGENTS.md).
+For what the demo does and how to install it, see the [Introduction](./index.md) and
+the [Quick start](./get-started/quick-start.md). The rules for changing the app — one
+codebase for every industry, differences only through the overlay or the industry's
+data — are in [AGENTS.md](https://github.com/databricks-industry-solutions/office_of_cfo/blob/main/AGENTS.md).
 
 ## Repo layout
 
@@ -24,7 +29,7 @@ through the overlay or the industry's data — are in [AGENTS.md](../AGENTS.md).
 ├── genie/                      # self-service Genie space template + curation, AI ROI spaces
 ├── aibi/                       # AI ROI AI/BI dashboards
 ├── samples/                    # spreadsheets for the Ad-hoc analysis page
-├── docs/                       # ARCHITECTURE.md + diagram, this file
+├── docs/built-on/              # this docs site (Docusaurus)
 └── app/
     ├── app.yaml                # workspace-neutral app settings (the bundle adds the rest)
     ├── server/                 # FastAPI: close, tasks, statements, scenario, …
@@ -87,8 +92,36 @@ cd app/frontend && npm test
 The competitor-search tests call SEC EDGAR live and are skipped unless
 `CFO_CONTACT_EMAIL` is set (SEC refuses requests without a contact address).
 
+To measure page latency against a running app, use the read-only harness in
+`app/frontend/perf/`; see its
+[README](https://github.com/databricks-industry-solutions/office_of_cfo/blob/main/app/frontend/perf/README.md).
+
 ## Definition of done
 
 - A **UI change is done only when it looks right in all five industries.**
 - `cd app/frontend && npm run build` passes (tsc + vite).
 - The test suites above pass.
+
+## Rules for changing the app
+
+The rules are in [AGENTS.md](https://github.com/databricks-industry-solutions/office_of_cfo/blob/main/AGENTS.md),
+which Genie Code and other coding agents read too. In short:
+
+- One set of pages and components serves every industry. Per-industry differences
+  go through the declarative `Overlay` in `app/frontend/src/lib/industries.ts`
+  (labels, hidden pages, copy, feature flags) or through the industry's own data,
+  never through `if (industry === ...)` branches.
+- The active industry travels on every request in the `X-Industry` header.
+- The UI is a hash-routed single-page app (`#/<page>`). The navigation is defined
+  in `app/frontend/src/nav.ts`, and the hidden pages are listed in
+  `GLOBALLY_HIDDEN_PAGES`.
+- Everything lives in one catalog: the `baseline_*` schemas (one synthetic company,
+  used to seed the industries and as the fallback when `CFO_MULTI_INDUSTRY=0`) and
+  each industry's `{industry}_*` schemas.
+- Catalogs, warehouses, Genie spaces, hosts and service principals come from the
+  bundle, not from the code. See AGENTS.md → Deploying.
+
+Contributions go through pull requests with a second-party review; the terms are in
+[CONTRIBUTING.md](https://github.com/databricks-industry-solutions/office_of_cfo/blob/main/CONTRIBUTING.md).
+For how each part of the solution fits together, see the
+[components](./architecture/components/the-app.md).

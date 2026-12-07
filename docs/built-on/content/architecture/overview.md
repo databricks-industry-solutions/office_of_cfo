@@ -1,6 +1,14 @@
-# Solution Architecture — The Self-Healing Close
+---
+title: Architecture overview
+description: How data flows from subledgers and close-folder spreadsheets through Unity Catalog into the trial balance, the app and Genie.
+sidebar_position: 1
+---
 
-One governed copy of data flows through a self-healing supply chain into a real-time trial balance, a reconciliation app, and natural-language query — all governed and audited by Unity Catalog.
+**The self-healing close.** One governed copy of data flows through a self-healing supply chain into a real-time trial balance, a reconciliation app, and natural-language query — all governed and audited by Unity Catalog.
+
+![Solution architecture: sources, the Databricks platform governed by Unity Catalog, the Databricks App and its users](/img/architecture_diagram.png)
+
+The diagram's source is `docs/built-on/diagrams/architecture_diagram.mmd`.
 
 ## Data flow
 

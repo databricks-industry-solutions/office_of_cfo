@@ -1,0 +1,9 @@
+{
+  "label": "Partner deployment",
+  "position": 7,
+  "link": {
+    "type": "generated-index",
+    "slug": "/partner-deployment",
+    "description": "For a partner who runs the Office of the CFO for many clients. These pages follow the Built-On section of the Partner Well-Architected Framework."
+  }
+}
