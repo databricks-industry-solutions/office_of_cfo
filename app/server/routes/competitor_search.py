@@ -11,6 +11,7 @@ and generates a one-line AI positioning note via ai_query. The frontend polls
 import contextvars
 import hashlib
 import logging
+import os
 import re
 import threading
 import time
@@ -605,9 +606,12 @@ def _cached_peers(company: str) -> list[str]:
 
 
 @router.get("/competitor-search/peer-suggestions")
-def peer_suggestions():
-    """Peers of the company the demo was installed for (see routes/company.py)."""
-    return _suggest_peers(COMPANY_NAME)
+def peer_suggestions(company: str = ""):
+    """Peers of the company the demo is about: the one picked in the top-bar brand
+    picker when branding is on (BRANDFETCH_CLIENT_ID is set), else the one the demo
+    was installed for (see routes/deployment.py)."""
+    picked = company.strip() if os.environ.get("BRANDFETCH_CLIENT_ID", "").strip() else ""
+    return _suggest_peers(picked or COMPANY_NAME)
 
 
 def _suggest_peers(company: str) -> dict:

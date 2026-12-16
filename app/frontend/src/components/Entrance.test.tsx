@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import type { Persona } from "../api";
+import type { Persona, Session } from "../api";
 import Entrance from "./Entrance";
 
 const personas = [
@@ -88,5 +88,52 @@ describe("Entrance", () => {
     expect(html).toContain("Unable to load roles");
     expect(html).toContain("Try again");
     expect(html).not.toContain("Loading roles");
+  });
+});
+
+const ssoSession = (roles: string[]): Session => ({
+  mode: "sso",
+  data_identity: "user",
+  signed_in: true,
+  email: "ana.lopez@example.com",
+  name: "Ana Lopez",
+  roles,
+  role_source: roles.length ? "groups" : "none",
+  role_groups: { cfo: ["ocfo-cfo"], controller: ["ocfo-controller"], accountant: ["ocfo-accountant"] },
+});
+
+describe("Entrance with SSO", () => {
+  it("shows who is signed in and only their roles, no password form", () => {
+    const html = renderToStaticMarkup(
+      <Entrance personas={[personas[1]]} savedId={null} session={ssoSession(["controller"])} onEnter={() => {}} />,
+    );
+
+    expect(html).toContain("Welcome, Ana");
+    expect(html).toContain("ana.lopez@example.com");
+    expect(html).toContain('data-testid="entrance-signed-in"');
+    expect(html).toContain("Your role");
+    expect(html).toContain("Controller");
+    expect(html).not.toContain(">Accountant<");
+    expect(html).not.toContain('type="password"');
+    expect(html).not.toContain("Continue with Microsoft");
+  });
+
+  it("tells a user without a role which groups grant one", () => {
+    const html = renderToStaticMarkup(
+      <Entrance personas={[]} savedId={null} session={ssoSession([])} onEnter={() => {}} />,
+    );
+
+    expect(html).toContain("No Office of the CFO role yet");
+    expect(html).toContain("ocfo-controller");
+    expect(html).not.toContain("Loading roles");
+  });
+
+  it("shows a neutral loading card while the sign-in is resolved", () => {
+    const html = renderToStaticMarkup(
+      <Entrance personas={[]} savedId={null} sessionLoading onEnter={() => {}} />,
+    );
+
+    expect(html).toContain("Signing in");
+    expect(html).not.toContain('type="password"');
   });
 });

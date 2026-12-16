@@ -18,6 +18,29 @@ env:
   # Lakebase database (see server/lakebase.py).
   - name: CFO_MULTI_INDUSTRY
     value: "1"
+  # ---- Sign-in and roles (server/auth.py) ----
+  # sso: users sign in through the workspace SSO (Entra or other) and the role comes
+  # from the mapping below; the browser cannot pick it. demo: the "enter as a role"
+  # picker, nothing enforced (one presenter showing every role).
+  - name: CFO_AUTH_MODE
+    value: "sso"
+  # Who governed reads run as. user: on behalf of the viewer, so their Unity Catalog
+  # grants apply and query history shows their name (needs the app's user
+  # authorization scope "sql"). app: the app service principal for everyone.
+  # Writes and Lakebase always run as the app; the audit trail records the user.
+  - name: CFO_DATA_IDENTITY
+    value: "user"
+  # Role to workspace groups (synced from Entra), JSON. First match wins in the
+  # order cfo, controller, accountant; a user in several groups can switch roles.
+  # Change the names per deployment (OCFO main, a partner fork), not in code.
+  - name: CFO_ROLE_GROUPS
+    value: '{"cfo": ["ocfo-cfo"], "controller": ["ocfo-controller"], "accountant": ["ocfo-accountant"]}'
+  # Then individual emails, JSON, same shape (for users not in a group yet).
+  - name: CFO_ROLE_USERS
+    value: '{}'
+  # Then the role for any other signed-in user. Empty: no access.
+  - name: CFO_DEFAULT_ROLE
+    value: ""
   - name: CLOSE_PERIOD
     value: "2026-06"
   # Frozen "today" for Month-End Close (days-to-target, burn-down, overdue).

@@ -6,6 +6,8 @@ import {
   resolveCtaPage,
   PageId,
   MODULE_GROUPS,
+  MODULES,
+  moduleForPage,
   isHiddenFromNav,
 } from "../nav";
 import { getOverlay } from "./industries";
@@ -14,7 +16,7 @@ const CFO: PageId[] = [
   "executive", "dashboard", "trial-balance", "financial-statements",
   "comparative-statements", "approvals", "market-insights", "scenario-planning", "historical-insights",
   "adhoc-analysis", "payment-behavior", "close-support-2", "data-sources",
-  "ai-roi-executive", "ai-roi-spend", "ai-roi-roi", "ai-roi-org", "ai-roi-efficiency",
+  "ai-roi-overview", "ai-roi-spend", "ai-roi-benefits",
   "settings",
 ];
 
@@ -23,7 +25,6 @@ const CONTROLLER: PageId[] = [
   "reconciliation", "financial-statements", "comparative-statements",
   "approvals", "stress-test", "market-insights", "scenario-planning", "exposure", "inventory-exposure",
   "historical-insights", "adhoc-analysis", "payment-behavior", "data-sources",
-  "ai-roi-executive", "ai-roi-spend", "ai-roi-roi", "ai-roi-org", "ai-roi-efficiency",
   "settings",
 ];
 
@@ -204,5 +205,14 @@ describe("FP&A nav grouping after hide + regroup", () => {
       "market-insights",
       "exposure",
     ]);
+  });
+});
+
+describe("Treasury module", () => {
+  it("is live and holds 13-Week Cash as its only topic", () => {
+    expect(MODULES.find((m) => m.id === "treasury")?.enabled).toBe(true);
+    expect(MODULE_GROUPS.treasury.map((g) => g.pages)).toEqual([["thirteen-week-cash"]]);
+    expect(moduleForPage("thirteen-week-cash")).toBe("treasury");
+    expect(MODULE_GROUPS.fpa.some((g) => g.pages.includes("thirteen-week-cash"))).toBe(false);
   });
 });

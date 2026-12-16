@@ -1,12 +1,7 @@
-WITH roi AS (
-  SELECT `Market` AS market,
-         MEASURE(`Revenue per Mtok`) AS revenue_per_mtok,
-         MEASURE(`Fully Loaded Cost per Mtok`) AS fully_loaded_cost_per_mtok
-  FROM office_of_cfo.fsi_serving.mv_ai_roi
-  GROUP BY ALL
-)
-SELECT roi.market,
-       ROUND(roi.revenue_per_mtok, 2) AS revenue_per_mtok_usd,
-       ROUND(roi.fully_loaded_cost_per_mtok, 2) AS fully_loaded_cost_per_mtok_usd
-FROM roi
-ORDER BY revenue_per_mtok DESC
+SELECT b.benefit_id, b.period, p.project_name AS project, b.business_unit_id, b.benefit_type,
+       b.evidence_level, ROUND(b.benefit_amount, 0) AS benefit_usd, b.affected_account,
+       ROUND(b.baseline_amount, 0) AS baseline_usd, b.flag_reason, b.validation_status
+FROM office_of_cfo.fsi_serving.ai_roi_benefits b
+LEFT JOIN office_of_cfo.fsi_serving.ai_roi_project p ON p.project_code = b.project_code
+WHERE b.scenario = 'realised' AND b.flagged
+ORDER BY b.benefit_amount DESC

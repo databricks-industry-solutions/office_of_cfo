@@ -33,6 +33,8 @@ Every step is idempotent. If one fails, fix the cause and resume from it with
   industries  clone + relabel the baseline into the five industries (+ AI ROI)
   grants      give the app's service principal access to the solution's schemas
   genie       create and curate the Genie spaces (self-service + AI ROI)
+  cash_genie  write the cash forecast tables and create the Cash Flow Forecasting
+              Genie spaces (Ask Genie on the Cash Flow and 13-Week Cash pages)
   dashboards  publish the AI ROI dashboard for each industry
   app         hand the Genie/dashboard ids to the app, redeploy and start it
 
@@ -48,18 +50,23 @@ import os
 import shlex
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "data_generation"))
 
 STEPS = ("catalog", "deploy", "data", "pipeline", "baseline", "industries",
-         "grants", "genie", "dashboards", "app")
+         "grants", "genie", "cash_genie", "dashboards", "app")
 from _common import INDUSTRIES  # noqa: E402  (config/demo.yaml)
 APP_KEY = "office_of_cfo"          # resource key in resources/app.app.yml
 WAREHOUSE_KEY = "cfo_warehouse"    # resource key in resources/warehouse.sql_warehouse.yml
 LAYERS = ("raw", "close", "serving", "ops")
 NOT_INSTALLED = "not-installed"    # app env value for an industry left out by --industries
+ROLES = ("cfo", "controller", "accountant")  # the persona ids (app/server/personas.py)
+JSON_VARS = ("role_groups", "role_users")  # JSON values contain commas, so they go in the environment
+SQL_POLL_SECONDS = 2               # pause between polls of a statement that is still running
+SQL_TIMEOUT_SECONDS = 15 * 60      # give up on a statement that has not finished by then
 
 
 class Setup:
@@ -69,9 +76,11 @@ class Setup:
         self.user_vars = args.var or []
         self.state_dir = REPO / ".databricks" / "bundle" / self.target
         self.assets_file = self.state_dir / "ai_roi_assets.json"
+        self.cash_assets_file = self.state_dir / "cash_genie_assets.json"
         self.overrides_file = self.state_dir / "variable-overrides.json"
         self._summary: dict | None = None
         self._w = None
+        self._json_vars: dict[str, str] | None = None
         self.company = ""
         self.industries: tuple[str, ...] = INDUSTRIES
 
@@ -125,7 +134,7 @@ class Setup:
         if self.profile:
             argv += ["--profile", self.profile]
         for v in self.user_vars:
-            if not v.startswith(("company_name=", "industries=")):
+            if not v.startswith(("company_name=", "industries=", *(f"{n}=" for n in JSON_VARS))):
                 argv += ["--var", v]
         for k, v in (extra_vars or {}).items():
             argv += ["--var", f"{k}={v}"]
@@ -133,7 +142,8 @@ class Setup:
         # Inc."), so these two go through BUNDLE_VAR_<name> instead. Teardown can run
         # without a known company; the variable just needs a value.
         bundle_env = {"BUNDLE_VAR_company_name": self.company or "unset",
-                      "BUNDLE_VAR_industries": ",".join(self.industries)}
+                      "BUNDLE_VAR_industries": ",".join(self.industries),
+                      **{f"BUNDLE_VAR_{k}": v for k, v in self.json_vars().items()}}
         shown = " ".join(f"{k}={shlex.quote(v)}" for k, v in bundle_env.items())
         print(f"$ {shown} " + " ".join(argv), file=sys.stderr, flush=True)
         res = subprocess.run(argv, cwd=REPO, env=os.environ | bundle_env, text=True, check=False,
@@ -141,6 +151,24 @@ class Setup:
         if res.returncode != 0:
             raise SystemExit(f"`databricks bundle {cmd[0]}` failed (exit {res.returncode}).")
         return res.stdout or ""
+
+    def json_vars(self) -> dict[str, str]:
+        """The JSON bundle variables (role_groups, role_users) given with --var. Unless
+        role_users is given, the installing user holds all three roles, so the signed-in
+        app (sso) opens for them and for the smoke tests that run as them."""
+        if self._json_vars is not None:
+            return self._json_vars
+        given = dict(v.split("=", 1) for v in self.user_vars if v.split("=", 1)[0] in JSON_VARS and "=" in v)
+        if "role_users" not in given:
+            try:
+                me = self.w.current_user.me().user_name
+            except Exception as e:  # not fatal: add users with --var role_users=... or CFO_ROLE_USERS
+                print(f"Could not look up the installing user ({e}); role_users stays empty.", file=sys.stderr)
+                me = None
+            if me:
+                given["role_users"] = json.dumps({role: [me] for role in ROLES})
+        self._json_vars = given
+        return given
 
     def summary(self) -> dict:
         if self._summary is None:
@@ -223,7 +251,11 @@ class Setup:
         from databricks.sdk.service.sql import StatementState
         resp = self.w.statement_execution.execute_statement(
             statement=statement, warehouse_id=warehouse_id or self.warehouse_id(), wait_timeout="50s")
+        deadline = time.monotonic() + SQL_TIMEOUT_SECONDS
         while resp.status.state in (StatementState.PENDING, StatementState.RUNNING):
+            if time.monotonic() > deadline:
+                raise RuntimeError(f"Statement still running after {SQL_TIMEOUT_SECONDS // 60} min\n  -- {statement[:160]}")
+            time.sleep(SQL_POLL_SECONDS)  # keep polling gentle; the API throttles bursts
             resp = self.w.statement_execution.get_statement(resp.statement_id)
         if resp.status.state != StatementState.SUCCEEDED:
             msg = resp.status.error.message if resp.status.error else resp.status.state
@@ -233,6 +265,11 @@ class Setup:
     def assets(self) -> dict:
         if self.assets_file.exists():
             return json.loads(self.assets_file.read_text())
+        return {"industries": {}}
+
+    def cash_assets(self) -> dict:
+        if self.cash_assets_file.exists():
+            return json.loads(self.cash_assets_file.read_text())
         return {"industries": {}}
 
     def save_assets(self, data: dict) -> None:
@@ -316,6 +353,17 @@ class Setup:
         self.script("governance/build_governance.py")
 
     def step_industries(self) -> None:
+        # A new install has no AI ROI v1 to protect, so it starts released: the seed then
+        # builds mv_ai_roi itself (the AI ROI Genie spaces and dashboards read it) rather
+        # than the pre-release copy that waits for data_generation/ai_roi/cutover.py.
+        from _common import industry_schemas
+        from ai_roi.v1 import RELEASE_MARKER, V1_MARKER
+        for ind in self.industries:
+            serving = industry_schemas(ind, self.catalog)["serving"]
+            self.sql(f"CREATE SCHEMA IF NOT EXISTS {serving}")
+            if not self.sql(f"SHOW TABLES IN {serving} LIKE '{V1_MARKER}'"):
+                self.sql(f"CREATE TABLE IF NOT EXISTS {serving}.{RELEASE_MARKER} AS "
+                         f"SELECT current_timestamp() AS released_at, 'scripts/setup.py' AS git_sha")
         env = self.env() | {"CFO_APP_SP_IDS": self.app_sp()}
         self.script("data_generation/seed_industries.py", *self.industries, env=env)
 
@@ -380,6 +428,19 @@ class Setup:
                 self.set_permissions("genie", record["genie_space_id"],
                                      [{"group_name": "users", "permission_level": "CAN_RUN"}])
 
+    def step_cash_genie(self) -> None:
+        """The Cash Flow Forecasting Genie spaces, which Ask Genie uses on the Cash Flow and
+        13-Week Cash pages: tables from the app's own forecast engines, then one space per industry."""
+        env = self.env() | {"MULTI_CATALOG": self.catalog, "CFO_APP_SP_IDS": self.app_sp(),
+                            "CFO_CASH_ASSETS_FILE": str(self.cash_assets_file)}
+        self.script("genie/cash_flow/refresh_tables.py", *self.industries, env=env)
+        self.script("genie/cash_flow/build.py", "--catalog", self.catalog, *self.industries, env=env)
+        self.script("genie/cash_flow/deploy.py", *self.industries, env=env)
+        for ind, record in self.cash_assets()["industries"].items():
+            if ind in self.industries and record.get("genie_space_id"):
+                self.set_permissions("genie", record["genie_space_id"],
+                                     [{"group_name": "users", "permission_level": "CAN_RUN"}])
+
     def step_dashboards(self) -> None:
         self.script("aibi/ai_roi/build.py", "--catalog", self.catalog, *self.industries)
         self.script("aibi/ai_roi/deploy.py", *self.industries)
@@ -394,12 +455,16 @@ class Setup:
         values, and the app never reads them because it only serves installed ones."""
         out: dict[str, str] = {}
         records = self.assets()["industries"]
+        cash = self.cash_assets()["industries"]
         for ind in INDUSTRIES:
-            record = records.get(ind, {}) if ind in self.industries else None
+            installed = ind in self.industries
+            record = records.get(ind, {}) if installed else None
             for var, key in (("genie_space", "self_service_space_id"),
                              ("ai_roi_genie_url", "genie_url"),
                              ("ai_roi_dashboard_url", "dashboard_url")):
                 out[f"{var}_{ind}"] = NOT_INSTALLED if record is None else record.get(key, "")
+            out[f"genie_cash_space_{ind}"] = (cash.get(ind, {}).get("genie_space_id", "")
+                                              if installed else NOT_INSTALLED)
         return out
 
     def step_app(self) -> None:
@@ -408,8 +473,8 @@ class Setup:
         # does not name it, so check first and say which step fills it.
         missing = sorted(k for k, v in values.items() if not v)
         if missing:
-            raise SystemExit(f"No value yet for {', '.join(missing)}. Run the genie and dashboards "
-                             "steps first (--from genie).")
+            raise SystemExit(f"No value yet for {', '.join(missing)}. Run the genie, cash_genie and "
+                             "dashboards steps first (--from genie).")
         # Persist for later plain `databricks bundle deploy` runs, and pass them
         # explicitly on this one.
         self.save_overrides(values)
@@ -434,7 +499,7 @@ class Setup:
         if self.profile:
             env["DATABRICKS_CONFIG_PROFILE"] = self.profile
         names = {"genie_space": "GENIE_SPACE_ID", "ai_roi_genie_url": "AI_ROI_GENIE_URL",
-                 "ai_roi_dashboard_url": "AI_ROI_DASHBOARD_URL"}
+                 "ai_roi_dashboard_url": "AI_ROI_DASHBOARD_URL", "genie_cash_space": "GENIE_CASH_SPACE_ID"}
         for ind in INDUSTRIES:
             # Database names match resources/lakebase.postgres.yml (a test keeps them in sync).
             env[f"PGDATABASE_{ind.upper()}"] = f"close_{ind}"
@@ -465,11 +530,20 @@ class Setup:
                     self.w.lakeview.trash(record["dashboard_id"])
                 except NotFound:
                     pass
+        for record in self.cash_assets()["industries"].values():
+            if record.get("genie_space_id"):
+                try:
+                    self.w.api_client.do("DELETE", f"/api/2.0/genie/spaces/{record['genie_space_id']}")
+                except NotFound:
+                    pass
         # Every industry, not just the installed ones: an earlier run may have used more.
-        for schema in self.demo_schemas(INDUSTRIES) + [f"{catalog}.app_ops"]:
-            self.sql(f"DROP SCHEMA IF EXISTS {schema} CASCADE")
+        # Without the bundle's warehouse no step past deploy ran: no schemas to drop, but
+        # a partial deploy may have left resources for the destroy.
+        if self.summary()["resources"]["sql_warehouses"][WAREHOUSE_KEY].get("id"):
+            for schema in self.demo_schemas(INDUSTRIES) + [f"{catalog}.app_ops"]:
+                self.sql(f"DROP SCHEMA IF EXISTS {schema} CASCADE")
         self.bundle("destroy", "--auto-approve")
-        for f in (self.assets_file, self.overrides_file):
+        for f in (self.assets_file, self.cash_assets_file, self.overrides_file):
             f.unlink(missing_ok=True)
         print("Teardown complete.")
 

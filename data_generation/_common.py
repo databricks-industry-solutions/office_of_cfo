@@ -90,6 +90,22 @@ def workspace_client():
     return WorkspaceClient(profile=PROFILE) if PROFILE else WorkspaceClient()
 
 
+def assets_file(env_var: str, name: str) -> Path:
+    """Where a deploy script records the ids it creates: ``env_var`` when set
+    (scripts/setup.py points it at the bundle target's state), else the team's copy
+    in internal/ (in the team repo), else config/."""
+    if os.environ.get(env_var):
+        return Path(os.environ[env_var])
+    team = REPO_ROOT / "internal" / name
+    return team if team.parent.is_dir() else REPO_ROOT / "config" / name
+
+
+def app_sp_ids() -> tuple[str, ...]:
+    """The app service principals to grant, from CFO_APP_SP_IDS (comma-separated;
+    scripts/setup.py sets it to the installed app's)."""
+    return tuple(p.strip() for p in os.environ.get("CFO_APP_SP_IDS", "").split(",") if p.strip())
+
+
 OUTPUT_DIR = REPO_ROOT / "data_generation" / "output"
 LANDING_OUT = OUTPUT_DIR / "landing"
 CLOSE_FOLDER_OUT = OUTPUT_DIR / "close_folder"

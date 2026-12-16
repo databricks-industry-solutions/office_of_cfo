@@ -1,326 +1,169 @@
-"""AI ROI three-act API over the active industry's governed serving schema."""
+"""AI ROI API (the CFO lens) over the active industry's serving schema; payloads from ``ai_roi.service``."""
 # ruff: noqa: B008
 from __future__ import annotations
 
-from datetime import date
-from typing import Literal
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response
+from pydantic import BaseModel, Field
 
-from fastapi import APIRouter, HTTPException, Query
-
-from .. import ai_roi_queries as reads
+from ..ai_roi import claims
+from ..ai_roi import service as v2
+from ..ai_roi.errors import SelectionError, Unavailable
+from ..personas import persona_label
 
 router = APIRouter(prefix="/ai-roi", tags=["AI ROI"])
 
-Dimension = Literal[
-    "business_unit", "use_case", "market", "model", "environment", "org_unit", "consumer"
-]
-Confidence = Literal["all", "proven"]
-Metric = Literal[
-    "run_cost", "ai_run_cost", "fully_loaded_cost", "realised_value",
-    "realised_value_all", "realised_value_proven", "profitability_index",
-]
-Grain = Literal["month", "quarter", "year", "day"]
-_ID_PATTERN = r"^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
 
-
-def _kwargs(
-    from_date: date | None = None,
-    to_date: date | None = None,
-    period: str | None = None,
-    business_unit: str | None = None,
-    use_case: str | None = None,
-    market: str | None = None,
-    scope_type: str | None = None,
-    scope_id: str | None = None,
+def _selection_params(
+    scope_type: str | None = Query(default=None),
+    scope_id: str | None = Query(default=None, max_length=128),
+    project: str | None = Query(default=None, max_length=64),
+    period: str | None = Query(default=None, max_length=7),
+    window: str | None = Query(default=None, max_length=8),
+    compare: str | None = Query(default=None, max_length=16),
+    start: str | None = Query(default=None, max_length=7),
 ) -> dict:
-    return {
-        "from_date": from_date, "to_date": to_date, "period": period,
-        "business_unit": business_unit, "use_case": use_case, "market": market,
-        "scope_type": scope_type, "scope_id": scope_id,
-    }
+    return {"scope_type": scope_type, "scope_id": scope_id, "project": project, "period": period,
+            "window": window, "compare": compare, "start": start}
 
 
-@router.get("/executive")
-def executive(
-    from_date: date | None = Query(default=None),
-    to_date: date | None = Query(default=None),
-    period: str | None = Query(default=None),
-    scope_type: str | None = Query(default=None),
-    scope_id: str | None = Query(default=None, pattern=_ID_PATTERN),
-):
-    return reads.executive(**_kwargs(from_date, to_date, period, scope_type=scope_type, scope_id=scope_id))
+def _serve(fn, *args, **kwargs):
+    try:
+        return fn(*args, **kwargs)
+    except SelectionError as e:
+        raise HTTPException(status_code=400, detail=str(e)) from e
+    except Unavailable as e:
+        if e.code == "org":                 # transient: the org can't be read right now
+            raise HTTPException(status_code=503, detail=str(e)) from e
+        return {"available": False, "reason": str(e), "code": e.code}
 
 
-@router.get("/spend")
-def spend(
-    dimension: Dimension = Query(default="business_unit"),
-    from_date: date | None = Query(default=None),
-    to_date: date | None = Query(default=None),
-    period: str | None = Query(default=None),
-    limit: int = Query(default=20, ge=1, le=100),
-    scope_type: str | None = Query(default=None),
-    scope_id: str | None = Query(default=None, pattern=_ID_PATTERN),
-):
-    return reads.spend(
-        dimension=dimension, limit=limit,
-        **_kwargs(from_date, to_date, period, scope_type=scope_type, scope_id=scope_id),
-    )
+@router.get("/selection")
+def v2_selection():
+    return _serve(v2.selection_options)
 
 
-@router.get("/metrics/summary")
-def metrics_summary(
-    from_date: date | None = Query(default=None),
-    to_date: date | None = Query(default=None),
-    period: str | None = Query(default=None),
-    scope_type: str | None = Query(default=None),
-    scope_id: str | None = Query(default=None, pattern=_ID_PATTERN),
-):
-    return reads.metrics_summary(**_kwargs(from_date, to_date, period, scope_type=scope_type, scope_id=scope_id))
+@router.get("/summary")
+def v2_summary(params: dict = Depends(_selection_params)):
+    return _serve(v2.summary, **params)
 
 
-@router.get("/metrics/timeseries")
-def metrics_timeseries(
-    metric: Metric = Query(default="ai_run_cost"),
-    grain: Grain = Query(default="month"),
-    group_by: Dimension | None = Query(default=None),
-    from_date: date | None = Query(default=None),
-    to_date: date | None = Query(default=None),
-    period: str | None = Query(default=None),
-    scope_type: str | None = Query(default=None),
-    scope_id: str | None = Query(default=None, pattern=_ID_PATTERN),
-):
-    return reads.metrics_timeseries(
-        metric=metric, grain=grain, group_by=group_by,
-        **_kwargs(from_date, to_date, period, scope_type=scope_type, scope_id=scope_id),
-    )
+@router.get("/breakeven")
+def v2_breakeven(params: dict = Depends(_selection_params)):
+    return _serve(v2.breakeven, **params)
 
 
-@router.get("/metrics/breakdown")
-def metrics_breakdown(
-    metric: Metric = Query(default="ai_run_cost"),
-    group_by: Dimension = Query(default="business_unit"),
-    sort: str = Query(default="value"),
-    limit: int = Query(default=50, ge=1, le=100),
-    from_date: date | None = Query(default=None),
-    to_date: date | None = Query(default=None),
-    period: str | None = Query(default=None),
-    scope_type: str | None = Query(default=None),
-    scope_id: str | None = Query(default=None, pattern=_ID_PATTERN),
-):
-    return reads.metrics_breakdown(
-        metric=metric, group_by=group_by, sort=sort, limit=limit,
-        **_kwargs(from_date, to_date, period, scope_type=scope_type, scope_id=scope_id),
-    )
+@router.get("/portfolio")
+def v2_portfolio(params: dict = Depends(_selection_params)):
+    return _serve(v2.portfolio, **params)
 
 
-@router.get("/revenue-attribution")
-def revenue_attribution(
-    dimension: Dimension = Query(default="use_case"),
-    confidence: Confidence = Query(default="all"),
-    from_date: date | None = Query(default=None),
-    to_date: date | None = Query(default=None),
-    period: str | None = Query(default=None),
-    limit: int = Query(default=50, ge=1, le=100),
-):
-    return reads.revenue_attribution(
-        dimension=dimension, confidence=confidence, limit=limit,
-        **_kwargs(from_date, to_date, period),
-    )
+@router.get("/contribution")
+def v2_contribution(by: str = Query(default="entity", max_length=8), params: dict = Depends(_selection_params)):
+    return _serve(v2.contribution, by=by, **params)
 
 
-@router.get("/roi/league-table")
-def league_table(
-    ratio: str = Query(default="run_rate_rodt"),
-    period: str | None = Query(default=None),
-    scope_type: str | None = Query(default=None),
-    scope_id: str | None = Query(default=None, pattern=_ID_PATTERN),
-):
-    return reads.league_table(ratio=ratio, period=period, scope_type=scope_type, scope_id=scope_id)
+@router.get("/evolution")
+def v2_evolution(params: dict = Depends(_selection_params)):
+    return _serve(v2.evolution, **params)
 
 
-@router.get("/roi/breakeven")
-def roi_breakeven(
-    period: str | None = Query(default=None),
-    market: str | None = Query(default=None, pattern=r"^[A-Za-z0-9][A-Za-z0-9,_.:/-]{0,255}$"),
-    scope_type: str | None = Query(default=None),
-    scope_id: str | None = Query(default=None, pattern=_ID_PATTERN),
-):
-    return reads.breakeven(period=period, market=market, scope_type=scope_type, scope_id=scope_id)
+@router.get("/ai-spend")
+def v2_ai_spend(params: dict = Depends(_selection_params)):
+    return _serve(v2.ai_spend, **params)
 
 
-@router.get("/roi/use-case/{use_case_id}")
-def roi_use_case(
-    use_case_id: str,
-    from_date: date | None = Query(default=None),
-    to_date: date | None = Query(default=None),
-    period: str | None = Query(default=None),
-    scope_type: str | None = Query(default=None),
-    scope_id: str | None = Query(default=None, pattern=_ID_PATTERN),
-):
-    out = reads.use_case_detail(
-        use_case_id,
-        **_kwargs(from_date, to_date, period, scope_type=scope_type, scope_id=scope_id),
-    )
-    if out.get("error") == "not_found":
-        raise HTTPException(404, "Use case not found")
+@router.get("/ai-spend/mix-simulation")
+def v2_mix_simulation(mix: str | None = Query(default=None, max_length=64),
+                      params: dict = Depends(_selection_params)):
+    return _serve(v2.mix_simulation, mix=mix, **params)
+
+
+@router.get("/benefits")
+def v2_benefits(params: dict = Depends(_selection_params)):
+    return _serve(v2.benefits, **params)
+
+
+@router.get("/definitions")
+def v2_definitions():
+    return _serve(v2.definitions)
+
+
+@router.get("/reference")
+def v2_reference():
+    return _serve(v2.reference)
+
+
+@router.get("/methodology")
+def v2_methodology(params: dict = Depends(_selection_params)):
+    return _serve(v2.methodology, **params)
+
+
+@router.get("/export")
+def v2_export(dataset: str | None = Query(default=None, max_length=16),
+              format: str = Query(default="json", max_length=8),  # noqa: A002 - the query parameter's name
+              params: dict = Depends(_selection_params)):
+    out = _serve(v2.export, dataset=dataset, format=format, **params)
+    if isinstance(out, tuple):
+        body, filename = out
+        return Response(content=body, media_type="text/csv",
+                        headers={"Content-Disposition": f'attachment; filename="{filename}"'})
     return out
 
 
-@router.get("/roi/use-case/{use_case_id}/events")
-def roi_use_case_events(
-    use_case_id: str,
-    kind: Literal["value", "investment"] = "value",
-    from_date: date | None = Query(default=None),
-    to_date: date | None = Query(default=None),
-    period: str | None = Query(default=None),
-    scope_type: str | None = Query(default=None),
-    scope_id: str | None = Query(default=None, pattern=_ID_PATTERN),
-):
-    return reads.use_case_events(
-        use_case_id, kind,
-        **_kwargs(from_date, to_date, period, scope_type=scope_type, scope_id=scope_id),
-    )
+# --- finance sign-off on benefit claims (Controller and CFO act; everyone with the module reads) -----
+class ClaimAction(BaseModel):
+    note: str | None = Field(default=None, max_length=1000)
+    benefit_amount: float | None = None
+    evidence_level: str | None = Field(default=None, max_length=16)
 
 
-@router.get("/profitability")
-def profitability(
-    dimension: Dimension = Query(default="business_unit"),
-    from_date: date | None = Query(default=None),
-    to_date: date | None = Query(default=None),
-    period: str | None = Query(default=None),
-    limit: int = Query(default=50, ge=1, le=100),
-    scope_type: str | None = Query(default=None),
-    scope_id: str | None = Query(default=None, pattern=_ID_PATTERN),
-):
-    return reads.profitability(
-        dimension=dimension, limit=limit,
-        **_kwargs(from_date, to_date, period, scope_type=scope_type, scope_id=scope_id),
-    )
+def _claims(fn, *args, **kwargs):
+    try:
+        return _serve(fn, *args, **kwargs)
+    except claims.WorkflowError as e:
+        raise HTTPException(status_code=e.status, detail=str(e)) from e
 
 
-@router.get("/timeseries")
-def timeseries(
-    metric: Metric = Query(default="run_cost"),
-    grain: Grain = Query(default="month"),
-    dimension: Dimension | None = Query(default=None),
-    business_unit: str | None = Query(default=None, pattern=_ID_PATTERN),
-    use_case: str | None = Query(default=None, pattern=_ID_PATTERN),
-    market: str | None = Query(default=None, pattern=_ID_PATTERN),
-    from_date: date | None = Query(default=None),
-    to_date: date | None = Query(default=None),
-):
-    return reads.timeseries(
-        metric=metric, grain=grain, dimension=dimension,
-        **_kwargs(from_date, to_date, business_unit=business_unit, use_case=use_case, market=market),
-    )
+@router.get("/claims")
+def v2_claims(status: str | None = Query(default=None, max_length=16),
+              project: str | None = Query(default=None, max_length=64),
+              business_unit: str | None = Query(default=None, max_length=32),
+              period: str | None = Query(default=None, max_length=7)):
+    return _claims(claims.queue, status=status, project=project, business_unit=business_unit, period=period)
 
 
-@router.get("/org")
-def org(
-    from_date: date | None = Query(default=None),
-    to_date: date | None = Query(default=None),
-    period: str | None = Query(default=None),
-    scope_type: str | None = Query(default=None),
-    scope_id: str | None = Query(default=None, pattern=_ID_PATTERN),
-):
-    return reads.org(**_kwargs(from_date, to_date, period, scope_type=scope_type, scope_id=scope_id))
+class ClaimEntry(BaseModel):
+    project_code: str = Field(max_length=64)
+    business_unit_id: str = Field(max_length=32)
+    period: str = Field(max_length=7)
+    kind: str = Field(max_length=40)
+    evidence_level: str = Field(max_length=16)
+    amount: float | None = None
+    revenue_amount: float | None = None
+    affected_account: str | None = Field(default=None, max_length=16)
+    note: str | None = Field(default=None, max_length=1000)
 
 
-@router.get("/org/detail")
-def org_detail(
-    from_date: date | None = Query(default=None),
-    to_date: date | None = Query(default=None),
-    period: str | None = Query(default=None),
-    scope_type: str | None = Query(default=None),
-    scope_id: str | None = Query(default=None, pattern=_ID_PATTERN),
-):
-    return reads.org_detail(**_kwargs(from_date, to_date, period, scope_type=scope_type, scope_id=scope_id))
+@router.get("/claims/form")
+def v2_claim_form():
+    return _claims(claims.form)
 
 
-@router.get("/budgets")
-def budgets(period: str | None = Query(default=None), scope_type: str | None = Query(default=None),
-            scope_id: str | None = Query(default=None, pattern=_ID_PATTERN)):
-    return reads.budgets(period=period, scope_type=scope_type, scope_id=scope_id)
+@router.post("/claims")
+def v2_claim_submit(body: ClaimEntry, x_persona: str | None = Header(default=None)):
+    if not claims.may_sign_off(x_persona):
+        raise HTTPException(status_code=403, detail="Only a Controller or the CFO can enter benefit claims.")
+    return _claims(claims.submit, persona_label(x_persona), **body.model_dump())
 
 
-@router.get("/anomalies")
-def anomalies(
-    period: str | None = Query(default=None),
-    scope_type: str | None = Query(default=None),
-    scope_id: str | None = Query(default=None, pattern=_ID_PATTERN),
-):
-    return reads.anomalies(period=period, scope_type=scope_type, scope_id=scope_id)
+@router.get("/claims/{claim_id}")
+def v2_claim(claim_id: str):
+    return _claims(claims.detail, claim_id)
 
 
-@router.get("/invocations")
-def invocations(
-    cursor: int = Query(default=0, ge=0),
-    limit: int = Query(default=25, ge=1, le=100),
-    scope_type: str | None = Query(default=None),
-    scope_id: str | None = Query(default=None, pattern=_ID_PATTERN),
-):
-    return reads.invocations(cursor=cursor, limit=limit, scope_type=scope_type, scope_id=scope_id)
-
-
-@router.get("/efficiency")
-def efficiency(
-    from_date: date | None = Query(default=None),
-    to_date: date | None = Query(default=None),
-    period: str | None = Query(default=None),
-    scope_type: str | None = Query(default=None),
-    scope_id: str | None = Query(default=None, pattern=_ID_PATTERN),
-):
-    return reads.efficiency(**_kwargs(from_date, to_date, period, scope_type=scope_type, scope_id=scope_id))
-
-
-@router.get("/efficiency/trend")
-def efficiency_trend(period: str | None = Query(default=None)):
-    return reads.efficiency_trend(period=period)
-
-
-@router.get("/efficiency/models")
-def efficiency_models(period: str | None = Query(default=None)):
-    return reads.efficiency_models(period=period)
-
-
-@router.get("/efficiency/waste")
-def efficiency_waste(period: str | None = Query(default=None)):
-    return reads.efficiency_waste(period=period)
-
-
-@router.get("/provenance")
-def provenance():
-    return reads.provenance()
-
-
-@router.get("/provenance/status")
-def provenance_status():
-    return reads.provenance_status()
-
-
-@router.get("/provenance/metric/{metric_id}")
-def provenance_metric(
-    metric_id: str,
-    from_date: date | None = Query(default=None),
-    to_date: date | None = Query(default=None),
-    period: str | None = Query(default=None),
-    scope_type: str | None = Query(default=None),
-    scope_id: str | None = Query(default=None, pattern=_ID_PATTERN),
-):
-    out = reads.provenance_metric(
-        metric_id,
-        **_kwargs(from_date, to_date, period, scope_type=scope_type, scope_id=scope_id),
-    )
-    if out.get("error") == "not_found":
-        raise HTTPException(404, "Metric not found")
-    return out
-
-
-@router.get("/gateway/telemetry")
-def gateway_telemetry():
-    return reads.gateway_telemetry()
-
-
-@router.get("/native-assets")
-def native_assets():
-    return {"links": reads.native_asset_links()}
+@router.post("/claims/{claim_id}/{action}")
+def v2_claim_action(claim_id: str, action: str, body: ClaimAction, x_persona: str | None = Header(default=None)):
+    if not claims.may_sign_off(x_persona):
+        raise HTTPException(status_code=403, detail="Only a Controller or the CFO can sign off benefit claims.")
+    return _claims(claims.act, claim_id, action, persona_label(x_persona), note=body.note,
+                   benefit_amount=body.benefit_amount, evidence_level=body.evidence_level)

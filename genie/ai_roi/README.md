@@ -1,19 +1,22 @@
 # AI ROI Genie spaces
 
-Build deterministic serialized-space payloads, example SQL and benchmarks:
+One space per industry on v2's `mv_ai_roi` (the CFO lens), plus the module's
+registers (`ai_roi_project`, `ai_roi_benefits`, `ai_roi_proposed_journals`,
+`ai_roi_token_ledger`, `ai_roi_settings`). Build the deterministic payloads,
+example SQL and benchmarks:
 
 ```bash
-python3 genie/ai_roi/build.py [--catalog <catalog>] all
+uv run --with pyyaml python genie/ai_roi/build.py all
 ```
 
-To create or update workspace spaces later:
+Deploy on release day, after `data_generation/ai_roi/cutover.py --release`:
 
 ```bash
-uv run --with databricks-sdk python genie/ai_roi/deploy.py all
+uv run --with databricks-sdk --with pyyaml python genie/ai_roi/deploy.py all --profile <profile>
 ```
 
-Deployment needs `DATABRICKS_WAREHOUSE_ID` (and `DATABRICKS_CONFIG_PROFILE` outside
-a workspace) and records each space ID and URL in the file named by
-`CFO_ASSETS_FILE` (default `config/ai_roi_assets.json`, git-ignored), so re-runs
-update in place. `scripts/setup.py` runs both steps and passes the URLs to the
-app. Builders never call workspace APIs; pass `--catalog` to target another catalog.
+The deploy refuses an industry where cutover has not run, PATCHes the existing
+space in place, and records the space ID, URL and the `AI_ROI_GENIE_URL_<INDUSTRY>`
+entries in `app_env` in the assets file (`CFO_ASSETS_FILE`; `scripts/setup.py` keeps it in
+the bundle target's state). Builders never call
+workspace APIs.

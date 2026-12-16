@@ -68,22 +68,48 @@ SUGGESTIONS_BY_INDUSTRY: dict[str, list[str]] = {
 }
 
 
-def _suggestions() -> list[str]:
+# Cash pages (Cash Flow, 13-Week Cash) ask the Cash Flow Forecasting space
+# (genie/cash_flow/build.py sample_questions; same for every industry).
+CASH_SUGGESTIONS = [
+    "What is our lowest cash week in the next 13 weeks, and do we stay above minimum cash?",
+    "What are the biggest cash inflows and outflows in week 1?",
+    "Which customers pay latest compared with their due date, and how predictable are they?",
+    "How accurate is the 13-week forecast compared with assuming everyone pays on the due date?",
+    "How late can customers pay before we breach minimum cash?",
+    "What drives the monthly cash forecast?",
+    "Does the 13-week treasury forecast tie out to the FP&A forecast?",
+]
+
+
+def _topic(topic: str | None) -> str | None:
+    """'cash' only when this industry has a cash space; otherwise the close space."""
+    return "cash" if topic == "cash" and genie_space_id(topic="cash") != genie_space_id() else None
+
+
+def _suggestions(topic: str | None = None) -> list[str]:
+    if _topic(topic) == "cash":
+        return CASH_SUGGESTIONS
     return SUGGESTIONS_BY_INDUSTRY.get(current_industry(), SUGGESTIONS)
 
 
 class AskIn(BaseModel):
     content: str
+    topic: str | None = None    # "cash" → the Cash Flow Forecasting space
 
 
 def _call_genie(method: str, *args, **kwargs):
-    """Call Genie as the viewer, falling back when OBO lacks API scope."""
+    """Call Genie as the viewer, falling back when OBO lacks API scope.
+
+    With CFO_DATA_IDENTITY=user there is no fallback: answering as the app would
+    bypass the viewer's Unity Catalog grants.
+    """
+    from ..auth import data_identity
     user_client = get_user_workspace_client()
     app_client = get_workspace_client()
     try:
         return getattr(user_client.genie, method)(*args, **kwargs)
     except PermissionDenied:
-        if user_client is app_client:
+        if user_client is app_client or data_identity() == "user":
             raise
         return getattr(app_client.genie, method)(*args, **kwargs)
 
@@ -159,25 +185,28 @@ def _shape(msg, space_id: str | None = None) -> dict:
 
 
 @router.get("/genie/suggestions")
-def suggestions():
-    return {"space_id": genie_space_id(), "questions": _suggestions()}
+def suggestions(topic: str | None = None):
+    t = _topic(topic)
+    return {"space_id": genie_space_id(topic=t), "topic": t, "questions": _suggestions(t)}
 
 
 @router.get("/genie/embed")
-def embed():
+def embed(topic: str | None = None):
     """The iframe embed URL for the native Genie space (renders visualizations)."""
-    return {"space_id": genie_space_id(), "url": genie_embed_url()}
+    t = _topic(topic)
+    return {"space_id": genie_space_id(topic=t), "url": genie_embed_url(t)}
 
 
 @router.post("/genie/conversations")
 def start_conversation(body: AskIn):
     if not body.content.strip():
         raise HTTPException(400, "Empty question")
+    space = genie_space_id(topic=_topic(body.topic))
     try:
-        msg = _call_genie("start_conversation_and_wait", genie_space_id(), body.content)
+        msg = _call_genie("start_conversation_and_wait", space, body.content)
     except Exception as e:  # noqa: BLE001
         raise HTTPException(502, f"Genie unavailable: {e}")
-    return _shape(msg)
+    return _shape(msg, space)
 
 
 @router.post("/genie/investigate")
@@ -217,10 +246,11 @@ def investigate(body: AskIn | None = None):
 def follow_up(conversation_id: str, body: AskIn):
     if not body.content.strip():
         raise HTTPException(400, "Empty question")
+    space = genie_space_id(topic=_topic(body.topic))
     try:
         msg = _call_genie(
-            "create_message_and_wait", genie_space_id(), conversation_id, body.content,
+            "create_message_and_wait", space, conversation_id, body.content,
         )
     except Exception as e:  # noqa: BLE001
         raise HTTPException(502, f"Genie unavailable: {e}")
-    return _shape(msg)
+    return _shape(msg, space)

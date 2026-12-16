@@ -1,16 +1,10 @@
-WITH roi AS (
-  SELECT `Business Unit` AS business_unit,
-         MEASURE(`Realised Value All`) AS realised_value_all,
-         MEASURE(`Fully Loaded Cost`) AS fully_loaded_cost,
-         MEASURE(`Profitability Index`) AS profitability_index
-  FROM office_of_cfo.capmarkets_serving.mv_ai_roi
-  GROUP BY ALL
-)
-SELECT roi.business_unit,
-       ROUND(roi.realised_value_all, 2) AS realised_value_all_usd,
-       ROUND(roi.fully_loaded_cost, 2) AS fully_loaded_cost_usd,
-       ROUND(roi.profitability_index, 3) AS profitability_index,
-       CASE WHEN roi.profitability_index < 1 THEN 'below break-even'
-            ELSE 'at or above break-even' END AS break_even_status
-FROM roi
-ORDER BY profitability_index ASC
+SELECT ROUND(MEASURE(`AI OpEx`) + MEASURE(`AI CapEx`), 0) AS ai_spend_all_in_usd,
+       ROUND(MEASURE(`Token Spend`), 0) AS token_spend_usd,
+       ROUND(MEASURE(`Realised Benefits`), 0) AS realised_benefits_usd,
+       ROUND(MEASURE(`Realised Benefits Floor`) / NULLIF(MEASURE(`Realised Benefits`), 0), 3)
+         AS measured_or_signed_off_share,
+       ROUND(MEASURE(`Net AI Return`), 0) AS net_ai_return_usd,
+       ROUND(MEASURE(`Return on Tokens Used`), 3) AS return_on_token_spend
+FROM office_of_cfo.capmarkets_serving.mv_ai_roi
+WHERE `Period` BETWEEN (SELECT concat(left((SELECT CASE WHEN right(value, 2) = '01' THEN concat(CAST(CAST(left(value, 4) AS INT) - 1 AS STRING), '-12') ELSE concat(left(value, 4), '-', lpad(CAST(CAST(right(value, 2) AS INT) - 1 AS STRING), 2, '0')) END FROM office_of_cfo.capmarkets_serving.ai_roi_settings WHERE key = 'open_period'), 4), '-01'))
+  AND (SELECT CASE WHEN right(value, 2) = '01' THEN concat(CAST(CAST(left(value, 4) AS INT) - 1 AS STRING), '-12') ELSE concat(left(value, 4), '-', lpad(CAST(CAST(right(value, 2) AS INT) - 1 AS STRING), 2, '0')) END FROM office_of_cfo.capmarkets_serving.ai_roi_settings WHERE key = 'open_period')

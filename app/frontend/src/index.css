@@ -38,6 +38,12 @@
     --c-spend-area-slate: #DDE3EA;
     --c-spend-area-divider: #1E232B;
     --c-efficiency-line: #0E8C7A;
+    /* AI ROI series that must flip with the theme (see lib/aiRoiPalette.ts) */
+    --c-ai-roi-benefits: #1F2937;
+    --c-ai-roi-attested: #5B6676;
+    --c-ai-roi-modelled: #C3C9D2;
+    --c-ai-roi-plan: #64748B;
+    --c-ai-roi-surface: #FFFFFF;
     color-scheme: light;
   }
 
@@ -63,6 +69,11 @@
     --c-spend-area-slate: #4A5562;
     --c-spend-area-divider: rgba(255, 255, 255, 0.22);
     --c-efficiency-line: #1C9784;
+    --c-ai-roi-benefits: #E5E7EB;
+    --c-ai-roi-attested: #A3ACB9;
+    --c-ai-roi-modelled: #4B5563;
+    --c-ai-roi-plan: #8B95A5;
+    --c-ai-roi-surface: #191C22;
     color-scheme: dark;
   }
 
@@ -418,4 +429,15 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
   }
+}
+
+/* AI ROI: the panel a "Needs attention" line leads to, ringed for a moment, and its row while the next step shows */
+.ai-roi-focus { animation: ai-roi-focus 2.4s ease-out; }
+.ai-roi-focus-row { background: color-mix(in srgb, var(--c-ai-roi-benefits) 9%, transparent); }
+@keyframes ai-roi-focus {
+  0%, 60% { box-shadow: 0 0 0 2px var(--c-ai-roi-benefits); }
+  100% { box-shadow: 0 0 0 2px transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ai-roi-focus { animation: none; }
 }

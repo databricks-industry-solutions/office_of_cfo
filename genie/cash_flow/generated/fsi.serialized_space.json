@@ -1,0 +1,748 @@
+{
+  "version": 2,
+  "config": {
+    "sample_questions": [
+      {
+        "id": "4a039ac1fb0853e780a52a0eb39dfe2c",
+        "question": [
+          "What is our lowest cash week in the next 13 weeks, and do we stay above minimum cash?"
+        ]
+      },
+      {
+        "id": "6c55a733726a592d8d558f5e7fadc102",
+        "question": [
+          "What are the biggest cash inflows and outflows in week 1?"
+        ]
+      },
+      {
+        "id": "8b3114e69764599597ab56bed7accf2f",
+        "question": [
+          "Which customers pay latest compared with their due date, and how predictable are they?"
+        ]
+      },
+      {
+        "id": "cb3ae457173458cd9164985ed89144cc",
+        "question": [
+          "How accurate is the 13-week forecast compared with assuming everyone pays on the due date?"
+        ]
+      },
+      {
+        "id": "ff0b972f29d954008213594e61a57d20",
+        "question": [
+          "How late can customers pay before we breach minimum cash?"
+        ]
+      },
+      {
+        "id": "1bcb855c27485f6996b3c079b2ed81ac",
+        "question": [
+          "What drives the monthly cash forecast?"
+        ]
+      },
+      {
+        "id": "63c8d73eeab75531ba0ca318c1b3c4b9",
+        "question": [
+          "Does the 13-week treasury forecast tie out to the FP&A forecast?"
+        ]
+      }
+    ]
+  },
+  "data_sources": {
+    "tables": [
+      {
+        "identifier": "office_of_cfo.fsi_serving.cash_13w_accuracy",
+        "description": [
+          "Backtest of the 13-week forecast vs what was actually paid, AI vs a 'pays on the due date' baseline. One row per metric; filter on metric first."
+        ]
+      },
+      {
+        "identifier": "office_of_cfo.fsi_serving.cash_13w_drivers",
+        "description": [
+          "Each customer's and supplier's payment habit (average days late vs due, spread, confidence) \u2014 the driver behind every expected settlement date."
+        ]
+      },
+      {
+        "identifier": "office_of_cfo.fsi_serving.cash_13w_invoices",
+        "description": [
+          "Every open customer and supplier invoice with its expected settlement date, forecast week and confidence. Use for who pays when, overdue items and timing risk."
+        ]
+      },
+      {
+        "identifier": "office_of_cfo.fsi_serving.cash_13w_lines",
+        "description": [
+          "13-week forecast by line (customer receipts, suppliers, payroll, tax, rent, interest, capex\u2026) and week, with how each line is forecast. Use for 'what drives week N' and biggest inflows/outflows."
+        ]
+      },
+      {
+        "identifier": "office_of_cfo.fsi_serving.cash_13w_stress_limits",
+        "description": [
+          "Breaking points: how far each shock can go on its own (days late, % sales cut, one-off amount) before 13-week cash drops below minimum."
+        ]
+      },
+      {
+        "identifier": "office_of_cfo.fsi_serving.cash_13w_weekly",
+        "description": [
+          "13-week treasury cash forecast, one row per week: opening/closing cash, inflows, outflows, minimum cash, headroom, lowest week and the backtest's likely range. Start here for cash-position questions."
+        ]
+      },
+      {
+        "identifier": "office_of_cfo.fsi_serving.cash_monthly_forecast",
+        "description": [
+          "Monthly FP&A cash forecast to fiscal year-end (indirect method: P&L, working capital, capex, dividends), actual months tied to posted cash, plus the 13-week tie-out for months 1\u20133."
+        ]
+      }
+    ]
+  },
+  "instructions": {
+    "text_instructions": [
+      {
+        "id": "102e0727b3f45312ab9668e01c495cef",
+        "content": [
+          "## PURPOSE\n",
+          "- Answer treasury and FP&A questions about the cash forecast: where cash lands over the next 13 weeks, the monthly outlook to fiscal year-end, what drives it, how accurate it is and how much stress it can take.\n",
+          "- The tables are snapshots of the app's own forecasts (13-Week Cash and Cash Flow pages), refreshed from the same engine, so numbers match the app.\n",
+          "\n## WHICH TABLE\n",
+          "- Cash position by week, lowest week, headroom to minimum: cash_13w_weekly.\n",
+          "- What drives a week or the 13 weeks (receipts, suppliers, payroll, tax, rent, interest, capex): cash_13w_lines.\n",
+          "- Who pays or gets paid when, overdue items: cash_13w_invoices (join cash_13w_drivers on ledger + counterparty for the habit).\n",
+          "- Payment habits / why an invoice is expected on a date: cash_13w_drivers.\n",
+          "- Forecast accuracy and whether confidence levels hold up: cash_13w_accuracy (always filter on metric).\n",
+          "- How late customers can pay, losing a customer, regional sales cuts, one-off payments: cash_13w_stress_limits.\n",
+          "- Monthly cash to year-end, operating/investing/financing, working-capital drivers, tie-out to treasury: cash_monthly_forecast.\n",
+          "\n## SEMANTICS\n",
+          "- Week 1 (W1) starts the day after the close (as_of_close). Refer to weeks as W1\u2013W13.\n",
+          "- Amounts are USD. In the 13-week tables amounts are positive and direction says inflow/outflow; cash_effect is signed.\n",
+          "- Minimum cash is the balance treasury wants to keep (default one month of COGS + opex). below_min / headroom_vs_min compare closing cash with it.\n",
+          "- Expected settlement date = due date + the counterparty's average days late, rolled to a business day. If an invoice is already later than the counterparty usually pays, it is placed just after the close at low confidence.\n",
+          "- Confidence (high / medium / low) = chance the invoice settles within \u00b13.5 days of the expected date: high \u2265 60%, medium 35\u201360%, low < 35%.\n",
+          "- Forecast methods: ai = invoice-by-invoice payment habits; forecast = new sales/purchases at the FP&A revenue forecast or run-rate; rule = fixed calendar at the trailing 3-month run-rate; rolling = trailing 12-week average.\n",
+          "- Backtest ratios (weekly_error, hit rates, shares) are fractions: show 0.27 as 27%. Lower weekly_error is better. Always compare the AI forecast with the due-date baseline. The backtest scores open-invoice lines only.\n",
+          "- Stress limits are for each shock ON ITS OWN at the default minimum cash. A NULL breaking_value means no breach even at the maximum tested.\n",
+          "- cash_monthly_forecast is the FP&A baseline with no scenario levers. Actual months tie to posted cash (other_cash is the unexplained posted movement). In the cash bridge, an increase in receivables or inventory reduces cash and an increase in payables adds cash.\n",
+          "\n## LIMITS\n",
+          "- You cannot run new what-ifs. For a custom shock (a customer N days late, a different minimum cash), first answer from cash_13w_stress_limits when it covers that customer, region or week (e.g. 'Loblaw would have to pay more than X days late before cash breaches minimum'), then point the user to the Cash stress panel on the 13-Week Cash page for the exact figure. For lever changes, point to Scenario Planning.\n",
+          "- Saved scenarios are not in these tables. Do not invent scenario numbers.\n",
+          "\n## ANSWER STYLE\n",
+          "- Lead with the number, then the drivers. Round USD to the nearest thousand in prose ($16.1M, $457K).\n",
+          "- Name the week (W1\u2013W13) and the as-of close. Say when a figure is an estimate or a range.\n",
+          "- Always write dates as YYYY-MM-DD (e.g. 2026-07-03) and months as YYYY-MM, never as month names like 'Jul 3' or 'July'.\n"
+        ]
+      }
+    ],
+    "example_question_sqls": [
+      {
+        "id": "092a9b1563b95a369a19c12020b0676f",
+        "question": [
+          "Does the 13-week treasury forecast tie out to the FP&A forecast?"
+        ],
+        "sql": [
+          "SELECT period,\n",
+          "       ROUND(ending_cash, 0) AS fpa_ending_cash,\n",
+          "       ROUND(treasury_ending_cash, 0) AS treasury_ending_cash,\n",
+          "       ROUND(tieout_ending_cash_diff, 0) AS difference,\n",
+          "       ROUND(treasury_receipts, 0) AS treasury_receipts,\n",
+          "       ROUND(treasury_operating_payments, 0) AS treasury_operating_payments\n",
+          "FROM office_of_cfo.fsi_serving.cash_monthly_forecast\n",
+          "WHERE treasury_ending_cash IS NOT NULL\n",
+          "ORDER BY period"
+        ],
+        "usage_guidance": [
+          "Months 1\u20133 only. Treasury is direct method (invoice timing); FP&A is indirect (P&L + working capital)."
+        ]
+      },
+      {
+        "id": "1d503cbbe15554999092d62a884d807c",
+        "question": [
+          "What are the biggest cash inflows and outflows in week 1?"
+        ],
+        "sql": [
+          "SELECT line_label, direction, method,\n",
+          "       ROUND(amount, 0) AS amount,\n",
+          "       ROUND(cash_effect, 0) AS cash_effect\n",
+          "FROM office_of_cfo.fsi_serving.cash_13w_lines\n",
+          "WHERE week = 1 AND amount <> 0\n",
+          "ORDER BY ABS(cash_effect) DESC"
+        ],
+        "usage_guidance": [
+          "Change the week filter for other weeks. cash_effect is signed (+ in, \u2212 out)."
+        ]
+      },
+      {
+        "id": "1e7967dda1bb52639d422f3d0fca0087",
+        "question": [
+          "How accurate is the 13-week forecast compared with assuming everyone pays on the due date?"
+        ],
+        "sql": [
+          "SELECT metric, line,\n",
+          "       ai_value AS ai_forecast,\n",
+          "       due_date_value AS due_date_baseline,\n",
+          "       unit, note\n",
+          "FROM office_of_cfo.fsi_serving.cash_13w_accuracy\n",
+          "WHERE (metric = 'weekly_error' AND week IS NULL)\n",
+          "   OR metric IN ('avg_days_off', 'replays')\n",
+          "ORDER BY metric, line"
+        ],
+        "usage_guidance": [
+          "weekly_error is WAPE (ratio; show as %). Lower is better. Mention the replay window and that only open-invoice lines are scored."
+        ]
+      },
+      {
+        "id": "39bef1a308c8588db2d19c999fbb802c",
+        "question": [
+          "Do the forecast confidence levels hold up?"
+        ],
+        "sql": [
+          "SELECT confidence,\n",
+          "       ROUND(ai_value * 100, 1) AS landed_within_3_days_pct,\n",
+          "       ROUND(promised_min * 100, 0) AS promised_min_pct,\n",
+          "       ROUND(promised_max * 100, 0) AS promised_max_pct,\n",
+          "       verdict\n",
+          "FROM office_of_cfo.fsi_serving.cash_13w_accuracy\n",
+          "WHERE metric = 'confidence_hit_rate'\n",
+          "ORDER BY promised_min DESC"
+        ],
+        "usage_guidance": [
+          "Hit = settled within \u00b13 days of the expected date. over_confident = lands less often than promised."
+        ]
+      },
+      {
+        "id": "451764b18bea55a48b656c7d3c0f6eaf",
+        "question": [
+          "What is the monthly cash forecast to year-end, and how much cash do we end the year with?"
+        ],
+        "sql": [
+          "SELECT period, is_actual, revenue_source,\n",
+          "       ROUND(operating_cash, 0) AS operating_cash,\n",
+          "       ROUND(investing_cash, 0) AS investing_cash,\n",
+          "       ROUND(financing_cash, 0) AS financing_cash,\n",
+          "       ROUND(net_change_in_cash, 0) AS net_change_in_cash,\n",
+          "       ROUND(ending_cash, 0) AS ending_cash\n",
+          "FROM office_of_cfo.fsi_serving.cash_monthly_forecast\n",
+          "ORDER BY period"
+        ],
+        "usage_guidance": [
+          "Actual months come from posted cash; forecast months are the FP&A baseline with no scenario levers."
+        ]
+      },
+      {
+        "id": "51b264db4b2e5bda94bb82bc8d54714c",
+        "question": [
+          "What is the largest one-off payment we could make in each week without going below minimum cash?"
+        ],
+        "sql": [
+          "SELECT subject AS week,\n",
+          "       ROUND(breaking_value, 0) AS max_one_off_payment,\n",
+          "       already_breached,\n",
+          "       ROUND(min_cash, 0) AS min_cash\n",
+          "FROM office_of_cfo.fsi_serving.cash_13w_stress_limits\n",
+          "WHERE shock = 'one_off_payment'\n",
+          "ORDER BY CAST(SUBSTRING(subject, 2) AS INT)"
+        ],
+        "usage_guidance": [
+          "Headroom to minimum cash from that week to the end of the 13 weeks."
+        ]
+      },
+      {
+        "id": "536da731d94b51a0a2255e659c02a62b",
+        "question": [
+          "What is our lowest cash week in the next 13 weeks, and do we stay above minimum cash?"
+        ],
+        "sql": [
+          "SELECT week, week_start, week_end,\n",
+          "       ROUND(closing_cash, 0) AS closing_cash,\n",
+          "       ROUND(min_cash, 0) AS min_cash,\n",
+          "       ROUND(headroom_vs_min, 0) AS headroom_vs_min,\n",
+          "       below_min\n",
+          "FROM office_of_cfo.fsi_serving.cash_13w_weekly\n",
+          "WHERE is_lowest_week"
+        ],
+        "usage_guidance": [
+          "Lowest closing cash and its headroom to minimum cash. Also say whether any week is below minimum."
+        ]
+      },
+      {
+        "id": "836eac2e892c57c2aaef2130dd923a73",
+        "question": [
+          "What drives the change in cash over the 13 weeks, by line?"
+        ],
+        "sql": [
+          "SELECT line_label, direction, method,\n",
+          "       ROUND(SUM(cash_effect), 0) AS cash_effect_13_weeks\n",
+          "FROM office_of_cfo.fsi_serving.cash_13w_lines\n",
+          "GROUP BY line_label, direction, method\n",
+          "HAVING SUM(amount) <> 0\n",
+          "ORDER BY ABS(SUM(cash_effect)) DESC"
+        ],
+        "usage_guidance": [
+          "Sum of signed cash effect per line over all 13 weeks; explain each line's forecast method."
+        ]
+      },
+      {
+        "id": "aca323e61b6d5f5d92c1a8f9bea52c50",
+        "question": [
+          "Which customers are expected to pay us the most in the next 4 weeks?"
+        ],
+        "sql": [
+          "SELECT counterparty,\n",
+          "       COUNT(*) AS invoices,\n",
+          "       ROUND(SUM(amount), 0) AS expected_receipts,\n",
+          "       MIN(expected_date) AS first_expected,\n",
+          "       MAX(expected_date) AS last_expected\n",
+          "FROM office_of_cfo.fsi_serving.cash_13w_invoices\n",
+          "WHERE ledger = 'customer' AND week BETWEEN 1 AND 4\n",
+          "GROUP BY counterparty\n",
+          "ORDER BY expected_receipts DESC\n",
+          "LIMIT 10"
+        ],
+        "usage_guidance": [
+          "Open customer invoices expected to settle in W1\u2013W4."
+        ]
+      },
+      {
+        "id": "b9a0fc62861f5654b072dfdc4cc94a9a",
+        "question": [
+          "How late can customers pay before we breach minimum cash?"
+        ],
+        "sql": [
+          "SELECT shock, subject, parameter, breaking_value,\n",
+          "       already_breached, breaches,\n",
+          "       ROUND(min_cash, 0) AS min_cash,\n",
+          "       summary\n",
+          "FROM office_of_cfo.fsi_serving.cash_13w_stress_limits\n",
+          "WHERE shock IN ('collections_slowdown', 'customer_late', 'customer_default')\n",
+          "ORDER BY shock, subject"
+        ],
+        "usage_guidance": [
+          "Each shock on its own at the default minimum cash. NULL breaking_value = no breach even at the maximum tested."
+        ]
+      },
+      {
+        "id": "d8f0b61818a8580cb4ab0e5ebd83e00f",
+        "question": [
+          "Show weekly closing cash against minimum cash for the next 13 weeks."
+        ],
+        "sql": [
+          "SELECT week, week_start,\n",
+          "       ROUND(opening_cash, 0) AS opening_cash,\n",
+          "       ROUND(total_inflows, 0) AS inflows,\n",
+          "       ROUND(total_outflows, 0) AS outflows,\n",
+          "       ROUND(closing_cash, 0) AS closing_cash,\n",
+          "       ROUND(min_cash, 0) AS min_cash,\n",
+          "       ROUND(likely_low, 0) AS likely_low,\n",
+          "       ROUND(likely_high, 0) AS likely_high\n",
+          "FROM office_of_cfo.fsi_serving.cash_13w_weekly\n",
+          "ORDER BY week"
+        ],
+        "usage_guidance": [
+          "The likely range is the backtest's 8-in-10 band and covers invoice timing only."
+        ]
+      },
+      {
+        "id": "db0d3680c93c5abfb6776af86f47af0c",
+        "question": [
+          "What drives the monthly cash forecast?"
+        ],
+        "sql": [
+          "SELECT period,\n",
+          "       ROUND(net_income, 0) AS net_income,\n",
+          "       ROUND(dna, 0) AS dna,\n",
+          "       ROUND(-delta_ar, 0) AS cash_from_receivables,\n",
+          "       ROUND(-delta_inventory, 0) AS cash_from_inventory,\n",
+          "       ROUND(delta_ap, 0) AS cash_from_payables,\n",
+          "       ROUND(-capex, 0) AS capex,\n",
+          "       ROUND(-dividends, 0) AS dividends,\n",
+          "       ROUND(net_change_in_cash, 0) AS net_change_in_cash,\n",
+          "       driver_dso_days, driver_dpo_days, driver_dio_days, driver_capex_pct\n",
+          "FROM office_of_cfo.fsi_serving.cash_monthly_forecast\n",
+          "WHERE NOT is_actual\n",
+          "ORDER BY period"
+        ],
+        "usage_guidance": [
+          "Bridge from net income to cash, with the working-capital day drivers behind the forecast months."
+        ]
+      },
+      {
+        "id": "eb7df4f3e1d55a6fac30c3bf6dcc16d2",
+        "question": [
+          "Which open customer invoices are already overdue, and how sure are we about when they will be paid?"
+        ],
+        "sql": [
+          "SELECT i.counterparty, i.invoice_id,\n",
+          "       ROUND(i.amount, 0) AS amount,\n",
+          "       i.due_date, i.days_past_due,\n",
+          "       i.expected_date, i.week, i.confidence,\n",
+          "       d.avg_days_vs_due\n",
+          "FROM office_of_cfo.fsi_serving.cash_13w_invoices i\n",
+          "JOIN office_of_cfo.fsi_serving.cash_13w_drivers d\n",
+          "  ON i.ledger = d.ledger AND i.counterparty = d.counterparty\n",
+          "WHERE i.ledger = 'customer' AND i.days_past_due > 0\n",
+          "ORDER BY i.amount DESC\n",
+          "LIMIT 20"
+        ],
+        "usage_guidance": [
+          "past_usual_date = already later than the customer usually pays; those are placed just after the close at low confidence."
+        ]
+      },
+      {
+        "id": "f0e03d1e7aac51bb8090116c6b3b0299",
+        "question": [
+          "Which customers pay latest compared with their due date, and how predictable are they?"
+        ],
+        "sql": [
+          "SELECT counterparty,\n",
+          "       ROUND(open_amount, 0) AS open_amount,\n",
+          "       terms_days,\n",
+          "       avg_days_vs_due,\n",
+          "       spread_days,\n",
+          "       invoices_settled,\n",
+          "       confidence\n",
+          "FROM office_of_cfo.fsi_serving.cash_13w_drivers\n",
+          "WHERE ledger = 'customer'\n",
+          "ORDER BY avg_days_vs_due DESC\n",
+          "LIMIT 10"
+        ],
+        "usage_guidance": [
+          "avg_days_vs_due: + late, \u2212 early. spread_days drives the confidence level."
+        ]
+      }
+    ],
+    "join_specs": [
+      {
+        "id": "53ef25b61a945c5085b3cc112b92fa05",
+        "left": {
+          "identifier": "office_of_cfo.fsi_serving.cash_13w_lines",
+          "alias": "cash_13w_lines"
+        },
+        "right": {
+          "identifier": "office_of_cfo.fsi_serving.cash_13w_weekly",
+          "alias": "cash_13w_weekly"
+        },
+        "sql": [
+          "`cash_13w_lines`.`week` = `cash_13w_weekly`.`week`",
+          "--rt=FROM_RELATIONSHIP_TYPE_MANY_TO_ONE--"
+        ]
+      },
+      {
+        "id": "ce6a9968e34950f59f857993b1ee3c5e",
+        "left": {
+          "identifier": "office_of_cfo.fsi_serving.cash_13w_invoices",
+          "alias": "cash_13w_invoices"
+        },
+        "right": {
+          "identifier": "office_of_cfo.fsi_serving.cash_13w_drivers",
+          "alias": "cash_13w_drivers"
+        },
+        "sql": [
+          "`cash_13w_invoices`.`ledger` = `cash_13w_drivers`.`ledger` AND `cash_13w_invoices`.`counterparty` = `cash_13w_drivers`.`counterparty`",
+          "--rt=FROM_RELATIONSHIP_TYPE_MANY_TO_ONE--"
+        ]
+      }
+    ]
+  },
+  "benchmarks": {
+    "questions": [
+      {
+        "id": "1238dfa1e38658b4b04398a5388fd297",
+        "question": [
+          "Does the 13-week treasury forecast tie out to the FP&A forecast?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT period,\n",
+              "       ROUND(ending_cash, 0) AS fpa_ending_cash,\n",
+              "       ROUND(treasury_ending_cash, 0) AS treasury_ending_cash,\n",
+              "       ROUND(tieout_ending_cash_diff, 0) AS difference,\n",
+              "       ROUND(treasury_receipts, 0) AS treasury_receipts,\n",
+              "       ROUND(treasury_operating_payments, 0) AS treasury_operating_payments\n",
+              "FROM office_of_cfo.fsi_serving.cash_monthly_forecast\n",
+              "WHERE treasury_ending_cash IS NOT NULL\n",
+              "ORDER BY period"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "23359d4c62625ab8bef067b54d7e2a69",
+        "question": [
+          "Which customers pay latest compared with their due date, and how predictable are they?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT counterparty,\n",
+              "       ROUND(open_amount, 0) AS open_amount,\n",
+              "       terms_days,\n",
+              "       avg_days_vs_due,\n",
+              "       spread_days,\n",
+              "       invoices_settled,\n",
+              "       confidence\n",
+              "FROM office_of_cfo.fsi_serving.cash_13w_drivers\n",
+              "WHERE ledger = 'customer'\n",
+              "ORDER BY avg_days_vs_due DESC\n",
+              "LIMIT 10"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "540d21cd60945c88ab5e5c13132899d9",
+        "question": [
+          "What drives the change in cash over the 13 weeks, by line?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT line_label, direction, method,\n",
+              "       ROUND(SUM(cash_effect), 0) AS cash_effect_13_weeks\n",
+              "FROM office_of_cfo.fsi_serving.cash_13w_lines\n",
+              "GROUP BY line_label, direction, method\n",
+              "HAVING SUM(amount) <> 0\n",
+              "ORDER BY ABS(SUM(cash_effect)) DESC"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "55f1012262e6598a96c5131b2e27fa26",
+        "question": [
+          "Do the forecast confidence levels hold up?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT confidence,\n",
+              "       ROUND(ai_value * 100, 1) AS landed_within_3_days_pct,\n",
+              "       ROUND(promised_min * 100, 0) AS promised_min_pct,\n",
+              "       ROUND(promised_max * 100, 0) AS promised_max_pct,\n",
+              "       verdict\n",
+              "FROM office_of_cfo.fsi_serving.cash_13w_accuracy\n",
+              "WHERE metric = 'confidence_hit_rate'\n",
+              "ORDER BY promised_min DESC"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "591ce71249f5565b824e15c0313062ca",
+        "question": [
+          "How accurate is the 13-week forecast compared with assuming everyone pays on the due date?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT metric, line,\n",
+              "       ai_value AS ai_forecast,\n",
+              "       due_date_value AS due_date_baseline,\n",
+              "       unit, note\n",
+              "FROM office_of_cfo.fsi_serving.cash_13w_accuracy\n",
+              "WHERE (metric = 'weekly_error' AND week IS NULL)\n",
+              "   OR metric IN ('avg_days_off', 'replays')\n",
+              "ORDER BY metric, line"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "62288a34e2fe5629926e804f0d72cc4c",
+        "question": [
+          "What are the biggest cash inflows and outflows in week 1?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT line_label, direction, method,\n",
+              "       ROUND(amount, 0) AS amount,\n",
+              "       ROUND(cash_effect, 0) AS cash_effect\n",
+              "FROM office_of_cfo.fsi_serving.cash_13w_lines\n",
+              "WHERE week = 1 AND amount <> 0\n",
+              "ORDER BY ABS(cash_effect) DESC"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "686af550bd2e50bbb0d2156419e1f93a",
+        "question": [
+          "Show weekly closing cash against minimum cash for the next 13 weeks."
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT week, week_start,\n",
+              "       ROUND(opening_cash, 0) AS opening_cash,\n",
+              "       ROUND(total_inflows, 0) AS inflows,\n",
+              "       ROUND(total_outflows, 0) AS outflows,\n",
+              "       ROUND(closing_cash, 0) AS closing_cash,\n",
+              "       ROUND(min_cash, 0) AS min_cash,\n",
+              "       ROUND(likely_low, 0) AS likely_low,\n",
+              "       ROUND(likely_high, 0) AS likely_high\n",
+              "FROM office_of_cfo.fsi_serving.cash_13w_weekly\n",
+              "ORDER BY week"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "72154609045051c698d9ff08f0468af7",
+        "question": [
+          "Which open customer invoices are already overdue, and how sure are we about when they will be paid?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT i.counterparty, i.invoice_id,\n",
+              "       ROUND(i.amount, 0) AS amount,\n",
+              "       i.due_date, i.days_past_due,\n",
+              "       i.expected_date, i.week, i.confidence,\n",
+              "       d.avg_days_vs_due\n",
+              "FROM office_of_cfo.fsi_serving.cash_13w_invoices i\n",
+              "JOIN office_of_cfo.fsi_serving.cash_13w_drivers d\n",
+              "  ON i.ledger = d.ledger AND i.counterparty = d.counterparty\n",
+              "WHERE i.ledger = 'customer' AND i.days_past_due > 0\n",
+              "ORDER BY i.amount DESC\n",
+              "LIMIT 20"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "7f435ebeb535503da4e300994c39480e",
+        "question": [
+          "Which customers are expected to pay us the most in the next 4 weeks?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT counterparty,\n",
+              "       COUNT(*) AS invoices,\n",
+              "       ROUND(SUM(amount), 0) AS expected_receipts,\n",
+              "       MIN(expected_date) AS first_expected,\n",
+              "       MAX(expected_date) AS last_expected\n",
+              "FROM office_of_cfo.fsi_serving.cash_13w_invoices\n",
+              "WHERE ledger = 'customer' AND week BETWEEN 1 AND 4\n",
+              "GROUP BY counterparty\n",
+              "ORDER BY expected_receipts DESC\n",
+              "LIMIT 10"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "7f6ee58478f75df787afdeb5d59029af",
+        "question": [
+          "What drives the monthly cash forecast?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT period,\n",
+              "       ROUND(net_income, 0) AS net_income,\n",
+              "       ROUND(dna, 0) AS dna,\n",
+              "       ROUND(-delta_ar, 0) AS cash_from_receivables,\n",
+              "       ROUND(-delta_inventory, 0) AS cash_from_inventory,\n",
+              "       ROUND(delta_ap, 0) AS cash_from_payables,\n",
+              "       ROUND(-capex, 0) AS capex,\n",
+              "       ROUND(-dividends, 0) AS dividends,\n",
+              "       ROUND(net_change_in_cash, 0) AS net_change_in_cash,\n",
+              "       driver_dso_days, driver_dpo_days, driver_dio_days, driver_capex_pct\n",
+              "FROM office_of_cfo.fsi_serving.cash_monthly_forecast\n",
+              "WHERE NOT is_actual\n",
+              "ORDER BY period"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "8accf95aeec35fb7a0694e91138b2af4",
+        "question": [
+          "What is the monthly cash forecast to year-end, and how much cash do we end the year with?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT period, is_actual, revenue_source,\n",
+              "       ROUND(operating_cash, 0) AS operating_cash,\n",
+              "       ROUND(investing_cash, 0) AS investing_cash,\n",
+              "       ROUND(financing_cash, 0) AS financing_cash,\n",
+              "       ROUND(net_change_in_cash, 0) AS net_change_in_cash,\n",
+              "       ROUND(ending_cash, 0) AS ending_cash\n",
+              "FROM office_of_cfo.fsi_serving.cash_monthly_forecast\n",
+              "ORDER BY period"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "8d5656173f855b76903c9c190937e806",
+        "question": [
+          "What is the largest one-off payment we could make in each week without going below minimum cash?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT subject AS week,\n",
+              "       ROUND(breaking_value, 0) AS max_one_off_payment,\n",
+              "       already_breached,\n",
+              "       ROUND(min_cash, 0) AS min_cash\n",
+              "FROM office_of_cfo.fsi_serving.cash_13w_stress_limits\n",
+              "WHERE shock = 'one_off_payment'\n",
+              "ORDER BY CAST(SUBSTRING(subject, 2) AS INT)"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "d7a7811d60f158cb9f14d7b18b09c7a9",
+        "question": [
+          "What is our lowest cash week in the next 13 weeks, and do we stay above minimum cash?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT week, week_start, week_end,\n",
+              "       ROUND(closing_cash, 0) AS closing_cash,\n",
+              "       ROUND(min_cash, 0) AS min_cash,\n",
+              "       ROUND(headroom_vs_min, 0) AS headroom_vs_min,\n",
+              "       below_min\n",
+              "FROM office_of_cfo.fsi_serving.cash_13w_weekly\n",
+              "WHERE is_lowest_week"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "e9fd147f3bc052c4b2c1c98d20fc7880",
+        "question": [
+          "How late can customers pay before we breach minimum cash?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT shock, subject, parameter, breaking_value,\n",
+              "       already_breached, breaches,\n",
+              "       ROUND(min_cash, 0) AS min_cash,\n",
+              "       summary\n",
+              "FROM office_of_cfo.fsi_serving.cash_13w_stress_limits\n",
+              "WHERE shock IN ('collections_slowdown', 'customer_late', 'customer_default')\n",
+              "ORDER BY shock, subject"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

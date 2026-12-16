@@ -94,11 +94,10 @@ export const LANDMARKS: Record<PageId, Landmark> = {
   "payment-behavior": { description: "Payment Behaviour container mounted, content rendered, no skeletons" },
   "data-sources": { description: "Lineage & Data Quality container mounted, lineage rendered, no skeletons" },
   settings: { description: "Settings container mounted, config form rendered, no skeletons" },
-  "ai-roi-executive": { description: "AI ROI Executive container mounted, content rendered, no skeletons" },
-  "ai-roi-spend": { description: "AI ROI Spend container mounted, content rendered, no skeletons" },
-  "ai-roi-roi": { description: "AI ROI return container mounted, content rendered, no skeletons" },
-  "ai-roi-org": { description: "AI ROI Org Explorer container mounted, content rendered, no skeletons" },
-  "ai-roi-efficiency": { description: "AI ROI Efficiency container mounted, content rendered, no skeletons" },
+  "ai-roi-overview": { description: "AI ROI Overview container mounted, content rendered, no skeletons" },
+  "ai-roi-spend": { description: "AI ROI AI spend container mounted, content rendered, no skeletons" },
+  "ai-roi-benefits": { description: "AI ROI Benefits container mounted, content rendered, no skeletons" },
+  "ai-roi-claims": { description: "AI ROI Benefit claims container mounted, queue rendered, no skeletons" },
 };
 
 export interface FeatureReadyPlan {

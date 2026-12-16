@@ -27,11 +27,10 @@ export const PAGE_LAYOUT: Record<PageId, LayoutMode> = {
   "adhoc-analysis": "wide",
   "payment-behavior": "wide",
   "data-sources": "wide",
-  "ai-roi-executive": "wide",
+  "ai-roi-overview": "wide",
   "ai-roi-spend": "wide",
-  "ai-roi-roi": "wide",
-  "ai-roi-org": "wide",
-  "ai-roi-efficiency": "wide",
+  "ai-roi-benefits": "wide",
+  "ai-roi-claims": "wide",
   settings: "standard",
 };
 

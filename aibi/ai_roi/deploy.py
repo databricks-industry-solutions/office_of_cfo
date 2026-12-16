@@ -3,9 +3,15 @@
 This script is intentionally not called by the builder. Run it explicitly only
 when provisioning is desired.
 
+    python3 aibi/ai_roi/deploy.py [--profile PROFILE] [all|industry ...]
+
 Environment:
-  DATABRICKS_CONFIG_PROFILE (or DATABRICKS_PROFILE): CLI profile
-  DATABRICKS_WAREHOUSE_ID: SQL warehouse (required)
+  DATABRICKS_CONFIG_PROFILE (or DATABRICKS_PROFILE): CLI profile, unless --profile
+  DATABRICKS_WAREHOUSE_ID: SQL warehouse (else the assets file's warehouse_id)
+  CFO_CATALOG: catalog holding the industry schemas (default: office_of_cfo)
+  CFO_ASSETS_FILE: where created ids are recorded (scripts/setup.py sets it)
+  CFO_GENERATED_DIR: the built artifacts (the folder build.py writes)
+  CFO_APP_NAME: names a second install's dashboards apart from the first
 """
 from __future__ import annotations
 
@@ -15,20 +21,23 @@ import os
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "data_generation"))
-from _common import require_warehouse, workspace_client  # noqa: E402
+from databricks.sdk import WorkspaceClient
 
-from industry_profiles import INDUSTRIES, profile  # noqa: E402  (the one industry list)
 ROOT = Path(__file__).resolve().parents[2]
-# Where created ids are recorded so re-runs update in place. scripts/setup.py
-# points this at the bundle target's state directory.
-ASSETS = Path(os.environ.get("CFO_ASSETS_FILE") or ROOT / "config" / "ai_roi_assets.json")
-# Built artifacts: the same folder build.py writes (see CFO_GENERATED_DIR there).
+if str(ROOT / "data_generation") not in sys.path:
+    sys.path.insert(0, str(ROOT / "data_generation"))
+
+from _common import WAREHOUSE_ID, assets_file, require_warehouse, workspace_client  # noqa: E402
+from ai_roi.v1 import markers_sql, v2_released  # noqa: E402
+from industry_profiles import INDUSTRIES, profile  # noqa: E402  (the one industry list)
+
+CATALOG = os.environ.get("CFO_CATALOG", "office_of_cfo")
+ASSETS = assets_file("CFO_ASSETS_FILE", "ai_roi_assets.json")
 GENERATED = Path(os.environ["CFO_GENERATED_DIR"]) / "aibi" if os.environ.get("CFO_GENERATED_DIR") \
     else Path(__file__).resolve().parent / "generated"
 
 
-def _host(client) -> str:
+def _host(client: WorkspaceClient) -> str:
     return (client.config.host or "").rstrip("/")
 
 
@@ -45,6 +54,25 @@ def _refresh_env(config: dict) -> None:
     config["app_env"] = env
 
 
+def _released(client: WorkspaceClient, warehouse_id: str, industry: str) -> bool:
+    """v2's mv_ai_roi has replaced v1's in this industry (cutover has run)."""
+    r = client.statement_execution.execute_statement(
+        warehouse_id=warehouse_id, statement=markers_sql(f"{CATALOG}.{industry}_serving"), wait_timeout="30s")
+    state = r.status.state.value if r.status and r.status.state else "UNKNOWN"
+    if state != "SUCCEEDED":
+        raise SystemExit(f"{industry}: could not read the release markers ({state})")
+    rows = (r.result.data_array if r.result else None) or []
+    return v2_released({row[0] for row in rows})
+
+
+def _refuse_before_release(client: WorkspaceClient, warehouse_id: str, industries) -> None:
+    """These assets read v2's mv_ai_roi: PATCHing them while v1 is live would break v1's prod app."""
+    pending = [i for i in industries if not _released(client, warehouse_id, i)]
+    if pending:
+        raise SystemExit("Refusing to deploy: cutover has not run in " + ", ".join(pending)
+                         + " (data_generation/ai_roi/cutover.py --release)")
+
+
 def _display_name(industry: str) -> str:
     """Dashboard names must be unique in the folder they are created in, so a second
     install in the same workspace (another app name, via --target) gets its own."""
@@ -53,7 +81,7 @@ def _display_name(industry: str) -> str:
     return f"{name} ({app})" if app and app != "office-of-cfo" else name
 
 
-def deploy(industry: str, client, warehouse_id: str, config: dict) -> None:
+def deploy(industry: str, client: WorkspaceClient, warehouse_id: str, config: dict) -> None:
     dashboard = GENERATED / f"{industry}.dashboard.json"
     if not dashboard.exists():
         raise SystemExit(f"Build first: python3 aibi/ai_roi/build.py {industry}")
@@ -91,11 +119,13 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("industry", nargs="*", choices=(*INDUSTRIES, "all"),
                         help="industries to process (default: all)")
+    parser.add_argument("--profile", help="CLI profile (default: DATABRICKS_CONFIG_PROFILE)")
     args = parser.parse_args()
-    warehouse_id = require_warehouse()
     config = json.loads(ASSETS.read_text()) if ASSETS.exists() else {"industries": {}}
-    client = workspace_client()
+    warehouse_id = WAREHOUSE_ID or config.get("warehouse_id") or require_warehouse()
+    client = WorkspaceClient(profile=args.profile) if args.profile else workspace_client()
     selected = INDUSTRIES if not args.industry or "all" in args.industry else tuple(args.industry)
+    _refuse_before_release(client, warehouse_id, selected)
     for industry in selected:
         deploy(industry, client, warehouse_id, config)
     _refresh_env(config)

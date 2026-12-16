@@ -665,6 +665,8 @@ export interface CloseConfig {
   target_close_bd: number;
 }
 
+export type GenieTopic = "cash";
+
 export interface GenieAnswer {
   conversation_id: string;
   message_id: string;
@@ -675,7 +677,7 @@ export interface GenieAnswer {
 
 // ---- Personas, org hierarchy, scope --------------------------------------
 export type ScopeType =
-  | "consolidated" | "region" | "legal_entity" | "business_unit" | "business_line" | "use_case";
+  | "consolidated" | "region" | "legal_entity" | "business_unit" | "business_line";
 
 export interface Scope {
   scope_type: ScopeType;
@@ -714,6 +716,19 @@ function qsMerge(s: Scope | undefined, extra: Record<string, string | undefined>
     if (v !== undefined && v !== null && v !== "") parts.push(`${k}=${encodeURIComponent(v)}`);
   }
   return parts.length ? `?${parts.join("&")}` : "";
+}
+
+/** The signed-in user (GET /api/me). In "sso" mode the roles come from workspace
+ * groups and the server enforces them; "demo" keeps the "enter as a role" picker. */
+export interface Session {
+  mode: "sso" | "demo";
+  data_identity: "user" | "app";
+  signed_in: boolean;
+  email: string | null;
+  name: string | null;
+  roles: string[];
+  role_source: "groups" | "users" | "default" | "demo" | "none";
+  role_groups: Record<string, string[]>;
 }
 
 export interface Persona {
@@ -1338,6 +1353,86 @@ export interface TreasuryForecast {
   }[];
 }
 
+// ── 13-Week Cash accuracy backtest — GET /treasury/backtest ────────────────
+// Weekly replays of past closes, scored against settled invoices, vs a
+// "pays on the due date" baseline. Ratios are fractions (0.27 = 27%).
+export interface BacktestWeek {
+  week: number; actual: number;
+  wape: number | null; bias: number | null;
+  due_date_wape: number | null; due_date_bias: number | null;
+  /** Share of the row's settled flow that lands in this week (late weeks ≈ 0). */
+  share_of_flow: number | null;
+}
+
+export interface BacktestRow {
+  id: string; label: string; actual: number;
+  wape: number | null; due_date_wape: number | null;
+  by_week: BacktestWeek[];
+}
+
+export interface BacktestBand { p10: number | null; p50: number | null; p90: number | null; }
+
+export interface TreasuryBacktest {
+  cutoff: string; display_cutoff: string; horizon_weeks: number;
+  replays: {
+    count: number; step_days: number; invoices_scored: number;
+    first_as_of: string | null; last_as_of: string | null;
+    display_first_as_of: string | null; display_last_as_of: string | null;
+  };
+  rows: BacktestRow[];
+  /** Net (receipts − payments). cash_error = forecast − actual, cumulative to the week. */
+  net: {
+    week: number; error_share: number | null; due_date_error_share: number | null;
+    cash_error: BacktestBand; due_date_cash_error: BacktestBand;
+  }[];
+  confidence: {
+    confidence: CashConfidence; promised: { min: number; max: number };
+    invoices: number; amount: number; hit_rate: number | null; amount_hit_rate: number | null;
+    verdict: "calibrated" | "over_confident" | "under_confident" | null;
+  }[];
+  days_error: { mae: number | null; due_date_mae: number | null; p10: number | null; p50: number | null; p90: number | null };
+}
+
+// ── 13-Week Cash stress — POST /treasury/stress ─────────────────────────────
+export type StressShock =
+  | { kind: "customer_delay"; counterparty: string; days?: number; default?: boolean }
+  | { kind: "collections_slowdown"; days: number }
+  | { kind: "regional_disruption"; region: string; supplier_days_earlier?: number; sales_cut_pct?: number; from_week?: number }
+  | { kind: "one_off"; amount: number; week: number };
+
+export interface StressPath {
+  closing_cash: number[]; net_flow: number[];
+  lowest_cash: number; lowest_week: number;
+  first_breach_week: number | null;
+  funding_needed: number | null; headroom: number | null;
+}
+
+export interface StressBreakingPoint {
+  kind: StressShock["kind"]; parameter: "days" | "sales_cut_pct" | "amount" | "default";
+  /** Smallest severity that breaches minimum cash; null = no breach even at max_tested. */
+  value: number | null; already_breached?: boolean; max_tested?: number; breaches?: boolean;
+}
+
+export interface StressProbability {
+  probability: number | null; simulations: number;
+  lowest_cash: { p10: number | null; p50: number | null; p90: number | null };
+}
+
+export interface TreasuryStress {
+  as_of: string; display_as_of: string; min_cash: number | null;
+  weeks: TreasuryWeek[];
+  shocks: StressShock[];
+  base: StressPath; stressed: StressPath;
+  /** Per changed line: cash effect by week (+ = more cash than base). */
+  changes: { id: string; label: string; direction: "in" | "out"; cash_effect: number[]; total: number }[];
+  breaking_points: StressBreakingPoint[];
+  probability: { base: StressProbability; stressed: StressProbability | null } | null;
+  options: {
+    customers: { counterparty: string; open_amount: number }[];
+    regions: { region: string; sales_share: number; supplier_open: number }[];
+  };
+}
+
 export interface ScenarioPlan {
   scenario_id: string; name: string;
   status: "baseline" | "draft" | "committed" | "published" | "archived";
@@ -1466,10 +1561,19 @@ export interface HistNarrative {
   period: string; available: boolean; narrative: string; facts: string[];
 }
 
-// What the demo was installed with (scripts/setup.py --company / --industries).
+// What the demo was installed with (scripts/setup.py --company / --industries), and
+// whether the Brandfetch company picker is on (BRANDFETCH_CLIENT_ID is set).
 export interface DeploymentInfo {
   company: string;
   industries: string[];
+  branding?: boolean;
+}
+
+export interface BrandCandidate {
+  name: string;
+  domain: string;
+  icon: string;
+  logo: string;
 }
 
 // ── Market Insights (driver identification) ─────────────────────────────────
@@ -1524,192 +1628,14 @@ export interface MarketSignalsResponse {
   events: MarketSignal[];
 }
 
-// ── AI ROI ──────────────────────────────────────────────────────────────────
-export type AiRoiDimension = "business_unit" | "use_case" | "market" | "model" | "environment" | "org_unit" | "consumer";
-export interface AiRoiNativeAssets {
-  dashboard?: string;
-  genie?: string;
-  metric_view?: string;
-}
-export interface AiRoiSummary {
-  run_cost: number; ai_run_cost?: number; fully_loaded_cost: number;
-  realised_value?: number; realised_value_all: number;
-  realised_value_proven: number; net_value: number; run_rate_rodt: number | null;
-  programme_rodt: number | null; profitability_index: number | null;
-  profitability_index_proven: number | null; tokens: number; requests: number;
-  net_run_rate_value?: number | null; cash_breakeven_month?: number | null;
-  simple_payback_months?: number | null; ramp_drag_months?: number | null;
-  previous?: { ai_run_cost?: number; run_cost?: number; run_rate_rodt?: number | null };
-  spend_concentration_top10?: number | null; unattributed_cost?: number;
-  tagging_coverage?: number | null;
-  confidence_mix?: Record<string, number>;
-  net_ai_value?: number;
-  amortised_investment?: number;
-  vpmt?: number | null;
-  cost_per_outcome?: number | null;
-}
-export interface AiRoiAttributionPolicy {
-  attribution_policy_id: string; policy_name: string; owner_role: string;
-  rule: string; method: string; signed_off_on: string | null; review_due_on: string | null;
-}
-export interface AiRoiUseCaseDetail {
-  use_case_id: string; name: string; org_unit_bk: string; category: string;
-  status: string; launched_on: string | null; summary: AiRoiSummary;
-  breakeven: NonNullable<AiRoiExecutive["breakeven"]>;
-  attribution_policy: AiRoiAttributionPolicy | null;
-  value_categories: { category: string; amount_usd: number }[];
-}
-export interface AiRoiExecutive {
-  summary: AiRoiSummary;
-  break_even_at: number;
-  exception: { key: string; profitability_index: number | null; profitability_index_proven: number | null } | null;
-  trend: { period: string; run_cost: number; realised_value: number; fully_loaded_cost?: number }[];
-  breakeven?: {
-    crossover_month?: number | null;
-    simple_payback_months?: number | null;
-    ramp_drag_months?: number | null;
-    last_actual_index?: number | null;
-    band_low?: (number | null)[] | null;
-    band_high?: (number | null)[] | null;
-    months?: { period?: string | null; cum_value?: number | null; cum_outlay?: number | null }[];
-  };
-  what_changed?: { key: string; label: string; value: number; delta: number }[];
-  markets?: string[];
-  native_assets: AiRoiNativeAssets;
-}
-export interface AiRoiOrgNode {
-  key: string; name: string; level: number; run_cost: number; realised_value: number;
-  ai_run_cost?: number; run_rate_rodt?: number | null;
-  fully_loaded_cost?: number; profitability_index?: number | null;
-  children: AiRoiOrgNode[];
-}
-export interface AiRoiOrg { tree: AiRoiOrgNode[]; node_count: number; hierarchy_as_of?: string | null }
-export interface AiRoiOrgDetail {
-  scope_label: string;
-  summary: AiRoiSummary;
-  children: { key: string; label: string; value: number; share: number }[];
-  consumers: { key: string; label: string; value: number }[];
-  spend_trend?: { period: string | null; group?: string | null; key?: string | null; run_cost: number }[];
-}
-export interface AiRoiEfficiency {
-  models: {
-    model_id: string; name: string; tier: string; model_class?: string | null; run_cost: number; tokens: number; requests: number;
-    ai_run_cost?: number; total_tokens?: number;
-    cost_per_mtok: number | null; blended_cost_per_mtok?: number | null; cost_per_request?: number | null;
-  }[];
-  trend: { period: string; run_cost: number; cost_per_mtok: number | null; blended_cost_per_mtok?: number | null }[];
-  waste: {
-    run_cost: number; cache_ratio: number | null; retried_requests: number; failed_requests: number;
-    cache_saving_usd?: number; retry_waste_usd?: number; token_efficiency_ratio?: number | null;
-  };
-}
-export interface AiRoiProvenance {
-  provider: string; serving_schema: string; source_tables: string[];
-  freshness: { max_event_date: string | null; max_event_time?: string | null; row_count: number; degraded?: boolean; lag_seconds?: number };
-  coverage: { business_units: number; use_cases: number; unattributed_periods: number };
-  native_assets: AiRoiNativeAssets;
-  tagging_coverage?: number; unattributed_cost?: number; cost_model_version?: string;
-  capabilities?: string[];
-  rate_card?: {
-    model_id: string; name: string; provider: string;
-    price_input_per_mtok: number; price_output_per_mtok: number;
-    price_in_per_mtok?: number; price_out_per_mtok?: number; price_cached_in_per_mtok?: number;
-  }[];
-  hierarchy_as_of?: string | null;
-  reorganised_units?: (string | { org_unit_bk: string; name: string; note?: string })[];
-}
-export interface AiRoiGatewayTelemetry {
-  available: boolean; reason?: string; detail?: string; table?: string; source?: string;
-  freshness?: string; built_at?: string | null; days?: number; from?: string | null;
-  to?: string | null; requests?: number; peak_requesters?: number; total_tokens?: number;
-  failed_requests?: number; distinct_models?: number;
-  series?: { usage_date: string; requests: number; tokens: number; failed: number; requesters: number }[];
-  by_destination_type?: { destination_type: string; requests: number; tokens: number }[];
-  top_destinations?: { name: string; destination_type: string; requests: number; tokens: number; p95_latency_ms: number | null }[];
-}
-export interface AiRoiLeagueRow {
-  use_case_id: string; name: string; org_unit_bk?: string; status?: string;
-  ai_run_cost: number; realised_value: number; run_rate_rodt: number | null;
-  vpmt: number | null; cash_breakeven_month: number | null;
-  cash_breakeven_days?: number | null; variance?: number | null;
-  confidence_mix: Record<string, number>; rodt_trend: number[];
-}
-/** One unit in the profitability ranking. `pi_all` / `pi_proven` are the GROSS
- *  profitability index (realised value / fully loaded cost), so break-even is
- *  1.0. Do not confuse with `run_rate_rodt`, which is NET (break-even at 0). */
-export interface AiRoiProfitabilityRow {
-  key: string; label: string;
-  run_cost: number; amortised_build: number; allocated_build: number;
-  fully_loaded_cost: number; realised_value_all: number; realised_value_proven: number;
-  /** All value (metered + attested + modelled) / fully loaded cost. */
-  pi_all: number | null;
-  /** Metered + attested value only / fully loaded cost. */
-  pi_proven: number | null;
-  revenue_per_mtok: number | null; loaded_cost_per_mtok: number | null;
-  total_tokens: number;
-}
-export interface AiRoiAllocationPolicy {
-  allocation_policy_id: string; policy_name: string; basis: string; owner_role: string;
-  rule: string; signed_off_on: string | null; review_due_on: string | null;
-}
-export interface AiRoiProfitability {
-  dimension: AiRoiDimension; group_by: AiRoiDimension; period_basis: string;
-  /** Profitability-index threshold (1.0). */
-  break_even_at: number;
-  below_break_even: number; below_break_even_proven: number; counted: number;
-  allocation_policy: AiRoiAllocationPolicy | null;
-  /** Ranked lowest `pi_all` first, nulls last. */
-  rows: AiRoiProfitabilityRow[];
-}
-
 export const api = {
   closeStatus: (s?: Scope) => get<CloseStatus>(`/close-status${scopeQS(s)}`),
   marketSignals: () => get<MarketSignalsResponse>("/market-signals"),
   driverSensitivities: () => get<DriverSensitivitiesResponse>("/driver-sensitivities"),
   marketDrivers: () => get<MarketDriversResponse>("/market-drivers"),
-  aiRoiExecutive: (s?: Scope) => get<AiRoiExecutive>(`/ai-roi/executive${scopeQS(s)}`),
-  aiRoiMetricsSummary: (s?: Scope) => get<AiRoiSummary>(`/ai-roi/metrics/summary${scopeQS(s)}`),
-  aiRoiBreakdown: (groupBy: string, s?: Scope) =>
-    get<{ group_by: string; metric: string; rows: { key: string; label: string; value: number; delta: number; delta_pct: number | null; share: number; model_class?: string | null }[] }>(
-      `/ai-roi/metrics/breakdown${qsMerge(s, { metric: "ai_run_cost", group_by: groupBy, sort: "value" })}`),
-  aiRoiValueBreakdown: (groupBy: string, s?: Scope, limit = 12) =>
-    get<{ group_by: string; metric: string; rows: { key: string; label: string; value: number; delta: number; delta_pct: number | null; share: number; model_class?: string | null }[] }>(
-      `/ai-roi/metrics/breakdown${qsMerge(s, { metric: "realised_value", group_by: groupBy, sort: "value", limit: String(limit) })}`),
-  aiRoiTimeseries: (groupBy: string, s?: Scope) =>
-    get<{ series: { period: string; group?: string; value: number | null }[] }>(
-      `/ai-roi/metrics/timeseries${qsMerge(s, { metric: "ai_run_cost", group_by: groupBy })}`),
-  /** Ungrouped monthly AI run cost: one point per month in the scoped window. */
-  aiRoiRunCostByMonth: (s?: Scope) =>
-    get<{ series: { period: string | null; value: number | null }[] }>(
-      `/ai-roi/metrics/timeseries${qsMerge(s, { metric: "ai_run_cost" })}`),
-  aiRoiLeague: (s?: Scope, ratio = "run_rate_rodt") =>
-    get<{ ratio: string; rows: AiRoiLeagueRow[] }>(
-      `/ai-roi/roi/league-table${qsMerge(s, { ratio })}`),
-  aiRoiProfitability: (s?: Scope, dimension: AiRoiDimension = "business_unit") =>
-    get<AiRoiProfitability>(`/ai-roi/profitability${qsMerge(s, { dimension })}`),
-  aiRoiBreakeven: (s?: Scope, markets?: string[]) =>
-    get<NonNullable<AiRoiExecutive["breakeven"]>>(
-      `/ai-roi/roi/breakeven${qsMerge(s, { market: markets?.length ? markets.join(",") : undefined })}`),
-  aiRoiUseCase: (id: string, s?: Scope) =>
-    get<AiRoiUseCaseDetail>(`/ai-roi/roi/use-case/${encodeURIComponent(id)}${scopeQS(s)}`),
-  aiRoiUseCaseEvents: (id: string, kind = "value", s?: Scope) =>
-    get<{ kind: string; events: { event_date: string; category: string; amount_usd: number; confidence: string; source_system: string; note?: string }[] }>(
-      `/ai-roi/roi/use-case/${encodeURIComponent(id)}/events${qsMerge(s, { kind })}`),
-  aiRoiOrg: (s?: Scope) => get<AiRoiOrg>(`/ai-roi/org${scopeQS(s)}`),
-  aiRoiOrgDetail: (s?: Scope) => get<AiRoiOrgDetail>(`/ai-roi/org/detail${scopeQS(s)}`),
-  aiRoiBudgets: (s?: Scope) => get<{ budget_variance: { budget_usd: number; prorated_budget_usd: number; actual_usd: number; variance_usd: number; variance_pct: number | null; forecast_period_end_usd: number } | null }>(`/ai-roi/budgets${scopeQS(s)}`),
-  aiRoiAnomalies: (s?: Scope) => get<{ anomalies: { org_unit_bk: string; usage_date: string; cost_usd: number; z: number }[] }>(`/ai-roi/anomalies${scopeQS(s)}`),
-  aiRoiInvocations: (cursor = 0, s?: Scope) =>
-    get<{ items: { invocation_id: string; event_time: string; consumer_id: string; model_id: string; input_tokens: number; output_tokens: number; latency_ms: number; status_code: number; cost_usd: number; request_tags?: Record<string, string> }[]; next_cursor: number | null }>(
-      `/ai-roi/invocations${qsMerge(s, { cursor: String(cursor), limit: "25" })}`),
-  aiRoiEfficiency: (s?: Scope) => get<AiRoiEfficiency>(`/ai-roi/efficiency${scopeQS(s)}`),
-  aiRoiProvenance: () => get<AiRoiProvenance>("/ai-roi/provenance/status"),
-  aiRoiProvenanceMetric: (id: string, s?: Scope) => get<{
-    metric_id: string; label: string; formula: string; unit: string;
-    inputs: string[]; row_count: number; confidence_mix: Record<string, number>;
-  }>(`/ai-roi/provenance/metric/${encodeURIComponent(id)}${scopeQS(s)}`),
-  aiRoiGatewayTelemetry: () => get<AiRoiGatewayTelemetry>("/ai-roi/gateway/telemetry"),
   deployment: () => get<DeploymentInfo>("/deployment"),
+  brandSearch: (name: string) =>
+    get<BrandCandidate[]>(`/branding/search?name=${encodeURIComponent(name)}`),
   dqChecks: () => get<DqCheck[]>("/dq-checks"),
   reconBreaks: (s?: Scope) => get<ReconBreak[]>(`/recon-breaks${scopeQS(s)}`),
   trialBalance: (s?: Scope) => get<TrialBalanceRow[]>(`/trial-balance${scopeQS(s)}`),
@@ -1756,6 +1682,7 @@ export const api = {
   explainVariance: (body: { control_account_code: string; business_unit_id: string; explanation: string }) =>
     post<{ ref: string; status: string; explained_by: string }>("/variance-explanations", body),
 
+  me: () => get<Session>("/me"),
   personas: () => get<{ personas: Persona[] }>("/personas"),
   orgTree: () => get<OrgTree>("/org-tree"),
   kpis: (s?: Scope) => get<WorkingCapitalKpis>(`/kpis${scopeQS(s)}`),
@@ -1801,8 +1728,11 @@ export const api = {
   // Peers of the configured company, derived by the model on the server. Every name
   // is resolver-validated there, so an empty list means "couldn't derive a peer
   // set" (never a chip that fails when clicked).
-  competitorPeerSuggestions: () =>
-    get<{ company: string; picks: string[] }>("/competitor-search/peer-suggestions"),
+  /** Peers of `company` (the picked brand, honoured only when branding is on), else of
+   *  the company the demo was installed for. */
+  competitorPeerSuggestions: (company = "") =>
+    get<{ company: string; picks: string[] }>(
+      `/competitor-search/peer-suggestions${company ? `?company=${encodeURIComponent(company)}` : ""}`),
   addCompetitor: (c: { source: string; key: string; name: string }) =>
     post<{ started: boolean; name: string }>("/competitor-search/add", c),
   competitorRunStatus: () => get<SearchRunStatus>("/competitor-search/run-status"),
@@ -1840,11 +1770,15 @@ export const api = {
   sources: () => get<SourceFile[]>("/sources"),
   lineage: () => get<Lineage>("/lineage"),
   provenance: () => get<Provenance>("/audit/provenance"),
-  genieSuggestions: () => get<{ space_id: string; questions: string[] }>("/genie/suggestions"),
-  genieEmbed: () => get<{ space_id: string; url: string }>("/genie/embed"),
-  genieAsk: (content: string) => post<GenieAnswer>("/genie/conversations", { content }),
-  genieFollowUp: (conversationId: string, content: string) =>
-    post<GenieAnswer>(`/genie/conversations/${encodeURIComponent(conversationId)}/messages`, { content }),
+  // topic "cash" → the industry's Cash Flow Forecasting space (falls back to the close space).
+  genieSuggestions: (topic?: GenieTopic) =>
+    get<{ space_id: string; topic: GenieTopic | null; questions: string[] }>(`/genie/suggestions${topic ? `?topic=${topic}` : ""}`),
+  genieEmbed: (topic?: GenieTopic) =>
+    get<{ space_id: string; url: string }>(`/genie/embed${topic ? `?topic=${topic}` : ""}`),
+  genieAsk: (content: string, topic?: GenieTopic) =>
+    post<GenieAnswer>("/genie/conversations", { content, topic }),
+  genieFollowUp: (conversationId: string, content: string, topic?: GenieTopic) =>
+    post<GenieAnswer>(`/genie/conversations/${encodeURIComponent(conversationId)}/messages`, { content, topic }),
   // Root-cause analysis of the close's open reconciliation breaks, answered by
   // the dedicated investigation Genie space. Optional custom question.
   genieInvestigate: (content?: string) =>
@@ -1893,6 +1827,9 @@ export const api = {
   closeActivity: () => get<TaskActivity[]>("/close-activity"),
 
   treasury13w: () => get<TreasuryForecast>("/treasury/13w"),
+  treasuryBacktest: () => get<TreasuryBacktest>("/treasury/backtest"),
+  treasuryStress: (shocks: StressShock[], min_cash?: number) =>
+    post<TreasuryStress>("/treasury/stress", { shocks, min_cash }),
   scenarioDrivers: () => get<{ drivers: DriverDef[] }>("/scenario/drivers"),
   scenarioProject: (assumptions: Record<string, number>, as_of?: string) =>
     post<ProjectResult>("/scenario/project", { assumptions, as_of }),
@@ -1934,7 +1871,7 @@ export const fmtCompact = (v: string | number | null | undefined): string => {
   if (Number.isNaN(n)) return "—";
   const a = Math.abs(n);
   const s = n < 0 ? "−" : "";
-  if (a >= 1_000_000) return `${s}$${(a / 1_000_000).toFixed(1)}M`;
+  if (a >= 999_500) return `${s}$${(a / 1_000_000).toFixed(1)}M`;     // rounds to $1000K: show $1.0M
   if (a >= 10_000) return `${s}$${Math.round(a / 1_000)}K`;
   return `${s}$${Math.round(a).toLocaleString("en-US")}`;
 };
@@ -1943,4 +1880,632 @@ export const fmtSignedCompact = (v: string | number | null | undefined): string 
   const n = typeof v === "string" ? parseFloat(v) : v ?? 0;
   if (Number.isNaN(n)) return "—";
   return (n > 0 ? "+" : "") + fmtCompact(n);
+};
+
+// ---------------------------------------------------------------------------
+// AI ROI v2 (CFO lens). The API already speaks display months, so these
+// fetchers skip the demo-calendar shift (`toDisplayPayload`) the others apply.
+// Money is USD; ratios are fractions (2.09 = +209%); a gated value is
+// `{ value: null, na: reason }`.
+// ---------------------------------------------------------------------------
+export type AiRoiScopeType = "consolidated" | "region" | "legal_entity" | "business_unit" | "business_line";
+/** pm: last month; py: last calendar year; custom: ``start``..``end`` (months picked on the calendar). */
+export type AiRoiWindow = "mtd" | "pm" | "qtd" | "ytd" | "py" | "t12m" | "fy" | "custom";
+export type AiRoiCompare = "prior" | "prior_year" | "budget";
+export type AiRoiNa =
+  | "no_data" | "below_materiality" | "negative_spend" | "no_project_cost"
+  | "low_project_cost_coverage" | "not_applicable" | "no_revenue" | "no_token_spend" | "untagged_spend"
+  | "pending_validation" | "no_budget" | "no_target";
+export type AiRoiStatus = "on_track" | "watch" | "at_risk" | "insufficient_data";
+export type AiRoiBreakevenState = "actual" | "forecast" | "not_within_forecast" | "na" | "no_data";
+export type AiRoiPhase = "build" | "ramp_up" | "run";
+
+/** A gated figure: a ratio (fraction) or money, depending on the field. */
+export interface AiRoiValue { value: number | null; na?: AiRoiNa; low_base?: boolean }
+
+/** The module's own selection (the period comes from the global picker, except for a custom range). */
+export interface AiRoiSelection {
+  scope_type: AiRoiScopeType;
+  scope_id: string;
+  project: string;            // "all" | "none" | a project code
+  window: AiRoiWindow;
+  compare: AiRoiCompare;
+  /** A custom window's first and last months (display calendar); set for ``custom`` only. */
+  start?: string;
+  end?: string;
+}
+
+export interface AiRoiSelectionEcho extends Omit<AiRoiSelection, "start"> {
+  period: string;
+  start?: string | null;
+  close_period: string;
+  /** the last closed month: the headline windows end here (the month in close is in the charts only) */
+  last_closed?: string;
+  first_period: string | null;
+}
+
+export interface AiRoiBase {
+  available: true;
+  selection: AiRoiSelectionEcho;
+  months: { actual: string[]; forecast: string[]; compare: string[] };
+  missing_months: { actual: string[]; compare: string[] };
+  units: Record<string, string>;
+}
+
+export interface AiRoiUnavailable { available: false; reason: string; code: string }
+export type AiRoiResult<T> = T | AiRoiUnavailable;
+
+export interface AiRoiProjectOption {
+  project_code: string; project_name: string; launch_period: string; has_project_cost: boolean;
+  /** Where the project has spend or approved benefits (absent from a server before 4 Nov: every entity). */
+  business_units?: string[]; business_lines?: string[];
+}
+export interface AiRoiOptions {
+  available: true;
+  units: Record<string, string>;
+  regions: {
+    region: string;
+    legal_entities: {
+      legal_entity_id: string; legal_entity_name: string;
+      business_units: { business_unit_id: string; business_unit_name: string }[];
+    }[];
+  }[];
+  business_lines: string[];
+  projects: AiRoiProjectOption[];
+  close_period: string;
+  last_closed?: string;
+  first_period: string | null;
+  windows: AiRoiWindow[];
+  compares: AiRoiCompare[];
+  /** The industry's Genie space and AI/BI dashboard, once they read v2's metric view (null before). */
+  links?: { genie: string | null; dashboard: string | null } | null;
+}
+
+/** A judged figure's colour, set by the server's rules (``ai_roi_engine/tones.py``): neutral where nothing is judged. */
+export type AiRoiTone = "good" | "warn" | "bad" | "neutral";
+/** A share with its tone (attainment against plan or target). */
+export interface AiRoiToned { value: number | null; tone: AiRoiTone }
+/** One "Needs attention" line: the text carries copy placeholders (``fillCopy``); ``target``: the panel's testid. */
+export interface AiRoiAttentionItem {
+  kind: string; tone: "bad" | "warn"; amount: number; target: string; text: string;
+  /** the row in the target panel (a project, bucket or benefit type; absent or null: the panel), and what to do */
+  key?: string | null; next?: string;
+}
+
+export interface AiRoiFullYear {
+  forecast_months: string[];
+  token_spend: number | null; token_budget: number | null;
+  benefits: number | null; planned_benefits: number | null;
+  rotu: AiRoiValue; rotu_budget: AiRoiValue;
+  project_spend: { capex: number | null; capex_plan: number | null; opex: number | null; opex_plan: number | null };
+  /** token spend + other OpEx + CapEx, against the budget + plan */
+  all_in: { actual: number; plan: number };
+  tones: Record<"all_in" | "token_spend" | "opex" | "capex", AiRoiTone>;
+}
+
+export interface AiRoiSummaryV2 extends AiRoiBase {
+  /** Approved claims only; `with_pending`: the return if the pending claims were approved too (null: none pending). */
+  /** `target`: the return the targets ask of this spend (each unit's or project's, weighted by token spend). */
+  /** `tone`: against the target; `change_tone`: the change against the comparison. */
+  rotu: AiRoiValue & { floor: AiRoiValue; with_pending: AiRoiValue | null; compare: AiRoiValue; floor_to_date?: boolean;
+    target?: AiRoiValue; tone: AiRoiTone; change_tone: AiRoiTone };
+  net_ai_return: AiRoiValue & { floor: AiRoiValue; compare: AiRoiValue; change_tone: AiRoiTone };
+  token_spend: { value: number | null; compare: number | null; pt: number | null; pt_share: AiRoiValue;
+    change_tone: AiRoiTone };
+  benefits: {
+    /** Approved by finance (what counts); `pending`: claims waiting for review, not counted. */
+    realised: number | null; pending: number | null; forecast: number | null;
+    pending_latest?: number | null;
+    flagged: number | null; floor: number | null; planned: number | null; compare: number | null;
+    /** The benefits the return targets ask of the window's token spend (null: no targets seeded). */
+    target?: number | null;
+    by_evidence: Record<"metered" | "attested" | "modelled" | "forecast", number | null>;
+    /** `tone`: approved against plan; `change_tone`: against the comparison */
+    tone: AiRoiTone; change_tone: AiRoiTone;
+  };
+  ai_opex: number | null;
+  ai_capex: number | null;
+  full_year: AiRoiFullYear;
+  context: { pct_of_revenue: AiRoiValue; project_code_coverage: AiRoiValue; project_cost_coverage: AiRoiValue };
+  attention: AiRoiAttentionItem[];
+}
+
+export interface AiRoiBreakevenPoint {
+  period: string; actual: boolean;
+  benefits: number; capex: number; opex: number;
+  cum_benefits: number; cum_capex: number; cum_opex: number;
+}
+export interface AiRoiBreakevenV2 extends AiRoiBase {
+  state: AiRoiBreakevenState;
+  na?: AiRoiNa;
+  month: string | null;
+  payback_months?: number;
+  project_cost_coverage: number | null;
+  series: AiRoiBreakevenPoint[];
+}
+
+/** What to know about a project's dot beyond its position. ``too_early`` projects are not placed. */
+export interface AiRoiFlag {
+  kind: "too_early" | "ramp_up" | "no_cost" | "modelled" | "behind_plan" | "net_negative" | "diverges";
+  label: string; severity: "info" | "warn" | "bad";
+}
+
+export interface AiRoiPortfolioProject {
+  project_code: string; project_name: string; launch_period: string; has_project_cost: boolean;
+  owner: string | null;
+  phase: AiRoiPhase; phase_source: "register" | "derived"; months_live: number | null; ramp_up_months: number;
+  phase_note?: string | null;
+  project_spend_to_date: { actual: number | null; plan: number | null };
+  rotu: AiRoiValue; rotu_target?: AiRoiValue; token_spend: number | null; ai_spend: number | null;
+  benefits: number | null; net_ai_return: AiRoiValue; evidence_floor_share: AiRoiValue;
+  /** The forecast over the portfolio's ``forward_months`` if the project carries on (the quadrants read it). */
+  forward?: AiRoiForward;
+  /** the return over the last three closed months, whose trend the forecast extends */
+  recent?: { rotu: AiRoiValue; rotu_target: AiRoiValue };
+  breakeven: { state: AiRoiBreakevenState; month: string | null; na?: AiRoiNa };
+  status: AiRoiStatus; reason: string; status_as_at: string;
+  /** caveats on the dot; absent from an older API */
+  flags?: AiRoiFlag[];
+  ytd_benefits: number | null; ytd_plan: number | null; ytd_vs_plan: AiRoiValue & { tone: AiRoiTone };
+  /** the last closed month the year-to-date figures run to */
+  ytd_to?: string;
+  /** the return as a share of target: the window, the trend's base months and the forecast */
+  attainment: Record<"actual" | "recent" | "forward", AiRoiToned>;
+  /** where the card places it: ``quadrant`` only when placed on a card of two or more */
+  position: AiRoiPosition;
+}
+export type AiRoiQuadrant = "scale" | "grow" | "review" | "watch";
+export interface AiRoiPosition {
+  attainment: number | null;
+  placement: "placed" | "build" | "too_early" | "no_forecast";
+  quadrant: AiRoiQuadrant | null;
+}
+export interface AiRoiPortfolioBucket {
+  key: string; bucket: true; token_spend: number | null; ai_spend: number | null; benefits: number | null;
+}
+/** A forecast for the months after the close: spend on trend and plan, benefits at plan x realisation. */
+export interface AiRoiForward {
+  token_spend: number | null; ai_spend: number | null; benefits: number | null;
+  /** what the return targets ask of the forecast token spend, in dollars (null without targets) */
+  target_benefits?: number | null;
+  /** the benefits against that target */
+  benefits_tone: AiRoiTone;
+  rotu: AiRoiValue; rotu_target: AiRoiValue;
+}
+
+export interface AiRoiPortfolioV2 extends AiRoiBase {
+  projects: AiRoiPortfolioProject[];
+  forward_months?: string[];
+  buckets: AiRoiPortfolioBucket[];
+  programme: { token_spend: number | null; ai_spend: number | null; benefits: number | null; rotu: AiRoiValue;
+    rotu_target?: AiRoiValue; forward?: AiRoiForward };
+  /** the forecast AI spend that splits the quadrants (null: fewer than two placed) */
+  spend_split: { rule: "median"; value: number | null };
+  attention: AiRoiAttentionItem[];
+}
+
+export type AiRoiContributionBy = "entity" | "project" | "matrix";
+export interface AiRoiContributionFigures {
+  token_spend: number | null; ai_opex: number | null; ai_capex: number | null; benefits: number | null;
+  net_token_return: number | null; net_ai_return: AiRoiValue; project_cost_coverage: AiRoiValue;
+  rotu: AiRoiValue & { tone: AiRoiTone };
+  rotu_target?: AiRoiValue;
+}
+export interface AiRoiContributionRow extends AiRoiContributionFigures {
+  business_unit_id?: string; business_unit_name?: string;
+  project_code?: string; project_name?: string;
+  bucket: boolean;
+}
+export interface AiRoiContributionV2 extends AiRoiBase {
+  by: AiRoiContributionBy;
+  rows: AiRoiContributionRow[];
+  total: AiRoiContributionFigures & { net_ai_return_not_covered: number | null };
+}
+
+export interface AiRoiEvolutionV2 extends AiRoiBase {
+  points: {
+    period: string; actual: boolean; token_spend: number | null; other_opex: number | null; capex: number | null;
+    /** approved; `pending`: claims waiting for review (the month in close has most of them) */
+    benefits: number | null; pending?: number | null;
+  }[];
+}
+
+export interface AiRoiSpendV2 extends AiRoiBase {
+  token_spend: {
+    value: number | null; budget: number | null; variance: number | null; tone: AiRoiTone;
+    pt: number | null; pay_per_token: number | null; pt_share: AiRoiValue;
+  };
+  full_year: AiRoiFullYear;
+  project_spend: Record<"capex" | "opex", { value: number | null; plan: number | null; tone: AiRoiTone }>;
+  ai_capex: number | null;
+  ai_opex: number | null;
+  pct_of_revenue: AiRoiValue;
+  coverage: {
+    project_code: { token_spend: AiRoiCoverage; other_project_spend: AiRoiCoverage };
+    project_cost: AiRoiCoverage;
+  };
+  /** `tone`: the unit's code coverage */
+  no_project_by_bu: { business_unit_id: string; business_unit_name: string; token_spend: number | null;
+    share_of_bu: AiRoiValue; tone: AiRoiTone }[];
+  unallocated: { value: number | null; expected: number | null; excess: number | null } | null;
+  /** `tone`: the month's stack against its budget and plan */
+  by_month: (AiRoiSpendVsPlan & { period: string; actual: boolean; tone: AiRoiTone })[];
+  by_project: (AiRoiSpendVsPlan & { project_code: string; project_name: string; bucket: boolean;
+    variance: number | null; tone: AiRoiTone })[];
+  attention: AiRoiAttentionItem[];
+  /** token spend by model maker, largest first (unknown last); absent on an API without the model mix */
+  by_provider?: AiRoiProviderRow[];
+  /** token spend by model tier, in tier order (unknown only when there is some) */
+  by_tier?: AiRoiTierRow[];
+  /** today's shares of metered pay-per-token tokens by tier: where the simulator starts */
+  mix_baseline?: Record<AiRoiPricedTier, number>;
+  /** the one-step move that saves most (a tier's tokens to the next cheaper tier), or null when there is none */
+  mix_move?: { from: AiRoiPricedTier; to: AiRoiPricedTier; saving: number; saving_share: AiRoiValue;
+               mix: Record<AiRoiPricedTier, number> } | null;
+  /** the price lines between the tiers, USD per million tokens (deploy-time parameters) */
+  mix_bands?: { economy_max: number; premium_min: number };
+  /** the mix covers the actual months only: true in a window with forecast months (the full year) */
+  mix_to_date?: boolean;
+  /** the display months the mix covers */
+  mix_months?: string[];
+}
+
+/** A model's tier, from its blended price per million tokens; unknown: PT capacity no traffic used. */
+export type AiRoiTier = "economy" | "mid" | "premium" | "unknown";
+export type AiRoiPricedTier = Exclude<AiRoiTier, "unknown">;
+export interface AiRoiMixModel {
+  model: string; model_name?: string; provider: string; provider_name: string; tier: AiRoiTier; spend: number | null;
+  usd_per_mtok: number | null;
+}
+export interface AiRoiProviderRow {
+  provider: string; provider_name: string; spend: number | null; share: AiRoiValue; tokens: number;
+  /** pay-per-token only: PT capacity is not a price per token */
+  usd_per_mtok: number | null;
+  billed_via: { channel: "databricks" | "direct"; spend: number | null; share: AiRoiValue }[];
+  models: AiRoiMixModel[];
+}
+export interface AiRoiTierRow {
+  tier: AiRoiTier; spend: number | null; share: AiRoiValue; tokens: number; token_share: AiRoiValue;
+  usd_per_mtok: number | null; pt_spend: number | null; models: AiRoiMixModel[];
+}
+export interface AiRoiMixSimulation extends AiRoiBase {
+  simulated: boolean;
+  /** why it can't be simulated (``simulated: false``) */
+  na?: AiRoiNa;
+  tiers?: {
+    tier: AiRoiPricedTier; usd_per_mtok: number | null;
+    baseline: { token_share: number; tokens: number; spend: number | null };
+    scenario: { token_share: number; tokens: number; spend: number | null };
+  }[];
+  /** PT capacity and spend that carries no tokens: the same in both */
+  held_spend?: number | null;
+  /** `tone`: the change against today (good: lower), neutral within the materiality */
+  token_spend?: { baseline: number | null; scenario: number | null; delta: number | null; delta_share: AiRoiValue;
+    tone: AiRoiTone };
+  benefits?: number | null;
+  /** `tone`: the change against today (good: higher), neutral within the materiality */
+  rotu?: { baseline: AiRoiValue; scenario: AiRoiValue; tone: AiRoiTone };
+  net_token_return?: { baseline: number | null; scenario: number | null };
+  net_ai_return?: { baseline: AiRoiValue; scenario: AiRoiValue };
+  /** definition term ids, in the order to show them */
+  assumptions?: AiRoiTerm[];
+  /** as on ``/ai-spend``: the actual months only, to date in a window with forecast months */
+  mix_to_date?: boolean;
+  mix_months?: string[];
+}
+export type AiRoiCoverage = AiRoiValue & { tone: AiRoiTone };
+
+/** All-in AI spend against budget and plan. */
+export interface AiRoiSpendVsPlan {
+  token_spend: number | null; token_budget: number | null; other_opex: number | null; opex_plan: number | null;
+  capex: number | null; capex_plan: number | null; total: number | null; plan: number | null;
+}
+
+/** `tone`: approved against plan */
+export interface AiRoiBenefitGroup { key: string | null; realised: number | null; planned: number | null; tone: AiRoiTone }
+export interface AiRoiFlaggedClaim {
+  benefit_id: string; period: string; project_code: string | null; business_unit_id: string | null;
+  benefit_type: string; evidence_level: string; benefit_amount: number | null;
+  affected_account: string | null; baseline_amount: number | null;
+  flag_reason: string | null; validation_status: string | null;
+}
+export interface AiRoiBenefitsV2 extends AiRoiBase {
+  by_type: AiRoiBenefitGroup[];
+  /** the types' approved benefits against their plan (null: no plan) */
+  of_plan: AiRoiToned;
+  by_project: AiRoiBenefitGroup[];
+  by_evidence: Record<"metered" | "attested" | "modelled", number | null>;
+  validation: { validated: number | null; pending: number | null; rejected: number | null;
+                /** the month in close's pending claims, when the window runs to the last closed month */
+                pending_in_close?: number | null };
+  flagged: AiRoiFlaggedClaim[];
+  revenue_uplift: { revenue: number | null; margin: number | null };
+  /** `tone`: approved against plan; null for the month in close, which is not judged */
+  by_month: { period: string; realised: number | null; pending?: number | null; planned: number | null;
+    tone: AiRoiTone | null }[];
+  context: { losses_avoided: number | null; hours_saved: number | null };
+  attention: AiRoiAttentionItem[];
+}
+
+/** A figure or term the app explains (``ai_roi_engine/explain.py``'s registry). */
+export type AiRoiTerm =
+  | "rotu" | "rotu_floor" | "rotu_with_pending" | "rotu_target" | "net_ai_return" | "net_ai_return_floor"
+  | "needs_attention"
+  | "token_spend" | "pct_of_revenue" | "ai_opex" | "other_opex" | "ai_capex" | "ai_spend" | "benefits_floor"
+  | "realised_benefits" | "benefits_vs_plan" | "validated" | "pending" | "forecast_benefits" | "flagged"
+  | "measured_share" | "comparison" | "breakeven" | "payback" | "evolution"
+  | "portfolio" | "phase" | "status" | "net_token_return" | "contribution" | "not_covered" | "buckets"
+  | "token_budget" | "fy_forecast" | "project_spend" | "code_coverage_tokens" | "code_coverage_other"
+  | "cost_coverage" | "no_project" | "unallocated" | "expected_unallocated" | "export"
+  | "spend_by_month" | "spend_by_project"
+  | "spend_by_provider" | "billed_via" | "spend_by_tier" | "model_tier" | "mix_rate" | "mix_simulation"
+  | "mix_assumption_prices" | "mix_assumption_quality" | "mix_assumption_pt" | "mix_assumption_volume"
+  | "benefits_by_type" | "benefits_by_project" | "benefits_by_month" | "evidence" | "validation"
+  | "revenue_uplift" | "context_benefits" | "flagged_claims"
+  | "claims" | "claim_checks" | "claim_history" | "claims_open";
+
+/** A term's tip: plain language first, then the formula. Texts carry copy placeholders (``fillCopy``). */
+export interface AiRoiDefinition { title: string; body: string; formula?: string }
+/** A Methodology section; ``slot``: what the browser draws after its paragraphs; ``needs``: the window figure
+ *  without which it is left out. ``{data.<key>}`` in a text is a figure of the window. */
+export interface AiRoiMethodSection {
+  id: string; title: string; paragraphs: string[];
+  slot?: "target_mix" | "palette"; slot_lead?: string; needs?: "token_share";
+}
+/** The explanations at the industry's parameters, once per industry. */
+export interface AiRoiDefinitionsV2 {
+  available: true;
+  terms: Record<AiRoiTerm, AiRoiDefinition>;
+  na_reasons: Record<AiRoiNa, { label: string; title: string }>;
+  method: { title: string; lead: string; open: string; sections: AiRoiMethodSection[];
+    mix_labels: Record<"unit" | "project" | "untagged" | "unallocated", string> };
+}
+/** The calculation reference: each figure's formula, parameters, n/a rules and where it is computed. */
+export interface AiRoiReferenceItem {
+  term: AiRoiTerm | null; title: string; body: string; formula: string | null;
+  params: { key: string; value: number; unit: string; meaning: string }[];
+  na: { reason: AiRoiNa; label: string; title: string }[];
+  computed_in: { python: string | null; metric_view: string | null; sql: string | null };
+}
+export interface AiRoiReferenceV2 {
+  available: true;
+  sections: { title: string; items: AiRoiReferenceItem[] }[];
+  markdown: string;
+  params_applied_at: string | null;
+}
+
+/** A return target as set, for a business unit or a project: a return on token spend (2 = +200%). */
+export interface AiRoiTargetSet { key: string; name: string; return: number }
+
+export interface AiRoiMethodologyV2 extends AiRoiBase {
+  parameters: {
+    materiality_usd: number; project_cost_coverage_threshold: number; close_day: number; open_period: string;
+    pricing_basis: string; price_multiplier: Record<string, number>; low_base_share: number;
+    status: {
+      on_track_min_plan_ratio: number; at_risk_max_plan_ratio: number; at_risk_net_return_months: number;
+      min_months_live: number; ramp_up_months: number; build_watch_overrun: number; build_at_risk_overrun: number;
+      as_at: string;
+    };
+    targets?: {
+      default_return: number | null; business_units: AiRoiTargetSet[]; projects: AiRoiTargetSet[]; rule: string;
+      /** the window's token spend by what sets its target, with the target it carries */
+      mix?: { kind: "unit" | "project" | "untagged" | "unallocated"; token_spend: number | null; share: AiRoiValue;
+              target: AiRoiValue }[];
+    };
+  };
+  data_quality: {
+    project_code_coverage: AiRoiValue; project_cost_coverage: AiRoiValue; unallocated_share: AiRoiValue;
+    pending_share: AiRoiValue; modelled_share: AiRoiValue; flagged_claims: number;
+    /** token spend as a share of all-in AI spend: the part return on token spend covers */
+    token_share_of_ai_spend?: AiRoiValue;
+  };
+}
+
+export type AiRoiExportDataset = "journals" | "ledger";
+export interface AiRoiExportV2 extends AiRoiBase {
+  ledger: Record<string, string | number | boolean | null>[];
+  journals: Record<string, string | number | boolean | null>[];
+  note: string;
+}
+
+/** A failed v2 request: 400 carries the selection error, 503 means retry. */
+export class AiRoiHttpError extends Error {
+  constructor(public status: number, public detail: string) {
+    super(detail);
+    this.name = "AiRoiHttpError";
+  }
+}
+
+async function aiRoiFetch(path: string): Promise<Response> {
+  const r = await fetch(`/api/ai-roi${path}`, { headers: contextHeaders() });
+  applyDemoOffset(r);
+  if (!r.ok) {
+    const body = await r.json().catch(() => ({}));
+    throw new AiRoiHttpError(r.status, typeof body.detail === "string" ? body.detail : `${path}: ${r.status}`);
+  }
+  return r;
+}
+
+async function aiRoiPost<T>(path: string, body: unknown): Promise<T> {
+  const r = await fetch(`/api/ai-roi${path}`, {
+    method: "POST", headers: { ...contextHeaders(), "Content-Type": "application/json" }, body: JSON.stringify(body),
+  });
+  applyDemoOffset(r);
+  if (!r.ok) {
+    const err = await r.json().catch(() => ({}));
+    throw new AiRoiHttpError(r.status, typeof err.detail === "string" ? err.detail : `${path}: ${r.status}`);
+  }
+  return (await r.json()) as T;
+}
+
+async function aiRoiGet<T>(path: string): Promise<AiRoiResult<T>> {
+  return (await (await aiRoiFetch(path)).json()) as AiRoiResult<T>;
+}
+
+/** Query string for a v2 call: defaults left out; the period is the global picker's, or a custom range's end. */
+export function aiRoiQuery(sel: AiRoiSelection, period: string, extra: Record<string, string> = {}): string {
+  const q = new URLSearchParams();
+  if (sel.scope_type !== "consolidated") {
+    q.set("scope_type", sel.scope_type);
+    q.set("scope_id", sel.scope_id);
+  }
+  if (sel.project !== "all") q.set("project", sel.project);
+  const custom = sel.window === "custom" && sel.start && sel.end;
+  if (custom) q.set("start", sel.start as string);
+  if (custom || period) q.set("period", custom ? sel.end as string : period);
+  q.set("window", sel.window);
+  q.set("compare", sel.compare);
+  for (const [k, v] of Object.entries(extra)) q.set(k, v);
+  return `?${q.toString()}`;
+}
+
+// --- finance sign-off on benefit claims ---------------------------------------------------------
+export type AiRoiClaimWorkflow = "pending" | "in_review" | "approved" | "declined";
+export type AiRoiClaimStatus = "open" | "approved" | "declined" | "all";
+export type AiRoiClaimAction = "review" | "change" | "approve" | "decline";
+export type AiRoiCheckState = "pass" | "warn" | "fail" | "na";
+
+/** One automatic check ("validate"): the measured GL change, the business case, evidence, duplicates. */
+export interface AiRoiClaimCheck {
+  id: "gl" | "plan" | "evidence" | "duplicate";
+  label: string;
+  state: AiRoiCheckState;
+  detail: string;
+}
+
+export interface AiRoiClaim {
+  id: string;
+  period: string;
+  /** the month an approved claim counts in: its own, or the month it was decided in if that was late */
+  counted_period?: string;
+  project_code: string;
+  project_name: string;
+  owner: string | null;
+  business_unit_id: string;
+  business_unit_name: string;
+  benefit_type: string;
+  benefit_subtype: string | null;
+  evidence_level: string;
+  /** As decided (or as submitted while open). */
+  amount: number;
+  submitted_amount: number | null;
+  submitted_evidence_level: string | null;
+  affected_account: string | null;
+  baseline_amount: number | null;
+  measured_headroom: number | null;
+  flagged: boolean;
+  flag_reason: string | null;
+  workflow: AiRoiClaimWorkflow;
+  /** Finance's change, waiting for approval. */
+  proposed: { benefit_amount: number | null; evidence_level: string | null; note: string | null; by: string;
+    at: string | null } | null;
+  assignee: string | null;
+  checks: AiRoiClaimCheck[];
+  /** The worst check. */
+  check: AiRoiCheckState;
+  decided_by: string | null;
+  decided_at: string | null;
+  decision_note: string | null;
+  /** Who entered it in the app (null: loaded from the benefits ledger). */
+  submitted_by?: string | null;
+}
+
+export interface AiRoiClaimsQueue {
+  available: true;
+  status: AiRoiClaimStatus;
+  /** False when the sign-off trail (Lakebase) can't be reached: the queue reads, actions wait. */
+  workflow_available: boolean;
+  totals: Record<"open" | "approved" | "declined" | "flagged", { count: number; amount: number }>;
+  close_period: string;
+  claims: AiRoiClaim[];
+}
+
+export interface AiRoiClaimHistoryItem {
+  action: AiRoiClaimAction | "submit";
+  actor: string;
+  at: string | null;
+  note: string | null;
+  benefit_amount?: number | null;
+  evidence_level?: string | null;
+}
+
+export interface AiRoiClaimDetail {
+  available: true;
+  workflow_available: boolean;
+  claim: AiRoiClaim;
+  history: AiRoiClaimHistoryItem[];
+}
+
+/** What a claim can be entered for (GET /claims/form). */
+export interface AiRoiClaimForm {
+  available: true;
+  projects: { project_code: string; project_name: string; owner: string | null; launch_period: string }[];
+  business_units: { business_unit_id: string; business_unit_name: string }[];
+  /** Display months, oldest first; the last is the month in close. */
+  months: string[];
+  kinds: string[];
+  evidence_levels: string[];
+  /** GL accounts by kind, for the kinds that need one. */
+  accounts: Record<string, string[]>;
+  /** The margin uplift is counted at, per business unit. */
+  margin_rates: Record<string, number>;
+}
+
+export interface AiRoiClaimEntry {
+  project_code: string;
+  business_unit_id: string;
+  period: string;
+  kind: string;
+  evidence_level: string;
+  amount?: number;
+  revenue_amount?: number;
+  affected_account?: string;
+  note?: string;
+}
+
+export interface AiRoiClaimActionBody {
+  note?: string;
+  benefit_amount?: number;
+  evidence_level?: string;
+}
+
+export const aiRoiV2 = {
+  options: () => aiRoiGet<AiRoiOptions>("/selection"),
+  definitions: () => aiRoiGet<AiRoiDefinitionsV2>("/definitions"),
+  reference: () => aiRoiGet<AiRoiReferenceV2>("/reference"),
+  summary: (sel: AiRoiSelection, period: string) => aiRoiGet<AiRoiSummaryV2>(`/summary${aiRoiQuery(sel, period)}`),
+  breakeven: (sel: AiRoiSelection, period: string) =>
+    aiRoiGet<AiRoiBreakevenV2>(`/breakeven${aiRoiQuery(sel, period)}`),
+  portfolio: (sel: AiRoiSelection, period: string) =>
+    aiRoiGet<AiRoiPortfolioV2>(`/portfolio${aiRoiQuery(sel, period)}`),
+  contribution: (sel: AiRoiSelection, period: string, by: AiRoiContributionBy) =>
+    aiRoiGet<AiRoiContributionV2>(`/contribution${aiRoiQuery(sel, period, { by })}`),
+  evolution: (sel: AiRoiSelection, period: string) =>
+    aiRoiGet<AiRoiEvolutionV2>(`/evolution${aiRoiQuery(sel, period)}`),
+  spend: (sel: AiRoiSelection, period: string) => aiRoiGet<AiRoiSpendV2>(`/ai-spend${aiRoiQuery(sel, period)}`),
+  /** The window's token spend and return at another model mix (shares by tier); no mix: today's. */
+  mixSimulation: (sel: AiRoiSelection, period: string, mix?: Partial<Record<AiRoiPricedTier, number>>) =>
+    aiRoiGet<AiRoiMixSimulation>(`/ai-spend/mix-simulation${aiRoiQuery(sel, period, mix ? {
+      mix: Object.entries(mix).map(([t, v]) => `${t}:${Math.max(0, Math.round((v ?? 0) * 1e4) / 1e4)}`).join(","),
+    } : {})}`),
+  benefits: (sel: AiRoiSelection, period: string) =>
+    aiRoiGet<AiRoiBenefitsV2>(`/benefits${aiRoiQuery(sel, period)}`),
+  methodology: (sel: AiRoiSelection, period: string) =>
+    aiRoiGet<AiRoiMethodologyV2>(`/methodology${aiRoiQuery(sel, period)}`),
+  exportJson: (sel: AiRoiSelection, period: string) =>
+    aiRoiGet<AiRoiExportV2>(`/export${aiRoiQuery(sel, period, { format: "json" })}`),
+  /** One dataset as CSV; the caller saves the blob under `filename`. */
+  exportCsv: async (sel: AiRoiSelection, period: string, dataset: AiRoiExportDataset) => {
+    const r = await aiRoiFetch(`/export${aiRoiQuery(sel, period, { format: "csv", dataset })}`);
+    const m = /filename="?([^";]+)"?/.exec(r.headers.get("Content-Disposition") ?? "");
+    return { blob: await r.blob(), filename: m ? m[1] : `ai_roi_${dataset}.csv` };
+  },
+  claims: (status: AiRoiClaimStatus) => aiRoiGet<AiRoiClaimsQueue>(`/claims?status=${status}`),
+  claim: (id: string) => aiRoiGet<AiRoiClaimDetail>(`/claims/${encodeURIComponent(id)}`),
+  claimForm: () => aiRoiGet<AiRoiClaimForm>("/claims/form"),
+  /** A sign-off action; the API checks the persona (Controller or CFO) and the claim's state. */
+  claimAction: (id: string, action: AiRoiClaimAction, body: AiRoiClaimActionBody) =>
+    aiRoiPost<AiRoiClaimDetail>(`/claims/${encodeURIComponent(id)}/${action}`, body),
+  /** Enter a claim (pending); returns it with its checks. */
+  submitClaim: (body: AiRoiClaimEntry) => aiRoiPost<AiRoiClaimDetail>("/claims", body),
 };

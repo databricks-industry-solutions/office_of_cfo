@@ -2,7 +2,8 @@
 import os
 import time
 
-from .config import WAREHOUSE_ID, get_workspace_client
+from .auth import data_scope_key
+from .config import WAREHOUSE_ID, get_read_client, get_workspace_client
 
 # Small in-process TTL cache for read (SELECT/WITH) statements. The serving/DQ
 # tables only change at close time — or when an adjustment flows to the lake,
@@ -38,8 +39,10 @@ def _cacheable(sql: str) -> bool:
 
 def query(sql: str, use_cache: bool = True) -> list[dict]:
     cacheable = use_cache and _CACHE_TTL > 0 and _cacheable(sql)
+    # Reads run as the viewer in user mode: key the cache per viewer.
+    key = f"{data_scope_key()}\x00{sql}"
     if cacheable:
-        hit = _cache.get(sql)
+        hit = _cache.get(key)
         if hit and (time.monotonic() - hit[0]) < _CACHE_TTL:
             return hit[1]
     # SELECTs are idempotent, so retry transient failures (e.g. intermittent DNS
@@ -47,8 +50,12 @@ def query(sql: str, use_cache: bool = True) -> list[dict]:
     # a fresh page load). Writes are not retried to avoid duplicate side effects.
     rows = _execute(sql, retries=3 if cacheable else 0)
     if cacheable:
-        _cache[sql] = (time.monotonic(), rows)
+        _cache[key] = (time.monotonic(), rows)
     return rows
+
+
+class ResultTruncated(RuntimeError):
+    """The statement API cut the result short: the same query would be cut again, so it is not retried."""
 
 
 def _execute(sql: str, retries: int = 0) -> list[dict]:
@@ -56,6 +63,8 @@ def _execute(sql: str, retries: int = 0) -> list[dict]:
     for attempt in range(retries + 1):
         try:
             return _run(sql)
+        except ResultTruncated:
+            raise
         except Exception as e:  # noqa: BLE001 — transient network/DNS/session blips
             last_err = e
             if attempt < retries:
@@ -64,7 +73,8 @@ def _execute(sql: str, retries: int = 0) -> list[dict]:
 
 
 def _run(sql: str) -> list[dict]:
-    w = get_workspace_client()
+    # SELECTs on behalf of the viewer (CFO_DATA_IDENTITY=user); writes as the app.
+    w = get_read_client() if _cacheable(sql) else get_workspace_client()
     resp = w.statement_execution.execute_statement(
         statement=sql, warehouse_id=WAREHOUSE_ID, wait_timeout="50s")
     state = resp.status.state.value if resp.status and resp.status.state else "UNKNOWN"
@@ -73,6 +83,14 @@ def _run(sql: str) -> list[dict]:
         raise RuntimeError(f"Query failed ({state}): {err}")
     if not resp.manifest or not resp.manifest.schema or not resp.manifest.schema.columns:
         return []
+    if resp.manifest.truncated:
+        raise ResultTruncated("Query result truncated by the statement API; narrow the query")
     cols = [c.name for c in resp.manifest.schema.columns]
-    data = resp.result.data_array if resp.result and resp.result.data_array else []
+    data = list(resp.result.data_array or []) if resp.result else []
+    # results above one chunk arrive in several: follow them, or large reads come back short
+    nxt = resp.result.next_chunk_index if resp.result else None
+    while nxt is not None:
+        chunk = w.statement_execution.get_statement_result_chunk_n(str(resp.statement_id), nxt)
+        data.extend(chunk.data_array or [])
+        nxt = chunk.next_chunk_index
     return [dict(zip(cols, row)) for row in data]

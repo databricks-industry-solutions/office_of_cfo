@@ -1,0 +1,991 @@
+{
+ "ai_capex": 12857.24,
+ "ai_opex": 183638.47,
+ "attention": [
+  {
+   "amount": 962.4699999999993,
+   "key": "UNALLOCATED",
+   "kind": "project_over",
+   "next": "Ask the owner whether the overrun is volume or price; the mix simulator shows what a cheaper model would save.",
+   "target": "ai-roi-spend-by-project",
+   "text": "{bucket.UNALLOCATED} is $962 (20%) over plan",
+   "tone": "bad"
+  },
+  {
+   "amount": 16847.190000000002,
+   "key": null,
+   "kind": "fy_over",
+   "next": "See which {groups} drive the overrun, and whether the plan or the spend should move.",
+   "target": "ai-roi-fy",
+   "text": "Full-year AI spend is forecast $17K (5%) over plan",
+   "tone": "warn"
+  }
+ ],
+ "available": true,
+ "by_month": [
+  {
+   "actual": true,
+   "capex": 1597.45,
+   "capex_plan": 1711.83,
+   "opex_plan": 4199.85,
+   "other_opex": 4338.58,
+   "period": "2026-01",
+   "plan": 20366.85,
+   "token_budget": 14455.17,
+   "token_spend": 14482.11,
+   "tone": "neutral",
+   "total": 20418.14
+  },
+  {
+   "actual": true,
+   "capex": 1632.73,
+   "capex_plan": 1711.83,
+   "opex_plan": 4199.85,
+   "other_opex": 4271.49,
+   "period": "2026-02",
+   "plan": 21255.57,
+   "token_budget": 15343.89,
+   "token_spend": 15610.59,
+   "tone": "neutral",
+   "total": 21514.81
+  },
+  {
+   "actual": true,
+   "capex": 1709.62,
+   "capex_plan": 1711.83,
+   "opex_plan": 4199.85,
+   "other_opex": 4206.69,
+   "period": "2026-03",
+   "plan": 22002.49,
+   "token_budget": 16090.81,
+   "token_spend": 16426.15,
+   "tone": "neutral",
+   "total": 22342.46
+  },
+  {
+   "actual": true,
+   "capex": 1737.69,
+   "capex_plan": 1711.83,
+   "opex_plan": 4199.85,
+   "other_opex": 4078.33,
+   "period": "2026-04",
+   "plan": 23034.26,
+   "token_budget": 17122.58,
+   "token_spend": 17040.2,
+   "tone": "neutral",
+   "total": 22856.22
+  },
+  {
+   "actual": true,
+   "capex": 1691.63,
+   "capex_plan": 1711.83,
+   "opex_plan": 4199.85,
+   "other_opex": 4304.17,
+   "period": "2026-05",
+   "plan": 24094.9,
+   "token_budget": 18183.22,
+   "token_spend": 21089.78,
+   "tone": "warn",
+   "total": 27085.58
+  },
+  {
+   "actual": true,
+   "capex": 1842.62,
+   "capex_plan": 1711.83,
+   "opex_plan": 4199.85,
+   "other_opex": 4201.85,
+   "period": "2026-06",
+   "plan": 25409.11,
+   "token_budget": 19497.43,
+   "token_spend": 19975.06,
+   "tone": "neutral",
+   "total": 26019.53
+  },
+  {
+   "actual": true,
+   "capex": 0.0,
+   "capex_plan": 0,
+   "opex_plan": 4688.95,
+   "other_opex": 4557.9,
+   "period": "2026-07",
+   "plan": 25505.78,
+   "token_budget": 20816.83,
+   "token_spend": 21161.13,
+   "tone": "neutral",
+   "total": 25719.03
+  },
+  {
+   "actual": true,
+   "capex": 2645.5,
+   "capex_plan": 2426.7,
+   "opex_plan": 4688.95,
+   "other_opex": 4719.07,
+   "period": "2026-08",
+   "plan": 29578.42,
+   "token_budget": 22462.77,
+   "token_spend": 23175.37,
+   "tone": "neutral",
+   "total": 30539.94
+  },
+  {
+   "actual": false,
+   "capex": 2426.7,
+   "capex_plan": 2426.7,
+   "opex_plan": 4688.95,
+   "other_opex": 4688.95,
+   "period": "2026-09",
+   "plan": 30541.48,
+   "token_budget": 23425.83,
+   "token_spend": 24637.5,
+   "tone": "neutral",
+   "total": 31753.15
+  },
+  {
+   "actual": false,
+   "capex": 2426.7,
+   "capex_plan": 2426.7,
+   "opex_plan": 4688.95,
+   "other_opex": 4688.95,
+   "period": "2026-10",
+   "plan": 31009.98,
+   "token_budget": 23894.33,
+   "token_spend": 26237.65,
+   "tone": "warn",
+   "total": 33353.3
+  },
+  {
+   "actual": false,
+   "capex": 2426.7,
+   "capex_plan": 2426.7,
+   "opex_plan": 4688.95,
+   "other_opex": 4688.95,
+   "period": "2026-11",
+   "plan": 31712.56,
+   "token_budget": 24596.91,
+   "token_spend": 28062.5,
+   "tone": "warn",
+   "total": 35178.15
+  },
+  {
+   "actual": false,
+   "capex": 2426.7,
+   "capex_plan": 2426.7,
+   "opex_plan": 4688.95,
+   "other_opex": 4688.95,
+   "period": "2026-12",
+   "plan": 32424.7,
+   "token_budget": 25309.05,
+   "token_spend": 29887.34,
+   "tone": "warn",
+   "total": 37002.99
+  }
+ ],
+ "by_project": [
+  {
+   "bucket": false,
+   "capex": 0.0,
+   "capex_plan": 0,
+   "opex_plan": 19509.12,
+   "other_opex": 19880.79,
+   "plan": 93014.07,
+   "project_code": "DSK-CM-01",
+   "project_name": "ETF desk",
+   "token_budget": 73504.95,
+   "token_spend": 75028.68,
+   "tone": "neutral",
+   "total": 94909.47,
+   "variance": 1895.4
+  },
+  {
+   "bucket": true,
+   "capex": 0.0,
+   "capex_plan": 0,
+   "opex_plan": 0,
+   "other_opex": 0.0,
+   "plan": 21096.42,
+   "project_code": "NO_PROJECT",
+   "project_name": "NO_PROJECT",
+   "token_budget": 21096.42,
+   "token_spend": 22494.69,
+   "tone": "warn",
+   "total": 22494.69,
+   "variance": 1398.27
+  },
+  {
+   "bucket": true,
+   "capex": 0.0,
+   "capex_plan": 0,
+   "opex_plan": 0,
+   "other_opex": 0.0,
+   "plan": 4853.89,
+   "project_code": "UNALLOCATED",
+   "project_name": "UNALLOCATED",
+   "token_budget": 4853.89,
+   "token_spend": 5816.36,
+   "tone": "bad",
+   "total": 5816.36,
+   "variance": 962.47
+  },
+  {
+   "bucket": false,
+   "capex": 0.0,
+   "capex_plan": 0,
+   "opex_plan": 4429.76,
+   "other_opex": 4331.62,
+   "plan": 13048.32,
+   "project_code": "DSK-CM-04",
+   "project_name": "Finance & control",
+   "token_budget": 8618.56,
+   "token_spend": 9040.26,
+   "tone": "neutral",
+   "total": 13371.88,
+   "variance": 323.56
+  },
+  {
+   "bucket": false,
+   "capex": 0.0,
+   "capex_plan": 0,
+   "opex_plan": 718.4,
+   "other_opex": 723.19,
+   "plan": 11374.94,
+   "project_code": "DSK-CM-03",
+   "project_name": "Engineering & quant tooling",
+   "token_budget": 10656.54,
+   "token_spend": 10876.01,
+   "tone": "neutral",
+   "total": 11599.2,
+   "variance": 224.26
+  },
+  {
+   "bucket": false,
+   "capex": 2645.5,
+   "capex_plan": 2426.7,
+   "opex_plan": 0,
+   "other_opex": 0.0,
+   "plan": 2426.7,
+   "project_code": "DSK-CM-08",
+   "project_name": "Digital assets desk",
+   "token_budget": 0.0,
+   "token_spend": 0.0,
+   "tone": "warn",
+   "total": 2645.5,
+   "variance": 218.8
+  },
+  {
+   "bucket": false,
+   "capex": 0.0,
+   "capex_plan": 0,
+   "opex_plan": 7937.04,
+   "other_opex": 7744.05,
+   "plan": 25477.34,
+   "project_code": "DSK-CM-05",
+   "project_name": "Client RFQ desk",
+   "token_budget": 17540.3,
+   "token_spend": 17936.7,
+   "tone": "neutral",
+   "total": 25680.75,
+   "variance": 203.41
+  },
+  {
+   "bucket": false,
+   "capex": 0.0,
+   "capex_plan": 0,
+   "opex_plan": 0,
+   "other_opex": 0.0,
+   "plan": 826.32,
+   "project_code": "DSK-CM-06",
+   "project_name": "Surveillance & compliance",
+   "token_budget": 826.32,
+   "token_spend": 897.75,
+   "tone": "warn",
+   "total": 897.75,
+   "variance": 71.43
+  },
+  {
+   "bucket": false,
+   "capex": 0.0,
+   "capex_plan": 0,
+   "opex_plan": 1004.48,
+   "other_opex": 996.27,
+   "plan": 3721.69,
+   "project_code": "DSK-CM-02",
+   "project_name": "Fixed income desk",
+   "token_budget": 2717.21,
+   "token_spend": 2740.27,
+   "tone": "neutral",
+   "total": 3736.54,
+   "variance": 14.85
+  },
+  {
+   "bucket": false,
+   "capex": 10211.74,
+   "capex_plan": 10270.98,
+   "opex_plan": 978.2,
+   "other_opex": 1002.16,
+   "plan": 15407.69,
+   "project_code": "DSK-CM-07",
+   "project_name": "Options desk",
+   "token_budget": 4158.51,
+   "token_spend": 4129.67,
+   "tone": "neutral",
+   "total": 15343.57,
+   "variance": -64.12
+  }
+ ],
+ "by_provider": [
+  {
+   "billed_via": [
+    {
+     "channel": "databricks",
+     "share": {
+      "value": 1.0
+     },
+     "spend": 61161.16
+    }
+   ],
+   "models": [
+    {
+     "model": "databricks-llama-4-maverick",
+     "model_name": "Llama 4 Maverick",
+     "provider": "meta",
+     "provider_name": "Meta",
+     "spend": 61161.16,
+     "tier": "economy",
+     "usd_per_mtok": 0.71
+    }
+   ],
+   "provider": "meta",
+   "provider_name": "Meta",
+   "share": {
+    "value": 0.4106
+   },
+   "spend": 61161.16,
+   "tokens": 69051576942,
+   "usd_per_mtok": 0.71
+  },
+  {
+   "billed_via": [
+    {
+     "channel": "databricks",
+     "share": {
+      "value": 0.6741
+     },
+     "spend": 27559.65
+    },
+    {
+     "channel": "direct",
+     "share": {
+      "value": 0.3259
+     },
+     "spend": 13321.09
+    }
+   ],
+   "models": [
+    {
+     "model": "databricks-gpt-oss-120b",
+     "model_name": "GPT OSS 120B",
+     "provider": "openai",
+     "provider_name": "OpenAI",
+     "spend": 27559.65,
+     "tier": "economy",
+     "usd_per_mtok": 0.24
+    },
+    {
+     "model": "gpt-6-astra",
+     "model_name": "GPT 6 Astra",
+     "provider": "openai",
+     "provider_name": "OpenAI",
+     "spend": 12507.47,
+     "tier": "premium",
+     "usd_per_mtok": 18.18
+    },
+    {
+     "model": "gpt-6-1-sol",
+     "model_name": "GPT 6.1 Sol",
+     "provider": "openai",
+     "provider_name": "OpenAI",
+     "spend": 557.66,
+     "tier": "mid",
+     "usd_per_mtok": 3.64
+    },
+    {
+     "model": "gpt-6-luna",
+     "model_name": "GPT 6 Luna",
+     "provider": "openai",
+     "provider_name": "OpenAI",
+     "spend": 255.96,
+     "tier": "economy",
+     "usd_per_mtok": 0.18
+    }
+   ],
+   "provider": "openai",
+   "provider_name": "OpenAI",
+   "share": {
+    "value": 0.2744
+   },
+   "spend": 40880.74,
+   "tokens": 24536381686,
+   "usd_per_mtok": 1.01
+  },
+  {
+   "billed_via": [
+    {
+     "channel": "databricks",
+     "share": {
+      "value": 0.9765
+     },
+     "spend": 15876.7
+    },
+    {
+     "channel": "direct",
+     "share": {
+      "value": 0.0235
+     },
+     "spend": 381.54
+    }
+   ],
+   "models": [
+    {
+     "model": "databricks-claude-sonnet-5-5",
+     "model_name": "Claude Sonnet 5.5",
+     "provider": "anthropic",
+     "provider_name": "Anthropic",
+     "spend": 13867.52,
+     "tier": "mid",
+     "usd_per_mtok": 3.49
+    },
+    {
+     "model": "databricks-claude-fable-5-1",
+     "model_name": "Claude Fable 5.1",
+     "provider": "anthropic",
+     "provider_name": "Anthropic",
+     "spend": 2009.18,
+     "tier": "premium",
+     "usd_per_mtok": 17.24
+    },
+    {
+     "model": "claude-haiku-5-5",
+     "model_name": "Claude Haiku 5.5",
+     "provider": "anthropic",
+     "provider_name": "Anthropic",
+     "spend": 381.54,
+     "tier": "economy",
+     "usd_per_mtok": 0.18
+    }
+   ],
+   "provider": "anthropic",
+   "provider_name": "Anthropic",
+   "share": {
+    "value": 0.1091
+   },
+   "spend": 16258.24,
+   "tokens": 5653635163,
+   "usd_per_mtok": 2.88
+  },
+  {
+   "billed_via": [
+    {
+     "channel": "databricks",
+     "share": {
+      "value": 0.9801
+     },
+     "spend": 12791.45
+    },
+    {
+     "channel": "direct",
+     "share": {
+      "value": 0.0199
+     },
+     "spend": 260.25
+    }
+   ],
+   "models": [
+    {
+     "model": "databricks-gemini-4-argon",
+     "model_name": "Gemini 4 Argon",
+     "provider": "google",
+     "provider_name": "Google",
+     "spend": 11516.09,
+     "tier": "mid",
+     "usd_per_mtok": 3.63
+    },
+    {
+     "model": "databricks-gemma-3-12b",
+     "model_name": "Gemma 3 12B",
+     "provider": "google",
+     "provider_name": "Google",
+     "spend": 1275.36,
+     "tier": "economy",
+     "usd_per_mtok": 0.22
+    },
+    {
+     "model": "gemini-3-8-flash",
+     "model_name": "Gemini 3.8 Flash",
+     "provider": "google",
+     "provider_name": "Google",
+     "spend": 260.25,
+     "tier": "economy",
+     "usd_per_mtok": 1.38
+    }
+   ],
+   "provider": "google",
+   "provider_name": "Google",
+   "share": {
+    "value": 0.0876
+   },
+   "spend": 13051.7,
+   "tokens": 9099236566,
+   "usd_per_mtok": 1.43
+  },
+  {
+   "billed_via": [
+    {
+     "channel": "databricks",
+     "share": {
+      "value": 1.0
+     },
+     "spend": 9476.67
+    }
+   ],
+   "models": [
+    {
+     "model": "databricks-kimi-k3",
+     "model_name": "Kimi K3",
+     "provider": "moonshot",
+     "provider_name": "Moonshot AI",
+     "spend": 9476.67,
+     "tier": "mid",
+     "usd_per_mtok": 5.46
+    }
+   ],
+   "provider": "moonshot",
+   "provider_name": "Moonshot AI",
+   "share": {
+    "value": 0.0636
+   },
+   "spend": 9476.67,
+   "tokens": 1734823161,
+   "usd_per_mtok": 5.46
+  },
+  {
+   "billed_via": [
+    {
+     "channel": "databricks",
+     "share": {
+      "value": 1.0
+     },
+     "spend": 6420.61
+    }
+   ],
+   "models": [
+    {
+     "model": "databricks-grok-4-7",
+     "model_name": "Grok 4.7",
+     "provider": "xai",
+     "provider_name": "xAI",
+     "spend": 6420.61,
+     "tier": "mid",
+     "usd_per_mtok": 2.82
+    }
+   ],
+   "provider": "xai",
+   "provider_name": "xAI",
+   "share": {
+    "value": 0.0431
+   },
+   "spend": 6420.61,
+   "tokens": 2272331803,
+   "usd_per_mtok": 2.83
+  },
+  {
+   "billed_via": [
+    {
+     "channel": "databricks",
+     "share": {
+      "value": 1.0
+     },
+     "spend": 1711.27
+    }
+   ],
+   "models": [
+    {
+     "model": "databricks-deepseek-v4-1-flash-1017",
+     "model_name": "DeepSeek V4.1 Flash 1017",
+     "provider": "deepseek",
+     "provider_name": "DeepSeek",
+     "spend": 1711.27,
+     "tier": "economy",
+     "usd_per_mtok": 0.49
+    }
+   ],
+   "provider": "deepseek",
+   "provider_name": "DeepSeek",
+   "share": {
+    "value": 0.0115
+   },
+   "spend": 1711.27,
+   "tokens": 3535845987,
+   "usd_per_mtok": 0.48
+  }
+ ],
+ "by_tier": [
+  {
+   "models": [
+    {
+     "model": "databricks-llama-4-maverick",
+     "model_name": "Llama 4 Maverick",
+     "provider": "meta",
+     "provider_name": "Meta",
+     "spend": 61161.16,
+     "tier": "economy",
+     "usd_per_mtok": 0.71
+    },
+    {
+     "model": "databricks-gpt-oss-120b",
+     "model_name": "GPT OSS 120B",
+     "provider": "openai",
+     "provider_name": "OpenAI",
+     "spend": 27559.65,
+     "tier": "economy",
+     "usd_per_mtok": 0.24
+    },
+    {
+     "model": "databricks-deepseek-v4-1-flash-1017",
+     "model_name": "DeepSeek V4.1 Flash 1017",
+     "provider": "deepseek",
+     "provider_name": "DeepSeek",
+     "spend": 1711.27,
+     "tier": "economy",
+     "usd_per_mtok": 0.49
+    },
+    {
+     "model": "databricks-gemma-3-12b",
+     "model_name": "Gemma 3 12B",
+     "provider": "google",
+     "provider_name": "Google",
+     "spend": 1275.36,
+     "tier": "economy",
+     "usd_per_mtok": 0.22
+    },
+    {
+     "model": "claude-haiku-5-5",
+     "model_name": "Claude Haiku 5.5",
+     "provider": "anthropic",
+     "provider_name": "Anthropic",
+     "spend": 381.54,
+     "tier": "economy",
+     "usd_per_mtok": 0.18
+    },
+    {
+     "model": "gemini-3-8-flash",
+     "model_name": "Gemini 3.8 Flash",
+     "provider": "google",
+     "provider_name": "Google",
+     "spend": 260.25,
+     "tier": "economy",
+     "usd_per_mtok": 1.38
+    },
+    {
+     "model": "gpt-6-luna",
+     "model_name": "GPT 6 Luna",
+     "provider": "openai",
+     "provider_name": "OpenAI",
+     "spend": 255.96,
+     "tier": "economy",
+     "usd_per_mtok": 0.18
+    }
+   ],
+   "pt_spend": 53454.25,
+   "share": {
+    "value": 0.6217
+   },
+   "spend": 92605.19,
+   "tier": "economy",
+   "token_share": {
+    "value": 0.8621
+   },
+   "tokens": 72328262246,
+   "usd_per_mtok": 0.54
+  },
+  {
+   "models": [
+    {
+     "model": "databricks-claude-sonnet-5-5",
+     "model_name": "Claude Sonnet 5.5",
+     "provider": "anthropic",
+     "provider_name": "Anthropic",
+     "spend": 13867.52,
+     "tier": "mid",
+     "usd_per_mtok": 3.49
+    },
+    {
+     "model": "databricks-gemini-4-argon",
+     "model_name": "Gemini 4 Argon",
+     "provider": "google",
+     "provider_name": "Google",
+     "spend": 11516.09,
+     "tier": "mid",
+     "usd_per_mtok": 3.63
+    },
+    {
+     "model": "databricks-kimi-k3",
+     "model_name": "Kimi K3",
+     "provider": "moonshot",
+     "provider_name": "Moonshot AI",
+     "spend": 9476.67,
+     "tier": "mid",
+     "usd_per_mtok": 5.46
+    },
+    {
+     "model": "databricks-grok-4-7",
+     "model_name": "Grok 4.7",
+     "provider": "xai",
+     "provider_name": "xAI",
+     "spend": 6420.61,
+     "tier": "mid",
+     "usd_per_mtok": 2.82
+    },
+    {
+     "model": "gpt-6-1-sol",
+     "model_name": "GPT 6.1 Sol",
+     "provider": "openai",
+     "provider_name": "OpenAI",
+     "spend": 557.66,
+     "tier": "mid",
+     "usd_per_mtok": 3.64
+    }
+   ],
+   "pt_spend": 0.0,
+   "share": {
+    "value": 0.2809
+   },
+   "spend": 41838.55,
+   "tier": "mid",
+   "token_share": {
+    "value": 0.1283
+   },
+   "tokens": 10761725968,
+   "usd_per_mtok": 3.89
+  },
+  {
+   "models": [
+    {
+     "model": "gpt-6-astra",
+     "model_name": "GPT 6 Astra",
+     "provider": "openai",
+     "provider_name": "OpenAI",
+     "spend": 12507.47,
+     "tier": "premium",
+     "usd_per_mtok": 18.18
+    },
+    {
+     "model": "databricks-claude-fable-5-1",
+     "model_name": "Claude Fable 5.1",
+     "provider": "anthropic",
+     "provider_name": "Anthropic",
+     "spend": 2009.18,
+     "tier": "premium",
+     "usd_per_mtok": 17.24
+    }
+   ],
+   "pt_spend": 0.0,
+   "share": {
+    "value": 0.0975
+   },
+   "spend": 14516.65,
+   "tier": "premium",
+   "token_share": {
+    "value": 0.0096
+   },
+   "tokens": 806326287,
+   "usd_per_mtok": 18.0
+  }
+ ],
+ "coverage": {
+  "project_code": {
+   "other_project_spend": {
+    "tone": "neutral",
+    "value": 1.0
+   },
+   "token_spend": {
+    "tone": "neutral",
+    "value": 0.8134
+   }
+  },
+  "project_cost": {
+   "tone": "neutral",
+   "value": 0.8074
+  }
+ },
+ "full_year": {
+  "all_in": {
+   "actual": 333783.29,
+   "plan": 316936.1
+  },
+  "benefits": 710011.55,
+  "forecast_months": [
+   "2026-09",
+   "2026-10",
+   "2026-11",
+   "2026-12"
+  ],
+  "planned_benefits": 1008116.29,
+  "project_spend": {
+   "capex": 22564.04,
+   "capex_plan": 22404.48,
+   "opex": 53433.88,
+   "opex_plan": 53332.8
+  },
+  "rotu": {
+   "value": 1.7543
+  },
+  "rotu_budget": {
+   "value": 3.1796
+  },
+  "token_budget": 241198.82,
+  "token_spend": 257785.37,
+  "tones": {
+   "all_in": "warn",
+   "capex": "neutral",
+   "opex": "neutral",
+   "token_spend": "warn"
+  }
+ },
+ "missing_months": {
+  "actual": [],
+  "compare": []
+ },
+ "mix_bands": {
+  "economy_max": 2.0,
+  "premium_min": 10.0
+ },
+ "mix_baseline": {
+  "economy": 0.8621,
+  "mid": 0.1283,
+  "premium": 0.0096
+ },
+ "mix_months": [
+  "2026-01",
+  "2026-02",
+  "2026-03",
+  "2026-04",
+  "2026-05",
+  "2026-06",
+  "2026-07",
+  "2026-08"
+ ],
+ "mix_move": {
+  "from": "mid",
+  "mix": {
+   "economy": 0.9904,
+   "mid": 0.0,
+   "premium": 0.0096
+  },
+  "saving": 36013.28,
+  "saving_share": {
+   "value": 0.2418
+  },
+  "to": "economy"
+ },
+ "mix_to_date": false,
+ "months": {
+  "actual": [
+   "2026-01",
+   "2026-02",
+   "2026-03",
+   "2026-04",
+   "2026-05",
+   "2026-06",
+   "2026-07",
+   "2026-08"
+  ],
+  "compare": [
+   "2025-01",
+   "2025-02",
+   "2025-03",
+   "2025-04",
+   "2025-05",
+   "2025-06",
+   "2025-07",
+   "2025-08"
+  ],
+  "forecast": []
+ },
+ "no_project_by_bu": [
+  {
+   "business_unit_id": "BU-300",
+   "business_unit_name": "APAC",
+   "share_of_bu": {
+    "value": 0.3433
+   },
+   "token_spend": 11877.01,
+   "tone": "warn"
+  },
+  {
+   "business_unit_id": "BU-100",
+   "business_unit_name": "North America",
+   "share_of_bu": {
+    "value": 0.0855
+   },
+   "token_spend": 6727.17,
+   "tone": "neutral"
+  },
+  {
+   "business_unit_id": "BU-400",
+   "business_unit_name": "LATAM",
+   "share_of_bu": {
+    "value": 0.8125
+   },
+   "token_spend": 3890.51,
+   "tone": "bad"
+  }
+ ],
+ "pct_of_revenue": {
+  "value": 0.002096
+ },
+ "project_spend": {
+  "capex": {
+   "plan": 12697.68,
+   "tone": "neutral",
+   "value": 12857.24
+  },
+  "opex": {
+   "plan": 34577.0,
+   "tone": "neutral",
+   "value": 34678.08
+  }
+ },
+ "selection": {
+  "close_period": "2026-09",
+  "compare": "prior",
+  "first_period": "2024-10",
+  "last_closed": "2026-08",
+  "period": "2026-08",
+  "project": "all",
+  "scope_id": "ALL",
+  "scope_type": "consolidated",
+  "start": null,
+  "window": "ytd"
+ },
+ "token_spend": {
+  "budget": 143972.7,
+  "pay_per_token": 95506.14,
+  "pt": 53454.25,
+  "pt_share": {
+   "value": 0.3588
+  },
+  "tone": "neutral",
+  "value": 148960.39,
+  "variance": 4987.69
+ },
+ "unallocated": {
+  "excess": 962.47,
+  "expected": 4853.89,
+  "value": 5816.36
+ },
+ "units": {
+  "money": "USD",
+  "months": "display calendar",
+  "ratios": "fraction (2.09 = +209%)"
+ }
+}

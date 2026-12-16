@@ -17,9 +17,6 @@ const RECORD_ROW_SURFACES = [
   "pages/CloseSupport.tsx",
   "pages/CompetitorSearch.tsx",
   "pages/ScenarioPlanning.tsx",
-  "components/aiRoi/executive/LeagueTable.tsx",
-  "components/aiRoi/spend/BreakdownTable.tsx",
-  "components/aiRoi/spend/InvocationsTable.tsx",
 ] as const;
 
 /** Intentionally out of scope: row chrome is a `<button>` (menus/buttons exclusion). */

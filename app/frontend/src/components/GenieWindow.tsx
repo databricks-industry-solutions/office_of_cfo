@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronRight, ExternalLink, Plus, Send } from "lucide-react";
-import { api, GenieAnswer, getDemoMonthOffset } from "../api";
+import { api, GenieAnswer, GenieTopic, getDemoMonthOffset } from "../api";
 import { bumpGenieChatEpoch, isCurrentGenieChatEpoch } from "../lib/genieChatEpoch";
 
 /** Fire this from anywhere to open the Genie assistant: `openGenie()`.
@@ -110,7 +110,7 @@ function ResultTable({ table }: { table: NonNullable<GenieAnswer["table"]> }) {
  * conversation id returned by the first question is threaded into every
  * follow-up, so Genie keeps the full context of the chat.
  */
-export default function GenieWindow() {
+export default function GenieWindow({ topic }: { topic?: GenieTopic }) {
   const [open, setOpen] = useState(false);
   const [turns, setTurns] = useState<ChatTurn[]>([]);
   const [draft, setDraft] = useState("");
@@ -121,11 +121,13 @@ export default function GenieWindow() {
   // The live Genie conversation. Held in a ref so the async send always reads
   // the latest id (the first answer establishes it; follow-ups reuse it).
   const conversationId = useRef<string | null>(null);
+  // The space a conversation started in; follow-ups stay there even if the page changes.
+  const conversationTopic = useRef<GenieTopic | undefined>(undefined);
   // Bumped on New chat so in-flight replies from the previous chat are dropped.
   const chatEpoch = useRef(0);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
-  const loadedMeta = useRef(false);
+  const loadedMeta = useRef<string | null>(null);
 
   // Global hotkey (toggle) + Esc (close), and the programmatic open event.
   useEffect(() => {
@@ -155,14 +157,15 @@ export default function GenieWindow() {
     };
   }, []);
 
-  // Lazily load the suggestion chips + the full-space link the first time the
-  // panel opens (best-effort; the panel works without them).
+  // Lazily load the suggestion chips + the full-space link when the panel opens,
+  // again when the page's topic changes (best-effort; the panel works without them).
   useEffect(() => {
-    if (!open || loadedMeta.current) return;
-    loadedMeta.current = true;
-    api.genieSuggestions().then((r) => setSuggestions(r.questions)).catch(() => {});
-    api.genieEmbed().then((r) => setEmbedUrl(r.url)).catch(() => {});
-  }, [open]);
+    const key = topic ?? "close";
+    if (!open || loadedMeta.current === key) return;
+    loadedMeta.current = key;
+    api.genieSuggestions(topic).then((r) => setSuggestions(r.questions)).catch(() => {});
+    api.genieEmbed(topic).then((r) => setEmbedUrl(r.url)).catch(() => {});
+  }, [open, topic]);
 
   // Keep the transcript pinned to the latest turn, and focus the input on open.
   useEffect(() => {
@@ -180,9 +183,10 @@ export default function GenieWindow() {
     setTurns((t) => [...t, { role: "user", text: q }]);
     setBusy(true);
     try {
+      if (!conversationId.current) conversationTopic.current = topic;
       const ans = conversationId.current
-        ? await api.genieFollowUp(conversationId.current, q)
-        : await api.genieAsk(q);
+        ? await api.genieFollowUp(conversationId.current, q, conversationTopic.current)
+        : await api.genieAsk(q, topic);
       // New chat (or another reset) happened while we were waiting — discard.
       if (!isCurrentGenieChatEpoch(sendEpoch, chatEpoch.current)) return;
       conversationId.current = ans.conversation_id;
@@ -207,6 +211,7 @@ export default function GenieWindow() {
   function startNewChat() {
     chatEpoch.current = bumpGenieChatEpoch(chatEpoch.current);
     conversationId.current = null;
+    conversationTopic.current = undefined;
     setTurns([]);
     setDraft("");
     setBusy(false);
@@ -291,7 +296,9 @@ export default function GenieWindow() {
           {turns.length === 0 && (
             <div className="px-1 py-2">
               <h2 className="text-sm text-fg leading-relaxed">
-                Ask a plain-language question. Try one of the suggested prompts below or type your own question.
+                {topic === "cash"
+                  ? "Ask about the cash forecast: where cash lands, what drives it, how accurate it is and how much stress it can take."
+                  : "Ask a plain-language question. Try one of the suggested prompts below or type your own question."}
               </h2>
               {suggestions.length > 0 && (
                 <div className="mt-4 flex flex-col gap-2">

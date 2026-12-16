@@ -78,7 +78,7 @@ def _invoices(as_of: date) -> list[Invoice]:
     out = []
     for r in query(
         f"SELECT ledger, invoice_id, counterparty, amount, payment_terms, invoice_date, "
-        f"due_date, paid_date FROM {SRV_FQ}.v_payment_behavior "
+        f"due_date, paid_date, region FROM {SRV_FQ}.v_payment_behavior "
         f"WHERE invoice_date <= '{as_of.isoformat()}'"
     ):
         inv_d, due_d = _d(r.get("invoice_date")), _d(r.get("due_date"))
@@ -88,7 +88,7 @@ def _invoices(as_of: date) -> list[Invoice]:
             ledger=str(r.get("ledger")), invoice_id=str(r.get("invoice_id")),
             counterparty=str(r.get("counterparty")), amount=_f(r.get("amount")),
             terms=int(_f(r.get("payment_terms"))), invoice_date=inv_d, due_date=due_d,
-            paid_date=_d(r.get("paid_date"))))
+            paid_date=_d(r.get("paid_date")), region=r.get("region") or None))
     return out
 
 
@@ -159,6 +159,13 @@ def _fpa(period: str, months: list[str], assumptions: dict | None) -> tuple[dict
     m1 = idx.get(months[0])
     min_cash = (ss.lines["cogs"][m1] + ss.lines["opex"][m1]) if m1 is not None else None
     return revenue, rows, min_cash, baseline.revenue_source
+
+
+def history(as_of: str | None = None) -> tuple[date, list[Invoice]]:
+    """The close date and every invoice raised by it (with its eventual paid date),
+    for the accuracy backtest (`treasury_backtest.backtest`)."""
+    close = _month_end(seed_period(as_of))
+    return close, _invoices(close)
 
 
 def get_inputs(as_of: str | None = None, assumptions: dict | None = None,

@@ -180,7 +180,7 @@ uv run scripts/setup.py --profile <p> --teardown                                
 - When a Lakebase-backed page is empty, check `databricks apps logs <app>` for
   `password authentication failed` or `lakebase circuit open`.
 - `uv run scripts/setup.py --profile <p> --print-env` prints the exports to run the
-  app locally against a deployment (see docs/DEVELOPMENT.md).
+  app locally against a deployment (see docs/built-on/content/development.md).
 - Every industry is brand-free: never name a real company as the model, and use
   generic customer / supplier names.
 

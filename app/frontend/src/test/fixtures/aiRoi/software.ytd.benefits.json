@@ -1,0 +1,276 @@
+{
+ "attention": [
+  {
+   "amount": 58798.41,
+   "key": "PRJ-SW-04",
+   "kind": "project_short",
+   "next": "Ask the owner for the missing claims, or for a revised plan if the benefits won't come.",
+   "target": "ai-roi-benefits-by-project",
+   "text": "Finance copilot is 47% of plan, $59K short",
+   "tone": "bad"
+  },
+  {
+   "amount": 38150.0,
+   "key": "productivity:headcount_reduction",
+   "kind": "type_short",
+   "next": "See which {groups} are behind on this benefit type, and whether their claims are still waiting for review.",
+   "target": "ai-roi-benefits-by-type",
+   "text": "{benefit_type.productivity:headcount_reduction} is 41% of plan, $38K short",
+   "tone": "bad"
+  },
+  {
+   "amount": 37057.759999999995,
+   "key": "cost_reduction",
+   "kind": "type_short",
+   "next": "See which {groups} are behind on this benefit type, and whether their claims are still waiting for review.",
+   "target": "ai-roi-benefits-by-type",
+   "text": "{benefit_type.cost_reduction} is 40% of plan, $37K short",
+   "tone": "bad"
+  },
+  {
+   "amount": 26366.699999999997,
+   "key": "productivity:hiring_savings",
+   "kind": "type_short",
+   "next": "See which {groups} are behind on this benefit type, and whether their claims are still waiting for review.",
+   "target": "ai-roi-benefits-by-type",
+   "text": "{benefit_type.productivity:hiring_savings} is 71% of plan, $26K short",
+   "tone": "warn"
+  },
+  {
+   "amount": 19663.96,
+   "key": null,
+   "kind": "flagged",
+   "next": "Open the flagged claims: cut each to the measured change in its GL account, or approve it with a note.",
+   "target": "ai-roi-flagged",
+   "text": "$20K of flagged claims are left out until finance resolves them",
+   "tone": "warn"
+  },
+  {
+   "amount": 5840.8099999999995,
+   "key": "PRJ-SW-06",
+   "kind": "project_short",
+   "next": "Ask the owner for the missing claims, or for a revised plan if the benefits won't come.",
+   "target": "ai-roi-benefits-by-project",
+   "text": "Support ticket triage is 66% of plan, $5.8K short",
+   "tone": "warn"
+  }
+ ],
+ "available": true,
+ "by_evidence": {
+  "attested": 233909.47,
+  "metered": 407585.78,
+  "modelled": 128448.6
+ },
+ "by_month": [
+  {
+   "pending": 0.0,
+   "period": "2026-01",
+   "planned": 93323.78,
+   "realised": 69602.55,
+   "tone": "warn"
+  },
+  {
+   "pending": 0.0,
+   "period": "2026-02",
+   "planned": 98762.62,
+   "realised": 89980.09,
+   "tone": "good"
+  },
+  {
+   "pending": 0.0,
+   "period": "2026-03",
+   "planned": 103570.35,
+   "realised": 101228.56,
+   "tone": "good"
+  },
+  {
+   "pending": 0.0,
+   "period": "2026-04",
+   "planned": 108611.44,
+   "realised": 93696.86,
+   "tone": "good"
+  },
+  {
+   "pending": 0.0,
+   "period": "2026-05",
+   "planned": 111063.74,
+   "realised": 105772.51,
+   "tone": "good"
+  },
+  {
+   "pending": 0.0,
+   "period": "2026-06",
+   "planned": 113749.37,
+   "realised": 98631.78,
+   "tone": "good"
+  },
+  {
+   "pending": 0.0,
+   "period": "2026-07",
+   "planned": 116201.7,
+   "realised": 107099.93,
+   "tone": "good"
+  },
+  {
+   "pending": 0.0,
+   "period": "2026-08",
+   "planned": 116633.08,
+   "realised": 103931.57,
+   "tone": "good"
+  },
+  {
+   "pending": 52057.06,
+   "period": "2026-09",
+   "planned": 117064.46,
+   "realised": 59803.69,
+   "tone": null
+  }
+ ],
+ "by_project": [
+  {
+   "key": "PRJ-SW-01",
+   "planned": 485075.28,
+   "realised": 459636.55,
+   "tone": "good"
+  },
+  {
+   "key": "PRJ-SW-02",
+   "planned": 18522.56,
+   "realised": 17329.59,
+   "tone": "good"
+  },
+  {
+   "key": "PRJ-SW-03",
+   "planned": 42731.6,
+   "realised": 36298.64,
+   "tone": "good"
+  },
+  {
+   "key": "PRJ-SW-04",
+   "planned": 110067.08,
+   "realised": 51268.67,
+   "tone": "bad"
+  },
+  {
+   "key": "PRJ-SW-05",
+   "planned": 183930.12,
+   "realised": 191591.98,
+   "tone": "good"
+  },
+  {
+   "key": "PRJ-SW-06",
+   "planned": 17275.64,
+   "realised": 11434.83,
+   "tone": "warn"
+  },
+  {
+   "key": "PRJ-SW-07",
+   "planned": 4313.8,
+   "realised": 2383.59,
+   "tone": "warn"
+  }
+ ],
+ "by_type": [
+  {
+   "key": "cost_reduction",
+   "planned": 61950.82,
+   "realised": 24893.06,
+   "tone": "bad"
+  },
+  {
+   "key": "productivity:headcount_reduction",
+   "planned": 64983.34,
+   "realised": 26833.34,
+   "tone": "bad"
+  },
+  {
+   "key": "productivity:hiring_savings",
+   "planned": 92166.73,
+   "realised": 65800.03,
+   "tone": "warn"
+  },
+  {
+   "key": "revenue_uplift",
+   "planned": 642815.19,
+   "realised": 652417.42,
+   "tone": "good"
+  }
+ ],
+ "context": {
+  "hours_saved": 978.03,
+  "losses_avoided": 0
+ },
+ "flagged": [
+  {
+   "affected_account": "62000",
+   "baseline_amount": 34819.43,
+   "benefit_amount": 19663.96,
+   "benefit_id": "software-PRJ-SW-04-BU-200-2026-08-realised-cost_reduction-attested-62000",
+   "benefit_type": "cost_reduction",
+   "business_unit_id": "BU-200",
+   "evidence_level": "attested",
+   "flag_reason": "exceeds measured change",
+   "period": "2026-08",
+   "project_code": "PRJ-SW-04",
+   "validation_status": "pending"
+  }
+ ],
+ "missing_months": {
+  "actual": [],
+  "compare": []
+ },
+ "months": {
+  "actual": [
+   "2026-01",
+   "2026-02",
+   "2026-03",
+   "2026-04",
+   "2026-05",
+   "2026-06",
+   "2026-07",
+   "2026-08"
+  ],
+  "compare": [
+   "2025-01",
+   "2025-02",
+   "2025-03",
+   "2025-04",
+   "2025-05",
+   "2025-06",
+   "2025-07",
+   "2025-08"
+  ],
+  "forecast": []
+ },
+ "of_plan": {
+  "tone": "good",
+  "value": 0.8932932890635944
+ },
+ "revenue_uplift": {
+  "margin": 652417.42,
+  "revenue": 869935.55
+ },
+ "selection": {
+  "close_period": "2026-09",
+  "compare": "prior",
+  "first_period": "2024-10",
+  "last_closed": "2026-08",
+  "period": "2026-08",
+  "project": "all",
+  "scope_id": "ALL",
+  "scope_type": "consolidated",
+  "start": null,
+  "window": "ytd"
+ },
+ "units": {
+  "money": "USD",
+  "months": "display calendar",
+  "ratios": "fraction (2.09 = +209%)"
+ },
+ "validation": {
+  "pending": 0.0,
+  "pending_in_close": 52057.06,
+  "rejected": 1638.3,
+  "validated": 769943.85
+ }
+}

@@ -44,6 +44,9 @@ class VersionedTTLCache(Generic[T]):
         *,
         cache_when: Callable[[T], bool] = lambda _value: True,
     ) -> T:
+        # Reads may run as the viewer: never share a viewer's result with another.
+        from .auth import data_scope_key
+        key = (data_scope_key(), key)
         cached = self._get(key)
         if cached is not None:
             return cached

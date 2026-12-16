@@ -30,14 +30,17 @@ export interface ExposureCopy {
   apToggle?: string;
 }
 
-export interface AiRoiRevenueDimension {
-  id: string;
-  label: string;
-  noun: string;
-}
-
 export interface AiRoiCopy {
-  revenueDimensions: AiRoiRevenueDimension[];
+  /** The grouping dimension: "Project" by default, "Desk" where projects are trading desks. */
+  groupingLabel: string;
+  /** Its plural noun, in running text ("projects", "desks"). */
+  groupingNoun: string;
+  /** Benefit types and productivity subtypes, keyed as the API returns them. */
+  benefitTypeLabels: Record<string, string>;
+  /** The corporate buckets (no project code, unallocated, shared project cost). */
+  bucketLabels: Record<"NO_PROJECT" | "UNALLOCATED" | "SHARED_PROJECT_COST", string>;
+  /** The customer-facing AI booking, named after the industry's cost-of-sales account. */
+  customerFacingLabel: string;
 }
 
 export interface Overlay {
@@ -82,12 +85,28 @@ export interface Overlay {
 }
 
 const AI_ROI_BASE: AiRoiCopy = {
-  revenueDimensions: [
-    { id: "business_unit", label: "BU", noun: "BUs" },
-    { id: "use_case", label: "Project", noun: "projects" },
-    { id: "market", label: "Market", noun: "markets" },
-  ],
+  groupingLabel: "Project",
+  groupingNoun: "projects",
+  benefitTypeLabels: {
+    revenue_uplift: "Revenue uplift",
+    cost_reduction: "Cost reduction",
+    "productivity:headcount_reduction": "Productivity: headcount reduction",
+    "productivity:hiring_savings": "Productivity: hiring avoided",
+    losses_avoided: "Losses avoided",
+    "productivity:time_saved": "Hours saved",
+  },
+  bucketLabels: {
+    NO_PROJECT: "No project code",
+    UNALLOCATED: "Corporate unallocated",
+    SHARED_PROJECT_COST: "Corporate shared project cost",
+  },
+  customerFacingLabel: "Customer-facing AI (cost of sales)",
 };
+
+/** AI ROI copy with the customer-facing booking named after the industry's 50000 account. */
+function aiRoiCopy(costOfSales: string, extra: Partial<AiRoiCopy> = {}): AiRoiCopy {
+  return { ...AI_ROI_BASE, customerFacingLabel: `Customer-facing AI (${costOfSales})`, ...extra };
+}
 
 const CONSUMER: Overlay = {
   id: "consumer",
@@ -121,7 +140,7 @@ const CONSUMER: Overlay = {
     arToggle: "Customers · AR", apToggle: "Suppliers · AP",
   },
   stressHiddenLevers: [],
-  aiRoi: AI_ROI_BASE,
+  aiRoi: aiRoiCopy("Cost of Goods Sold"),
 };
 
 const SOFTWARE: Overlay = {
@@ -158,7 +177,7 @@ const SOFTWARE: Overlay = {
     arToggle: "Customers · AR", apToggle: "Vendors · AP",
   },
   stressHiddenLevers: ["inventory"],
-  aiRoi: AI_ROI_BASE,
+  aiRoi: aiRoiCopy("Cost of Revenue"),
 };
 
 const FSI: Overlay = {
@@ -200,7 +219,7 @@ const FSI: Overlay = {
     arToggle: "Counterparties · AR", apToggle: "Counterparties · AP",
   },
   stressHiddenLevers: ["inventory"],
-  aiRoi: AI_ROI_BASE,
+  aiRoi: aiRoiCopy("Cost of Services"),
 };
 
 const ENERGY: Overlay = {
@@ -242,7 +261,7 @@ const ENERGY: Overlay = {
   },
   stressHiddenLevers: [],
   stressLeverLabels: { inventory: "Gas storage" },
-  aiRoi: AI_ROI_BASE,
+  aiRoi: aiRoiCopy("Cost of Energy"),
 };
 
 // Capital Markets: a global ETP market maker. Reports net trading income rather
@@ -287,14 +306,12 @@ const CAPMARKETS: Overlay = {
     arToggle: "Counterparties · AR", apToggle: "Venues & Clearing · AP",
   },
   stressHiddenLevers: ["inventory"],
-  aiRoi: {
-    revenueDimensions: [
-      { id: "business_unit", label: "Desk", noun: "desks" },
-      { id: "use_case", label: "Project", noun: "projects" },
-      // Market carries region codes for this industry, so say so.
-      { id: "market", label: "Region", noun: "regions" },
-    ],
-  },
+  // Projects are trading desks here; business units keep the shared "Business unit" label.
+  aiRoi: aiRoiCopy("Exchange, Clearing & Brokerage Fees", {
+    groupingLabel: "Desk",
+    groupingNoun: "desks",
+    bucketLabels: { ...AI_ROI_BASE.bucketLabels, NO_PROJECT: "No desk code" },
+  }),
 };
 
 const OVERLAYS: Record<Industry, Overlay> = {

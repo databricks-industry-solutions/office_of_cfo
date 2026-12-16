@@ -78,7 +78,7 @@ commands, run the steps one at a time with `--only <step>`.
 | Change the company | `$S --company "<new name>" --only app` |
 | Add an industry | `$S --industries <full new list> --from industries` |
 | Drop an industry from the app | `$S --industries <new list> --only app` (its schemas stay until teardown) |
-| Run the app locally against the deployment | `eval "$($S --print-env)"`, then see `docs/DEVELOPMENT.md` |
+| Run the app locally against the deployment | `eval "$($S --print-env)"`, then see `docs/built-on/content/development.md` |
 | Remove everything | `$S --teardown`, **only when the user explicitly asks**. It deletes the app, Lakebase project, warehouse, Genie spaces, dashboards and every schema setup created, and keeps the catalog. |
 
 Never run `--teardown`, `databricks bundle destroy` or `DROP` statements unless

@@ -550,6 +550,12 @@ export default function CashFlow({ refreshKey, query, onNavigate }: {
               {BASELINE_SOURCE_COPY[result.baseline_source]}
             </p>
           )}
+          {onNavigate && (
+            <button type="button" onClick={() => onNavigate("thirteen-week-cash")}
+                    className="mt-2 text-xs text-accent hover:underline">
+              See the next 13 weeks, invoice by invoice, on 13-Week Cash (Treasury) →
+            </button>
+          )}
         </div>
       </Card>
       <Card title="Cash bridge" subtitle="Full year: beginning cash → drivers → ending cash">

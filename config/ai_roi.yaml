@@ -1,0 +1,92 @@
+# AI ROI module configuration: the part a customer edits.
+# Read by data_generation/ai_roi/settings.py.
+
+grouping_tag_key: project_code # tag key that carries the project code (service + request tags)
+pt_endpoints: {}               # customer: {industry: [endpoint_id, ...]}; empty = use the demo profiles
+ai_cost_gl_filter: null        # customer: SQL predicate on GL lines that carry AI cost (e.g. vendor = 'Databricks'); demo: none
+                               # once the proposed journals are posted, include them too (source_system = 'Unity Gateway')
+close_day: 5                   # day of M+1 by which month M is closed; billing rows ingested later count in the open month
+
+# Parameters: every threshold and constant of the calculations (app/server/ai_roi_engine/params.py), set at
+# deploy time. The seed checks them before it writes anything; apply a change with
+#   seed_industries.py --ai-roi-params-only [industries]   (no reseed: settings, targets and the metric view)
+# Each comment is the parameter's meaning; the defaults are the values below.
+materiality_usd: 1000                 # Return on token spend is n/a below this token spend
+project_cost_coverage_threshold: 0.5  # Net AI return and breakeven are n/a below this share of token spend with project cost recorded
+untagged_share: 0.5                   # Net AI return says tagging is the fix when more than this share of token spend has no project code
+low_base_share: 0.01                  # A return is marked low base under this share of the programme's token spend
+coverage_warn: 0.8                    # A coverage share under this is amber (under the n/a threshold, red)
+change_materiality: 0.05              # Changes within this stay neutral: percentage points on a ratio, a share of the base on money
+
+price_multiplier: {hosted: 1.0, pt: 1.0, external: 1.0}  # list price -> effective price
+
+mix:                           # model mix: a model's tier from its blended price (USD per million tokens)
+  economy_max_usd_per_mtok: 2.0   # A model whose blended price per million tokens is at or under this is Economy
+  premium_min_usd_per_mtok: 10.0  # A model whose blended price per million tokens is at or above this is Premium; in between is Mid-range
+
+# The maker of each model (spend by provider): a substring of the model name -> the maker, lowercase; the first
+# match wins. Billing names a hosted model's endpoint, not its maker; an external model no pattern matches keeps
+# the provider the gateway reports. Add a line for a model family the defaults don't know.
+provider_patterns:
+  claude: anthropic
+  gpt: openai          # gpt-oss too: OpenAI's open-weight models
+  gemini: google
+  gemma: google
+  llama: meta
+  grok: xai
+  kimi: moonshot
+  deepseek: deepseek
+  glm: zhipu
+  qwen: alibaba
+
+status:                        # project status rules, by project phase (build / ramp-up / run)
+  on_track_min_plan_ratio: 0.8  # Ramp-up and run: year-to-date benefits vs plan for On track
+  at_risk_max_plan_ratio: 0.5   # Ramp-up and run: year-to-date benefits vs plan under this is At risk
+  at_risk_net_return_months: 3  # Run: a negative net AI return over this many closed months is At risk
+  min_months_live: 3            # Live for less than this: too early to judge
+  ramp_up_months: 9             # Go-live to full benefits, where the register has no ramp-up months
+  build_watch_overrun: 0.05     # Build: project spend to date over plan by more than this is Watch
+  build_at_risk_overrun: 0.15   # Build: project spend to date over plan by more than this is At risk
+  min_evidence_share: 0.25      # On track needs at least this share of year-to-date benefits metered or attested
+
+forecast:                      # the forecast after the close
+  base_months: 3      # Token spend trend: fitted on this many closed months before the close
+  trend_months: 3     # Token spend follows its trend for this many months, then holds
+  rate_months: 12     # Benefits: realisation against plan over this many closed months
+  rate_cap: 1.5       # Benefits: the realisation rate is capped at this
+  forward_months: 12  # The portfolio's forward view covers this many months after the close
+
+claims:                        # the checks on a benefit claim
+  plan_tolerance: 1.5    # A claim above this multiple of its business case is questioned
+  gl_tolerance_usd: 1.0  # A claim within this much of the measured change in the GL fits it
+
+attention:                     # what the Needs attention lists pick out
+  max_pending_share: 0.25  # Needs attention when claims pending review exceed this share of approved benefits
+  max_modelled_share: 0.5  # Needs attention when model estimates exceed this share of approved benefits
+  min_amount_usd: 2500     # A Watch line for one project, bucket or benefit type needs at least this much at stake (At risk lines always show)
+
+targets:                       # return on token spend targets, as the headline shows it (2.0 = +200%: $3 of
+                               # approved benefits for every $1 of token spend)
+  default_return: 2.0            # any business unit without its own target
+  business_units:                # set by each unit; the CFO's target is their roll-up, weighted by token spend
+    BU-100: 2.0
+    BU-200: 4.0
+    BU-300: 2.0
+    BU-400: 1.5
+    BU-900: 0.0                  # corporate: the shared platforms and the unallocated spend (break-even)
+  projects:                      # a project's own target replaces its units' for its spend
+    PRJ-CG-03: 1.0               # code assist: a productivity tool, a lower bar
+    PRJ-SW-03: 1.0
+    PRJ-FS-03: 1.0
+    PRJ-EN-03: 1.0
+    DSK-CM-03: 1.0
+
+# App service principals granted SELECT on the module's tables, on top of CFO_APP_SP_IDS
+# (comma-separated), which scripts/setup.py sets to the installed app's.
+grant_principals: []
+
+source_tables:                 # demo: synthetic copies; customer: system.* tables
+  ai_gateway_usage: "{raw}.sys_ai_gateway_usage"
+  billing_usage: "{raw}.sys_billing_usage"
+  list_prices: "{raw}.sys_list_prices"
+  external_model_spend: "{raw}.sys_external_model_spend"

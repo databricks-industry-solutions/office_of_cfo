@@ -48,6 +48,16 @@ resources:
           # The user's company: top-bar name and the peers benchmarking suggests.
           - name: CFO_COMPANY_NAME
             value: "${var.company_name}"
+          # Sign-in and roles (app/server/auth.py). CFO_DEFAULT_ROLE is left out: starting
+          # the app rejects an empty env value, and the default is no access.
+          - name: CFO_AUTH_MODE
+            value: "${var.auth_mode}"
+          - name: CFO_DATA_IDENTITY
+            value: "${var.data_identity}"
+          - name: CFO_ROLE_GROUPS
+            value: '${var.role_groups}'
+          - name: CFO_ROLE_USERS
+            value: '${var.role_users}'
           # Installed industries; the industry switcher lists only these.
           - name: CFO_INDUSTRIES
             value: "${var.industries}"
@@ -81,3 +91,14 @@ resources:
             value: "${var.ai_roi_dashboard_url_energy}"
           - name: AI_ROI_DASHBOARD_URL_CAPMARKETS
             value: "${var.ai_roi_dashboard_url_capmarkets}"
+          # Cash Flow Forecasting Genie spaces (Ask Genie on the Cash Flow and 13-Week Cash pages).
+          - name: GENIE_CASH_SPACE_ID_CONSUMER
+            value: "${var.genie_cash_space_consumer}"
+          - name: GENIE_CASH_SPACE_ID_SOFTWARE
+            value: "${var.genie_cash_space_software}"
+          - name: GENIE_CASH_SPACE_ID_FSI
+            value: "${var.genie_cash_space_fsi}"
+          - name: GENIE_CASH_SPACE_ID_ENERGY
+            value: "${var.genie_cash_space_energy}"
+          - name: GENIE_CASH_SPACE_ID_CAPMARKETS
+            value: "${var.genie_cash_space_capmarkets}"
